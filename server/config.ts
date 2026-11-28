@@ -1,0 +1,19 @@
+// All secrets come from environment variables. Nothing here is required:
+// without keys the app still starts and the features that need them answer
+// with { error: "key_not_set" } so the UI can show "key not set".
+export const config = {
+  port: Number(process.env.PORT ?? 8080),
+  sarvamKey: process.env.SARVAM_API_KEY?.trim() || "",
+  sarvamSttModel: process.env.SARVAM_STT_MODEL || "saarika:v2.5",
+  sarvamTtsModel: process.env.SARVAM_TTS_MODEL || "bulbul:v2",
+  anthropicKey: process.env.ANTHROPIC_API_KEY?.trim() || "",
+  llmModel: process.env.ANKAHI_LLM_MODEL || "claude-opus-5-5",
+};
+
+export const LANG_CODES: Record<string, string> = { hi: "hi-IN", en: "en-IN", ta: "ta-IN" };
+export const LANG_NAMES: Record<string, string> = { hi: "Hindi", en: "English", ta: "Tamil" };
+
+export const keyNotSet = (feature: string) => ({
+  error: "key_not_set",
+  message: `${feature} needs an API key that is not set on this server.`,
+});

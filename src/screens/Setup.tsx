@@ -1,0 +1,163 @@
+import { AudioLines, Brain, Camera, CameraOff, Check, CircleAlert, ExternalLink, GraduationCap, Play, ScanFace } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { go } from "../App";
+import { getHealth, type Health } from "../lib/api";
+import { frameBrightness, type FaceFrame } from "../lib/face";
+import { loadSettings, saveSettings } from "../lib/settings";
+import { unlockAudio } from "../lib/speech";
+import { getAllExamples } from "../lib/store";
+import { LANG_LABEL, type Lang, type Settings } from "../lib/types";
+import { useFace } from "../lib/useFace";
+
+const LANGS: Lang[] = ["en", "hi", "ta"];
+
+type Check = { ok: boolean; text: string };
+
+export function Setup() {
+  const [s, setS] = useState<Settings>(loadSettings);
+  const [health, setHealth] = useState<Health | null | undefined>(undefined);
+  const [check, setCheck] = useState<Check>({ ok: false, text: "Starting camera..." });
+  const [exampleCount, setExampleCount] = useState<number | null>(null);
+  const lastCheck = useRef(0);
+
+  const { videoRef, state } = useFace((f: FaceFrame) => {
+    if (f.t - lastCheck.current < 500) return;
+    lastCheck.current = f.t;
+    const video = videoRef.current;
+    if (!f.found) setCheck({ ok: false, text: "No face found. Face the camera." });
+    else if (video && frameBrightness(video) < 60) setCheck({ ok: false, text: "Too dark. Add some light." });
+    else if (f.faceWidth < 0.22) setCheck({ ok: false, text: "Move a little closer." });
+    else setCheck({ ok: true, text: "Face found. Ready." });
+  });
+
+  useEffect(() => {
+    getHealth().then(setHealth).catch(() => setHealth(null));
+    getAllExamples().then((e) => setExampleCount(e.length));
+  }, []);
+  useEffect(() => saveSettings(s), [s]);
+
+  const start = () => {
+    unlockAudio();
+    go("patient");
+  };
+
+  const svc = (on: boolean | undefined, ready: string, off: string) =>
+    on === undefined ? (
+      <span className="pill">Checking…</span>
+    ) : on ? (
+      <span className="pill ok"><Check aria-hidden="true" />{ready}</span>
+    ) : (
+      <span className="pill warn">{off}</span>
+    );
+
+  return (
+    <div className="setup">
+      <section className="panel">
+        <div className="setup-intro">
+          <h1>Give a voice back to your patient</h1>
+          <p>
+            Ankahi listens to the nurse, then reads the patient's whisper, silent lips or blinks, and says the answer out
+            loud in the nurse's language. Place this screen facing the bed.
+          </p>
+        </div>
+
+        <div className="lang-grid">
+          <label className="field">
+            <span>Patient speaks</span>
+            <select value={s.patientLang} onChange={(e) => setS({ ...s, patientLang: e.target.value as Lang })}>
+              {LANGS.map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>Ankahi speaks to the nurse in</span>
+            <select value={s.nurseLang} onChange={(e) => setS({ ...s, nurseLang: e.target.value as Lang })}>
+              {LANGS.map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>Voice</span>
+            <select value={s.gender} onChange={(e) => setS({ ...s, gender: e.target.value as Settings["gender"] })}>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="services">
+          <div className="service">
+            <AudioLines aria-hidden="true" />
+            <div>
+              <b>Indian voices and speech recognition</b>
+              <small>Hears the nurse and the whisper (Sarvam AI)</small>
+            </div>
+            {svc(health === null ? false : health?.keys.sarvam, "Ready", "Key not set: built-in voice")}
+          </div>
+          <div className="service">
+            <Brain aria-hidden="true" />
+            <div>
+              <b>Smart answer ranking</b>
+              <small>Guesses likely answers from the question (Claude)</small>
+            </div>
+            {svc(health === null ? false : health?.keys.llm, "Ready", "Key not set: default order")}
+          </div>
+          <div className="service">
+            <ScanFace aria-hidden="true" />
+            <div>
+              <b>Lip examples</b>
+              <small>Silent mouthing patterns Ankahi can recognise</small>
+            </div>
+            {exampleCount === null ? (
+              <span className="pill">Checking…</span>
+            ) : exampleCount ? (
+              <span className="pill ok"><Check aria-hidden="true" />{exampleCount} saved</span>
+            ) : (
+              <span className="pill warn">None yet</span>
+            )}
+          </div>
+        </div>
+
+        <div className="row">
+          <button className="btn lg" onClick={start}>
+            <Play aria-hidden="true" />
+            Start
+          </button>
+          <button className="btn secondary lg" onClick={() => window.open("#/nurse", "ankahi-nurse")}>
+            <ExternalLink aria-hidden="true" />
+            Open nurse panel
+          </button>
+          <button className="btn quiet lg" onClick={() => go("record")}>
+            <GraduationCap aria-hidden="true" />
+            Teach Ankahi
+          </button>
+        </div>
+      </section>
+
+      <section className="panel stack">
+        <div className="panel-head" style={{ marginBottom: 0 }}>
+          <h2>Camera check</h2>
+          <Camera aria-hidden="true" width={20} height={20} className="muted" />
+        </div>
+        <div className="camera-frame">
+          <video ref={videoRef} muted playsInline />
+          {state === "ready" ? (
+            <span className={`camera-chip pill ${check.ok ? "ok" : "dark"}`}>
+              {check.ok ? <Check aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
+              {check.text}
+            </span>
+          ) : (
+            <div className="camera-empty">
+              {state === "loading" ? <Camera aria-hidden="true" /> : <CameraOff aria-hidden="true" />}
+              <span>
+                {state === "loading" && "Starting camera…"}
+                {state === "denied" && "Camera blocked. Whisper mode still works."}
+                {state === "error" && "Camera could not start. Is another app using it?"}
+              </span>
+              {state !== "loading" && <a href="#/permissions">How to allow the camera</a>}
+            </div>
+          )}
+        </div>
+        <p className="muted small">Video stays on this device. Nothing is recorded or uploaded.</p>
+      </section>
+    </div>
+  );
+}

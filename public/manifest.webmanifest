@@ -1,0 +1,10 @@
+{
+  "name": "Ankahi",
+  "short_name": "Ankahi",
+  "description": "A spoken voice for patients who cannot make a sound.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#14213d",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

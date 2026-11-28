@@ -1,0 +1,271 @@
+import { CameraOff, CheckCircle2, CircleDashed, Download, Gauge, Sparkles, Trash2, Upload, Video, XCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { FaceFrame } from "../lib/face";
+import { classify, featureVector, motion, TUNING } from "../lib/lips";
+import { loadPhrases } from "../lib/phrases";
+import { topN } from "../lib/ranking";
+import { addPersonalExample, getAllExamples, getPersonalExamples, getStarterExamples, replacePersonalExamples } from "../lib/store";
+import type { Example, Phrase } from "../lib/types";
+import { useFace } from "../lib/useFace";
+
+const QUICK = ["yes", "no", "water", "pain", "call_nurse"]; // "Teach in 60 seconds"
+const CAPTURE_MS = 2500;
+const COUNTDOWN_MS = 1200;
+const TARGET = 5; // examples per phrase that make a phrase "well taught"
+
+/** Drops still frames at the start and end so only the mouthing remains. */
+function trim(frames: number[][]): number[][] {
+  const moving = (i: number) => i > 0 && motion(frames[i], frames[i - 1]) > TUNING.motionStart;
+  let a = 1;
+  while (a < frames.length && !moving(a)) a++;
+  let b = frames.length - 1;
+  while (b > a && !moving(b)) b--;
+  return frames.slice(Math.max(0, a - 2), Math.min(frames.length, b + 3));
+}
+
+type Result = { truth: string; top3: string[] };
+
+export function Record() {
+  const [phrases, setPhrases] = useState<Phrase[]>([]);
+  const [examples, setExamples] = useState<Example[]>([]);
+  const [starterCount, setStarterCount] = useState(0);
+  const [by, setBy] = useState(() => localStorage.getItem("ankahi-by") || "");
+  const [prompt, setPrompt] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [results, setResults] = useState<Result[]>([]);
+  const capture = useRef<number[][] | null>(null);
+  const faceSeen = useRef(false);
+
+  const { videoRef, state } = useFace((f: FaceFrame) => {
+    faceSeen.current = f.found;
+    if (f.found && capture.current) capture.current.push(featureVector(f.blend, f.geo));
+  });
+
+  const refresh = async () => setExamples(await getPersonalExamples());
+  useEffect(() => {
+    loadPhrases().then(setPhrases);
+    refresh();
+    getStarterExamples().then((s) => setStarterCount(s.length));
+  }, []);
+  useEffect(() => localStorage.setItem("ankahi-by", by), [by]);
+
+  const countFor = (id: string) => examples.filter((x) => x.phraseId === id).length;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const name = (id: string) => phrases.find((p) => p.id === id)?.en ?? id;
+
+  /** One capture: countdown, then CAPTURE_MS of mouth features, trimmed to the movement. */
+  const captureOnce = async (label: string): Promise<number[][]> => {
+    setPrompt(`Get ready: “${label}”`);
+    await wait(COUNTDOWN_MS);
+    setPrompt(`Now mouth it silently: “${label}”`);
+    capture.current = [];
+    await wait(CAPTURE_MS);
+    const frames = trim(capture.current ?? []);
+    capture.current = null;
+    return frames;
+  };
+
+  const run = async (list: Phrase[], reps: number) => {
+    if (busy) return;
+    if (!faceSeen.current) return setPrompt("No face found. Face the camera first.");
+    setBusy(true);
+    try {
+      for (const p of list) {
+        for (let i = 0; i < reps; i++) {
+          const frames = await captureOnce(p.mouth);
+          if (frames.length >= 8) await addPersonalExample({ phraseId: p.id, frames, by: by || undefined });
+          else setPrompt("Didn't see the mouth move. Moving on.");
+        }
+      }
+      setPrompt("Saved. Ankahi will use these on the patient screen.");
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+
+  const testAccuracy = async (rounds = 10) => {
+    if (busy) return;
+    if (!faceSeen.current) return setPrompt("No face found. Face the camera first.");
+    const all = await getAllExamples();
+    const known = phrases.filter((p) => all.some((x) => x.phraseId === p.id));
+    if (known.length < 3) return setPrompt("Teach at least 3 phrases first.");
+    setBusy(true);
+    setResults([]);
+    const out: Result[] = [];
+    try {
+      for (let i = 0; i < rounds; i++) {
+        const p = known[Math.floor(Math.random() * known.length)];
+        const frames = await captureOnce(p.mouth);
+        out.push({ truth: p.id, top3: frames.length >= 8 ? topN(classify(frames, all), 3) : [] });
+        setResults([...out]);
+      }
+      setPrompt("Test finished.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportJson = () => {
+    const blob = new Blob([JSON.stringify(examples)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ankahi-examples-${(by || "anon").replace(/\W+/g, "-")}-${Date.now()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  const importJson = async (file: File) => {
+    try {
+      const incoming = JSON.parse(await file.text()) as Example[];
+      const valid = incoming.filter((x) => x?.phraseId && Array.isArray(x.frames) && x.frames.length >= 8);
+      await replacePersonalExamples([...examples, ...valid]);
+      setPrompt(`Imported ${valid.length} examples.`);
+      refresh();
+    } catch {
+      setPrompt("That file isn't an Ankahi examples file.");
+    }
+  };
+
+  const top1 = results.filter((r) => r.top3[0] === r.truth).length;
+  const top3 = results.filter((r) => r.top3.includes(r.truth)).length;
+  const taught = phrases.filter((p) => countFor(p.id) >= TARGET).length;
+
+  return (
+    <div className="teach">
+      <section className="panel stack">
+        <div className="stack" style={{ gap: 8 }}>
+          <h1>Teach Ankahi</h1>
+          <p className="muted">
+            Silently mouth each phrase, with no sound, the way a patient would. Your examples stay on this device until you
+            export them.
+          </p>
+        </div>
+
+        <label className="field">
+          <span>Recorded by</span>
+          <input type="text" value={by} onChange={(e) => setBy(e.target.value)} placeholder="Name or initials, for the dataset" />
+        </label>
+
+        <div className="camera-frame">
+          <video ref={videoRef} muted playsInline />
+          {state !== "ready" && (
+            <div className="camera-empty">
+              {state === "loading" ? <Video aria-hidden="true" /> : <CameraOff aria-hidden="true" />}
+              <span>{state === "loading" ? "Starting camera…" : "Camera unavailable."}</span>
+              {state !== "loading" && <a href="#/permissions">How to allow the camera</a>}
+            </div>
+          )}
+        </div>
+
+        <p className={`prompt ${prompt ? "" : "idle"}`} aria-live="assertive">
+          {prompt || "Choose how much to teach. Each phrase takes about 4 seconds."}
+        </p>
+
+        <div className="row">
+          <button className="btn lg" disabled={busy} onClick={() => run(phrases.filter((p) => QUICK.includes(p.id)), 2)}>
+            <Sparkles aria-hidden="true" />
+            Teach in 60 seconds
+          </button>
+          <button className="btn secondary lg" disabled={busy} onClick={() => run(phrases, TARGET)}>
+            Record all phrases × {TARGET}
+          </button>
+          <button className="btn quiet lg" disabled={busy} onClick={() => testAccuracy()}>
+            <Gauge aria-hidden="true" />
+            Test accuracy
+          </button>
+        </div>
+
+        {results.length > 0 && (
+          <div className="stack" style={{ gap: 10 }}>
+            <div className="score">
+              <div className="stat"><b>{top1}/{results.length}</b><span>First guess right</span></div>
+              <div className="stat"><b>{top3}/{results.length}</b><span>In the top three</span></div>
+            </div>
+            <ul className="results">
+              {results.map((r, i) => {
+                const ok = r.top3[0] === r.truth;
+                const near = !ok && r.top3.includes(r.truth);
+                return (
+                  <li key={i} className={ok ? "ok" : near ? "warn" : "bad"}>
+                    {ok ? <CheckCircle2 aria-hidden="true" /> : near ? <CircleDashed aria-hidden="true" /> : <XCircle aria-hidden="true" />}
+                    <span>
+                      <b>{name(r.truth)}</b> → {r.top3.length ? r.top3.map(name).join(" · ") : "no movement seen"}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        <div className="row">
+          <button className="btn quiet sm" onClick={exportJson} disabled={!examples.length}>
+            <Download aria-hidden="true" />
+            Export my examples
+          </button>
+          <label className="btn quiet sm file-btn">
+            <Upload aria-hidden="true" />
+            Import
+            <input type="file" accept="application/json" onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
+          </label>
+          <button
+            className="btn quiet sm"
+            disabled={!examples.length || busy}
+            onClick={async () => {
+              if (!window.confirm("Delete all of your recorded examples on this device?")) return;
+              await replacePersonalExamples([]);
+              refresh();
+            }}
+          >
+            <Trash2 aria-hidden="true" />
+            Delete mine
+          </button>
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Phrases</h2>
+          <span className="muted small">
+            {taught}/{phrases.length} well taught · {examples.length} yours · {starterCount} bundled
+          </span>
+        </div>
+        <div className="phrase-scroll">
+          <table className="phrase-table">
+            <thead>
+              <tr>
+                <th>Phrase</th>
+                <th>Mouth this</th>
+                <th>Examples</th>
+                <th><span className="sr-only">Record</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {phrases.map((p) => {
+                const n = countFor(p.id);
+                return (
+                  <tr key={p.id}>
+                    <td>
+                      <b>{p.en}</b>
+                      <small lang="ta">{p.ta}</small>
+                    </td>
+                    <td>{p.mouth}</td>
+                    <td>
+                      <span className="count" aria-label={`${n} of ${TARGET} examples`}>
+                        {Array.from({ length: TARGET }, (_, i) => <i key={i} className={i < n ? "on" : ""} />)}
+                      </span>
+                    </td>
+                    <td>
+                      <button className="btn secondary sm" disabled={busy} onClick={() => run([p], TARGET)}>Record</button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

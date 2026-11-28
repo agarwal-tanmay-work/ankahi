@@ -1,0 +1,14 @@
+# Start everything with:  docker compose up --build
+# Then open http://localhost:8080 in Chrome (the camera works on localhost).
+# Port 8080 busy? Run:  ANKAHI_PORT=8090 docker compose up --build
+# No API keys are needed to start. Add them to a .env file to turn on
+# Indian voices, speech-to-text and smart answer ranking.
+services:
+  ankahi:
+    build: .
+    ports:
+      - "${ANKAHI_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

@@ -1,0 +1,106 @@
+import type { Phrase, Scores } from "./types";
+
+const CATEGORY_WEIGHT: Record<Phrase["category"], number> = {
+  urgent: 3,
+  needs: 2,
+  people: 1.5,
+  feelings: 1,
+  answers: 1,
+  body: 0.5,
+};
+
+/** Used when there is no question, no Claude key, or the ranking call fails. */
+export function defaultRanking(phrases: Phrase[]): Scores {
+  const raw: Scores = {};
+  for (const p of phrases) raw[p.id] = CATEGORY_WEIGHT[p.category];
+  return normalise(raw);
+}
+
+export function normalise(s: Scores): Scores {
+  const total = Object.values(s).reduce((a, b) => a + b, 0) || 1;
+  const out: Scores = {};
+  for (const [k, v] of Object.entries(s)) out[k] = v / total;
+  return out;
+}
+
+/** Turns the LLM's [{id, p}] into scores; unknown or missing ids get a small floor. */
+export function fromRanking(list: { id: string; p: number }[], phrases: Phrase[]): Scores {
+  const out: Scores = {};
+  for (const p of phrases) out[p.id] = 0.005;
+  for (const r of list) if (r.id in out && Number.isFinite(r.p)) out[r.id] = Math.max(out[r.id], r.p);
+  for (const p of phrases) if (p.urgent) out[p.id] = Math.max(out[p.id], 0.02);
+  return normalise(out);
+}
+
+/** final = lip x context, over phrases that have lip scores. */
+export function fuse(lip: Scores, context: Scores): Scores {
+  const out: Scores = {};
+  for (const [id, p] of Object.entries(lip)) out[id] = p * (context[id] ?? 0.005);
+  return normalise(out);
+}
+
+export function topN(s: Scores, n: number, skip: string[] = []): string[] {
+  return Object.entries(s)
+    .filter(([id]) => !skip.includes(id))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([id]) => id);
+}
+
+export const DECIDE = { speakAbove: 0.75, leadBy: 0.2 };
+
+/** True when the top phrase is confident enough to speak without confirmation. */
+export function isConfident(s: Scores): boolean {
+  const vals = Object.values(s).sort((a, b) => b - a);
+  return vals.length > 0 && vals[0] > DECIDE.speakAbove && vals[0] - (vals[1] ?? 0) >= DECIDE.leadBy;
+}
+
+// ---- offline fallback: understand common questions without any API key ----
+// Romanised Hindi/Tamil, English and native script. Not perfect, but it means
+// "Dard kahan hai?" offers body parts even when Claude is not configured.
+const CATEGORY_WORDS: Partial<Record<Phrase["category"], string[]>> = {
+  body: ["kahan", "kahaan", "kidhar", "where", "which part", "enge", "engey", "कहाँ", "कहां", "किधर", "எங்கே", "எங்க"],
+  people: ["kaun", "kisko", "kise", "who", "whom", "call", "bulau", "bulaun", "yaar", "யார்", "कौन", "किसको", "किसे"],
+  feelings: ["kaise", "kaisa", "kaisi", "how are", "how do you feel", "feeling", "eppadi", "எப்படி", "कैसे", "कैसा", "कैसी"],
+  needs: ["chahiye", "need", "want", "venuma", "vendum", "venum", "कुछ", "चाहिए", "வேணுமா", "வேண்டுமா", "வேண்டும்"],
+};
+const ITEM_WORDS: Record<string, string[]> = {
+  water: ["paani", "pani", "water", "thanni", "tanni", "தண்ணீர்", "தண்ணி", "पानी"],
+  pain: ["dard", "pain", "hurt", "vali", "வலி", "दर्द"],
+  bathroom: ["bathroom", "toilet", "washroom", "बाथरूम", "டாய்லெட்"],
+  cold: ["thand", "cold", "kulir", "ठंड", "குளிர்"],
+  hot: ["garmi", "hot", "warm", "गर्मी", "சூடு"],
+  sleep: ["sona", "sleep", "thoonga", "सोना", "தூங்க"],
+  hungry: ["khana", "bhookh", "food", "hungry", "eat", "saapadu", "खाना", "भूख", "சாப்பாடு"],
+  call_doctor: ["doctor", "डॉक्टर", "டாக்டர்"],
+  call_nurse: ["nurse", "नर्स", "நர்ஸ்"],
+  turn: ["karvat", "turn", "position", "करवट"],
+  suction: ["suction", "सक्शन"],
+};
+const YES_NO = ["kya", "do you", "are you", "is it", "is there", "can you", "venuma", "vendumaa", "irukka", "क्या", "வேணுமா", "இருக்கா"];
+
+export function keywordRanking(question: string, phrases: Phrase[]): Scores {
+  const q = ` ${question.toLowerCase()} `;
+  const has = (words: string[]) => words.some((w) => q.includes(w.toLowerCase()));
+  // A "where / who / how" question asks for a category; otherwise a named item
+  // ("Thanni venuma?") makes it a yes/no question about that item.
+  const wh = has(CATEGORY_WORDS.body!) || has(CATEGORY_WORDS.people!) || has(CATEGORY_WORDS.feelings!);
+  const base = defaultRanking(phrases);
+  const out: Scores = {};
+  let matchedItem = false;
+  for (const p of phrases) {
+    let s = base[p.id];
+    if (has(CATEGORY_WORDS[p.category] ?? [])) s *= 10;
+    if (!wh && ITEM_WORDS[p.id] && has(ITEM_WORDS[p.id])) {
+      s *= 8;
+      matchedItem = true;
+    }
+    out[p.id] = s;
+  }
+  if (!wh && (has(YES_NO) || matchedItem)) {
+    const top = Math.max(...Object.values(out));
+    if ("yes" in out) out.yes = top * 1.3;
+    if ("no" in out) out.no = top * 1.2;
+  }
+  return normalise(out);
+}

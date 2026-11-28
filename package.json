@@ -1,0 +1,45 @@
+{
+  "name": "ankahi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ankahi: gives a spoken voice back to patients who cannot make a sound. Silent lips, whisper or eyes in; their voice out, in Indian languages.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch:mediapipe": "node scripts/fetch-mediapipe.mjs",
+    "dev": "npm run fetch:mediapipe && concurrently -k -n server,client \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "tsx watch --env-file-if-exists=.env server/index.ts",
+    "dev:client": "vite",
+    "build": "npm run fetch:mediapipe && vite build && tsc -p tsconfig.server.json",
+    "start": "node --env-file-if-exists=.env dist-server/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "merge-examples": "node scripts/merge-examples.mjs",
+    "evaluate": "tsx scripts/evaluate.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@fontsource/mukta": "^5.3.0",
+    "@fontsource/mukta-malar": "^5.3.0",
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "express": "^5.3.0",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.83.0",
+    "multer": "^2.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

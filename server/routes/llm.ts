@@ -1,0 +1,115 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { Router } from "express";
+import { config, keyNotSet, LANG_NAMES } from "../config.js";
+
+export const llm = Router();
+
+// One shared client. Short timeout and no retries: a bedside answer that
+// arrives late is useless, so the client falls back to the default ranking.
+const client = config.anthropicKey
+  ? new Anthropic({ apiKey: config.anthropicKey, timeout: 3000, maxRetries: 0 })
+  : null;
+
+type PhraseIn = { id: string; en: string; category: string };
+
+const RANK_SCHEMA = {
+  type: "object",
+  properties: {
+    ranking: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { id: { type: "string" }, p: { type: "number" } },
+        required: ["id", "p"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["ranking"],
+  additionalProperties: false,
+} as const;
+
+const TRANSLATE_SCHEMA = {
+  type: "object",
+  properties: { text: { type: "string" } },
+  required: ["text"],
+  additionalProperties: false,
+} as const;
+
+// Calls Claude with JSON-schema structured output and the server-side
+// refusal fallback, then returns the parsed JSON (or null on any problem).
+async function askJson(system: string, user: string, schema: { [key: string]: unknown }, maxTokens: number) {
+  if (!client) return null;
+  const response = await client.beta.messages.create({
+    model: config.llmModel,
+    max_tokens: maxTokens,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: { type: "json_schema", schema } },
+    system,
+    messages: [{ role: "user", content: user }],
+  });
+  if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return null;
+  for (const block of response.content) {
+    if (block.type === "text") {
+      try {
+        return JSON.parse(block.text);
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+// POST /api/rank  { question, history: string[], phrases: PhraseIn[] }
+// Returns { ranking: [{ id, p }] } - how likely each phrase is as the
+// patient's answer to what the nurse just asked.
+llm.post("/rank", async (req, res) => {
+  if (!client) return res.status(503).json(keyNotSet("Answer ranking"));
+  const { question, history, phrases } = req.body ?? {};
+  if (typeof question !== "string" || !Array.isArray(phrases)) {
+    return res.status(400).json({ error: "bad_request" });
+  }
+  const list = (phrases as PhraseIn[]).map((p) => `${p.id}: ${p.en} (${p.category})`).join("\n");
+  const recent = Array.isArray(history) ? history.slice(-3).join("\n") : "";
+  try {
+    const out = await askJson(
+      "You help a voiceless hospital patient answer a nurse. Given the nurse's latest words " +
+        "(any Indian language, possibly code-mixed) and a fixed list of phrases the patient can say, " +
+        "give every phrase id a probability that it is the patient's reply. Probabilities sum to 1. " +
+        "Urgent phrases always keep at least a small probability.",
+      `Recent conversation:\n${recent || "(none)"}\n\nNurse just said: ${question}\n\nPhrases:\n${list}`,
+      RANK_SCHEMA,
+      2000,
+    );
+    if (!out?.ranking) return res.status(502).json({ error: "rank_failed" });
+    res.json(out);
+  } catch (err) {
+    if (err instanceof Anthropic.APIError) {
+      return res.status(502).json({ error: "rank_failed", status: err.status });
+    }
+    res.status(502).json({ error: "rank_failed" });
+  }
+});
+
+// POST /api/translate  { text, to: "hi"|"en"|"ta" }
+// Used for whispered free text, which is not in the phrase bank.
+llm.post("/translate", async (req, res) => {
+  if (!client) return res.status(503).json(keyNotSet("Translation"));
+  const { text, to } = req.body ?? {};
+  if (typeof text !== "string" || !LANG_NAMES[to]) return res.status(400).json({ error: "bad_request" });
+  try {
+    const out = await askJson(
+      `Translate what a hospital patient said into simple spoken ${LANG_NAMES[to]}, in its native script. ` +
+        "Keep it short and natural. Return only the translation.",
+      text.slice(0, 1000),
+      TRANSLATE_SCHEMA,
+      1000,
+    );
+    if (!out?.text) return res.status(502).json({ error: "translate_failed" });
+    res.json({ text: out.text });
+  } catch {
+    res.status(502).json({ error: "translate_failed" });
+  }
+});
