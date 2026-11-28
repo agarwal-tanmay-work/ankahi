@@ -31,7 +31,7 @@
 - [ ] Follow `docs/video-script.md`, under 3:00, upload to YouTube as **unlisted**.
 
 ## 6. Deck
-- [ ] Fill the accuracy TODO in `docs/deck.html` (slide 6) and the repo link (slide 11).
+- [ ] Fill the accuracy TODO in `docs/deck.html` (slide 6). Repo link on slide 11 is filled in.
 - [ ] Re-export the PDF (open `docs/deck.html` in Chrome → Print → Save as PDF, background graphics on) or ask Claude to regenerate `docs/Ankahi-pitch-deck.pdf`. Max 30 pages, 10 MB.
 
 ## 7. Optional live link (small bonus)
