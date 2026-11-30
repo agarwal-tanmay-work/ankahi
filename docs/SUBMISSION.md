@@ -12,6 +12,25 @@ Deadline: **30 Nov, 11:59 pm IST.** Submit by 11 pm to leave time for the automa
 | Pitch deck (PDF) | `docs/Ankahi-pitch-deck.pdf` (11 pages, about 150 KB) |
 | Live link (optional) | https://ankahi-eight.vercel.app |
 
+## The demo video (made with Teaser)
+
+The file is the newest `.mp4` in `C:\Users\priya\ankahi-video\` (2:31, 1080p).
+- Teaser filmed the live app in a real browser and wrote the voice-over from the footage. We then corrected every line for accuracy.
+- That browser has no camera, so the camera panel says "Camera unavailable". A title card shows the lip model with its tested numbers instead.
+
+To upload: YouTube → Create → Upload video → visibility **Unlisted** → copy the link.
+
+- **Title:** Ankahi · अनकही: a voice for patients who cannot speak (Scaler × Wispr Flow, Healthcare access)
+- **Description:**
+  > Ankahi gives a spoken voice back to hospital patients in India who cannot make a sound: after throat cancer surgery, on an ICU breathing tube, or with only a whisper.
+  >
+  > The nurse asks out loud in Hindi, Tamil or English. The patient whispers (Wispr Flow), silently mouths (on-device lip reading) or blinks. Ankahi speaks the answer in the nurse's language with natural Indian voices (Sarvam AI).
+  >
+  > Live: https://ankahi-eight.vercel.app
+  > Code: https://github.com/agarwal-tanmay-work/ankahi
+  >
+  > Lip model trained on SLRD, the Sindhi Lip Reading Dataset (CC BY 4.0; Ishaque, Baloch and Memon, Mehran University). Team HeisenHertz.
+
 ## Who has this problem in India today, and what makes it hard?
 
 > Hospital patients in India who are awake but cannot make a sound:
