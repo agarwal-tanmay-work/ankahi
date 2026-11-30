@@ -14,7 +14,7 @@ Deadline: **30 Nov, 11:59 pm IST.** Submit by 11 pm to leave time for the automa
 
 ## The demo video (made with Teaser)
 
-The file is the newest `.mp4` in `C:\Users\priya\ankahi-video\` (2:31, 1080p).
+The file is `C:\Users\priya\ankahi-video\Ankahi-demo.mp4` (2:28, 1080p, 62 MB).
 - Teaser filmed the live app in a real browser and wrote the voice-over from the footage. We then corrected every line for accuracy.
 - That browser has no camera, so the camera panel says "Camera unavailable". A title card shows the lip model with its tested numbers instead.
 
