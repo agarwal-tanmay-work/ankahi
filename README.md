@@ -19,10 +19,13 @@ Port 8080 already in use? Run `ANKAHI_PORT=8090 docker compose up --build` and o
 ## How it works
 
 1. **The nurse asks out loud**, in Hindi, Tamil, English or a mix (hold-to-ask button, or type or dictate on the nurse panel).
+   Ankahi stays quiet until a question is asked. The question opens a 20-second "Watching the lips" window (or press **Patient wants to say something**). Outside that window lip movement is ignored, so it never talks by itself while people chat near the bed.
 2. **Ankahi narrows the likely answers** from the question. Claude ranks the phrase list; with no key or no internet, a built-in keyword ranker still understands common Hindi, English and Tamil questions ("Dard kahan hai?" offers body parts, "Thanni venuma?" offers yes/no).
 3. **The patient answers however they can**, and Ankahi picks the mode automatically:
    - **Whisper (voice):** hands-free listening detects even a quiet whisper (voice activity detection with an adaptive noise floor), or the patient holds "hold to whisper", or whispers with Wispr Flow into the whisper box. Ankahi transcribes it (Sarvam), matches it to the phrase bank when it means the same thing, and speaks it. Any sentence works.
-   - **Silent lips (for patients with no voice at all):** MediaPipe Face Landmarker tracks 25+ mouth blendshapes plus 4 lip-shape measurements in the browser. Dynamic time warping matches them against stored examples.
+   - **Silent lips (for patients with no voice at all):** two lip readers run in the browser and are combined:
+     - a **word model** (a small neural network trained on 30 speakers of the SLRD laryngectomy lip-reading dataset) reads a grey mouth crop and knows 12 high-need words with no practice: water, help/nurse, doctor, medicine, breath, hot, cold, sleep, fan, clean, stop, family;
+     - the patient's **own taught examples** (MediaPipe Face Landmarker mouth movements matched with dynamic time warping) cover any phrase after a one-minute Teach.
    - **Eyes only:** if the lips stay still, options light up one by one and a long blink (0.5 s or more) picks one.
 4. **Final score = lip match × how well it answers the question.** Confident answers are spoken immediately. Otherwise the top three are shown for a blink to confirm.
 5. **Ankahi speaks the answer in the nurse's language.** Urgent phrases ("I can't breathe") flash a red alert on the nurse panel.
@@ -55,7 +58,13 @@ Copy `.env.example` to `.env`:
 
 **What works with no keys and no internet:** lip reading, blink selection, the phrase bank in Hindi, English and Tamil, cached voice audio, and the browser voice. After one visit, a service worker keeps the app working offline. Video never leaves the device.
 
-## Lip data and accuracy
+## Lip model and accuracy
+
+The built-in word model is trained on **SLRD, the Sindhi Lip Reading Dataset**, by Muhammad Ishaque, Zartasha Baloch and Madeha Memon (Mehran University; CC BY 4.0; https://www.kaggle.com/dsv/20234204). It was made for laryngectomy patients, and its words (paani, dawa, madad, doctor, garam…) are everyday Hindustani words that look the same on the lips in Hindi. How we trained it, and the word-to-phrase map: `ml/README.md`.
+
+ACCURACY_PLACEHOLDER
+
+### Adding your own lip data
 
 1. Volunteers open **Teach**, enter their name, click **Record all phrases × 5** (silent mouthing), then **Export JSON**.
 2. Put the exported files in `data/raw/` and run `npm run merge-examples`. This builds `public/starter-examples.json`, which ships with the app so it works for a new patient from the first minute.
@@ -80,7 +89,9 @@ src/lib/blink.ts   deliberate-blink detection
 src/lib/ranking.ts default ranking, fusion, confidence rule
 src/lib/speech.ts  cached audio -> Sarvam voice -> browser voice
 src/screens/       Setup, Patient, Nurse, Record
-public/phrases.json         30 phrases in Hindi, English, Tamil
+public/phrases.json         34 phrases in Hindi, English, Tamil (short mouth cues)
+public/model/               lip word model weights (trained by ml/train.py)
+ml/                         dataset preparation and training scripts for the lip model
 public/starter-examples.json starter lip examples (collect from volunteers with the Teach screen, then export)
 public/mediapipe/           face model (committed) + WASM runtime (copied at build)
 ```

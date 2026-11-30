@@ -23,7 +23,7 @@ It works with whatever speech a patient has left (a whisper, the movement of spe
 ## Capabilities and Constraints
 - Screens: Setup, Patient, Nurse, Teach (record lip examples, accuracy test), camera/mic help.
 - Inputs: nurse voice (hold to ask, Sarvam speech-to-text), patient whisper (hands-free voice detection, hold to whisper, Wispr Flow box), silent lip reading (MediaPipe, on-device), long-blink selection.
-- Output: spoken phrase in the nurse's language (Sarvam voice, cached; browser voice fallback). 30-phrase bank in Hindi, English, Tamil. Urgent phrases alert the nurse panel.
+- Output: spoken phrase in the nurse's language (Sarvam voice, cached; browser voice fallback). 34-phrase bank in Hindi, English, Tamil. Urgent phrases alert the nurse panel.
 - Must start with `docker compose up` and show its main screen with no API keys; key-dependent features show "key not set". Video never leaves the device.
 - English-first interface: all UI copy in English; phrase cards show English as the headline with the patient's own language beneath.
 

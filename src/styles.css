@@ -369,3 +369,7 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 .btn.small { padding: 8px 14px; min-height: 0; font-size: 0.95rem; }
 @keyframes watch-pulse { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .watch.on > svg { animation: none; } }
+
+/* The grey mouth crop the word model reads. */
+.mouth-view { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--ink-2); font-size: 0.85rem; }
+.mouth-view canvas { width: 96px; height: 48px; border-radius: 6px; background: var(--line); image-rendering: pixelated; transform: scaleX(-1); }

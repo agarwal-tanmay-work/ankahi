@@ -138,7 +138,7 @@
     </div>
     <div class="card">
       <h3>Works without the internet or API keys</h3>
-      <p>Lip reading, blink selection, the 30-phrase bank, offline keyword understanding of common questions, cached voices and the browser voice all run on the device. Video never leaves it.</p>
+      <p>Lip reading, blink selection, the built-in lip word model, the 34-phrase bank, offline keyword understanding of common questions, cached voices and the browser voice all run on the device. Video never leaves it.</p>
     </div>
     <div class="card">
       <h3>Voice first, not a picture board</h3>
@@ -154,12 +154,14 @@
     <ul>
       <li><b>Patient screen:</b> the nurse's question, three large English-first answer cards with the patient's language beneath, a scan timer drawn as a turmeric thread, and the spoken result.</li>
       <li><b>Nurse panel:</b> ask by typing or dictating with Wispr Flow, quick questions that work offline, urgent alerts with sound, and the conversation woven as threads (indigo nurse, turmeric patient).</li>
-      <li><b>Teach screen:</b> record silent-mouthing examples, "Teach in 60 seconds", and a live accuracy test.</li>
+      <li><b>Quiet by default:</b> Ankahi only reads the lips for 20 seconds after the nurse asks (or when the patient asks to speak). It never talks by itself.</li>
+      <li><b>Built-in lip model:</b> works for a new patient with no practice on 12 high-need words (water, help, doctor, medicine, breath, hot, cold, sleep, fan, clean, stop, family).</li>
+      <li><b>Teach screen:</b> any phrase, personalised in 60 seconds, plus a live accuracy test.</li>
       <li><b>Night mode</b> for dark wards. Installable web app that works offline.</li>
     </ul>
     <div class="card">
       <h3>Measured accuracy</h3>
-      <p class="todo">TODO before submitting: run <b>npm run evaluate</b> on the volunteer dataset and paste the numbers here: "New patient (other people's examples): __% first guess, __% in top three. After a 60-second practice: __% / __%. Tested on __ people, __ phrases."</p>
+      DECK_ACCURACY
       <p class="small" style="margin-top:10px">We report honest numbers from our own tests only; no clinical claims.</p>
     </div>
   </div>
@@ -171,7 +173,8 @@
   <table>
     <tr><th style="width:24%">Part</th><th>Technology</th><th style="width:30%">Runs</th></tr>
     <tr><td>Face and lip tracking</td><td>Google MediaPipe Face Landmarker: 25+ mouth movement scores plus 4 lip-shape measurements, 30 times a second</td><td>In the browser, on the device</td></tr>
-    <tr><td>Lip matching</td><td>Dynamic time warping against recorded examples; nearest examples averaged; combined with the question's ranking</td><td>On the device</td></tr>
+    <tr><td>Lip word model</td><td>Our own neural network (4 convolution blocks + temporal convolutions, 290k parameters) trained on SLRD, a 30-speaker laryngectomy lip-reading dataset; reads a grey mouth crop</td><td>On the device, in plain TypeScript</td></tr>
+    <tr><td>Personal lip matching</td><td>Dynamic time warping against the patient's own taught examples; both readers multiplied by the question's ranking</td><td>On the device</td></tr>
     <tr><td>Whisper detection</td><td>Voice activity detection with an adaptive noise floor (catches quiet whispers)</td><td>On the device</td></tr>
     <tr><td>Speech-to-text, Indian voices</td><td>Sarvam AI (22 Indian languages, code-mixed)</td><td>Cloud, optional</td></tr>
     <tr><td>Answer ranking, translation</td><td>Claude (Anthropic); offline keyword fallback for Hindi, English, Tamil</td><td>Cloud, optional</td></tr>
@@ -212,7 +215,7 @@
     </div>
     <div class="card">
       <h3>Data</h3>
-      <p>No public Hindi or Tamil lip-reading dataset exists. We collect our own with consent through the Teach screen, and every patient can add their own examples on day one.</p>
+      <p>No public Hindi or Tamil lip-reading dataset exists (we searched catalogues, papers and vendors). We trained on SLRD, a Sindhi laryngectomy dataset whose words look the same on Hindi lips, and every patient adds their own examples on day one. Next: consented Hindi and Tamil volunteer data.</p>
     </div>
   </div>
   <span class="foot">9 · Risks</span>

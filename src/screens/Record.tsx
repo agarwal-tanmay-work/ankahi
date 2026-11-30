@@ -8,7 +8,8 @@ import { addPersonalExample, getAllExamples, getPersonalExamples, getStarterExam
 import type { Example, Phrase } from "../lib/types";
 import { useFace } from "../lib/useFace";
 
-const QUICK = ["yes", "no", "water", "pain", "call_nurse"]; // "Teach in 60 seconds"
+// "Teach in 60 seconds": phrases the built-in word model does not know (it already knows water, help, doctor…)
+const QUICK = ["yes", "no", "pain", "bathroom", "hungry"];
 const CAPTURE_MS = 2500;
 const COUNTDOWN_MS = 1200;
 const TARGET = 5; // examples per phrase that make a phrase "well taught"

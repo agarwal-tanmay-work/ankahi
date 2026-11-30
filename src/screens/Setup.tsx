@@ -5,6 +5,7 @@ import { getHealth, type Health } from "../lib/api";
 import { frameBrightness, type FaceFrame } from "../lib/face";
 import { loadSettings, saveSettings } from "../lib/settings";
 import { unlockAudio } from "../lib/speech";
+import { loadLipWord } from "../lib/lipword";
 import { getAllExamples } from "../lib/store";
 import { LANG_LABEL, type Lang, type Settings } from "../lib/types";
 import { useFace } from "../lib/useFace";
@@ -18,6 +19,7 @@ export function Setup() {
   const [health, setHealth] = useState<Health | null | undefined>(undefined);
   const [check, setCheck] = useState<Check>({ ok: false, text: "Starting camera..." });
   const [exampleCount, setExampleCount] = useState<number | null>(null);
+  const [modelWords, setModelWords] = useState<number | null>(null);
   const lastCheck = useRef(0);
 
   const { videoRef, state } = useFace((f: FaceFrame) => {
@@ -33,6 +35,7 @@ export function Setup() {
   useEffect(() => {
     getHealth().then(setHealth).catch(() => setHealth(null));
     getAllExamples().then((e) => setExampleCount(e.length));
+    loadLipWord().then((m) => setModelWords(m ? Object.keys(m.toPhrase).length : 0));
   }, []);
   useEffect(() => saveSettings(s), [s]);
 
@@ -103,15 +106,29 @@ export function Setup() {
           <div className="service">
             <ScanFace aria-hidden="true" />
             <div>
-              <b>Lip examples</b>
-              <small>Silent mouthing patterns Ankahi can recognise</small>
+              <b>Lip reading, built in</b>
+              <small>Word model trained on 30 speakers: water, help, doctor, medicine, breath, hot, cold and more</small>
+            </div>
+            {modelWords === null ? (
+              <span className="pill">Checking…</span>
+            ) : modelWords ? (
+              <span className="pill ok"><Check aria-hidden="true" />{modelWords} words ready</span>
+            ) : (
+              <span className="pill warn">Model missing</span>
+            )}
+          </div>
+          <div className="service">
+            <GraduationCap aria-hidden="true" />
+            <div>
+              <b>This patient's own examples</b>
+              <small>Teach any phrase in a minute; makes lip reading personal</small>
             </div>
             {exampleCount === null ? (
               <span className="pill">Checking…</span>
             ) : exampleCount ? (
               <span className="pill ok"><Check aria-hidden="true" />{exampleCount} saved</span>
             ) : (
-              <span className="pill warn">None yet</span>
+              <span className="pill">Optional</span>
             )}
           </div>
         </div>

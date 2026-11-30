@@ -7,6 +7,7 @@ import { BlinkDetector } from "../lib/blink";
 import { listen, send, type ChannelMessage } from "../lib/channel";
 import type { FaceFrame } from "../lib/face";
 import { classify, featureVector, Segmenter } from "../lib/lips";
+import { loadLipWord, wordScores, type LipWordModel } from "../lib/lipword";
 import { matchPhrase } from "../lib/match";
 import { loadPhrases } from "../lib/phrases";
 import { defaultRanking, fromRanking, fuse, isConfident, keywordRanking, normalise, topN } from "../lib/ranking";
@@ -84,11 +85,14 @@ export function Patient() {
     noFaceSince: 0,
     faceWarned: false,
     segmenter: new Segmenter(),
+    model: null as LipWordModel | null,
+    crops: [] as Uint8ClampedArray[], // recent mouth crops for the word model
     blinks: new BlinkDetector(),
   }).current;
   const recorder = useRef(new QuestionRecorder()).current;
   const whisperRec = useRef(new QuestionRecorder()).current;
   const listener = useRef<WhisperListener | null>(null);
+  const mouthView = useRef<HTMLCanvasElement | null>(null);
   const byId = useCallback((id: string) => e.phrases.find((p) => p.id === id), [e]);
 
   /** Sends to the nurse panel and keeps a local copy for this screen's history. */
@@ -136,7 +140,8 @@ export function Patient() {
 
   useEffect(() => {
     (async () => {
-      const [ph, ex] = await Promise.all([loadPhrases(), getAllExamples()]);
+      const [ph, ex, model] = await Promise.all([loadPhrases(), getAllExamples(), loadLipWord()]);
+      e.model = model;
       e.phrases = ph;
       e.examples = ex;
       e.context = defaultRanking(ph);
@@ -348,6 +353,39 @@ export function Patient() {
     [e, output, setModeOpts],
   );
 
+  /**
+   * Lip scores for one mouthed segment from two readers:
+   *  - the word model (trained on 30 SLRD speakers; works with no practice for its 12 words)
+   *  - DTW against this patient's own taught examples (any phrase, after Teach)
+   */
+  const lipScores = useCallback(
+    (seg: number[][]): { scores: Scores; sure: boolean; word?: string } => {
+      const own = e.examples.length ? classify(seg, e.examples) : {};
+      const hasOwn = Object.keys(own).length > 0;
+      const crops = e.crops.slice(-(seg.length + 6));
+      let word: ReturnType<typeof wordScores> | null = null;
+      try {
+        if (e.model && crops.length >= 8) word = wordScores(e.model, crops);
+      } catch (err) {
+        console.warn("lip word model failed", err); // fall back to taught examples only
+      }
+      if (!word) return { scores: own, sure: hasOwn };
+      // Phrases the word model doesn't know keep a small floor, so the
+      // question's context can still bring them up for a blink to confirm.
+      const FLOOR = 0.02;
+      const scores: Scores = {};
+      for (const p of e.phrases) {
+        const w = word.scores[p.id] ?? FLOOR;
+        scores[p.id] = hasOwn ? 0.5 * w + 0.5 * (own[p.id] ?? 0) : w;
+      }
+      // Show the patient's own cue word (e.g. "Thanda"), not the Sindhi training word.
+      const topId = e.model?.toPhrase[word.top];
+      const label = word.p >= 0.35 && topId ? e.phrases.find((p) => p.id === topId)?.mouth : undefined;
+      return { scores: normalise(scores), sure: hasOwn || (word.p >= 0.6 && !!topId), word: label };
+    },
+    [e],
+  );
+
   // ---- every camera frame -------------------------------------------------
   const onFrame = useCallback(
     (f: FaceFrame) => {
@@ -385,17 +423,25 @@ export function Patient() {
       // Outside the answer window, lip movement (talking, smiling) is ignored.
       if (!e.answerUntil) return;
 
+      if (f.mouth) {
+        e.crops.push(f.mouth);
+        if (e.crops.length > 150) e.crops.shift();
+        drawMouth(mouthView.current, f.mouth);
+      }
       const seg = e.segmenter.push(featureVector(f.blend, f.geo), f.t);
       if (seg) {
-        const lip = classify(seg, e.examples);
-        if (!Object.keys(lip).length) {
+        const lip = lipScores(seg);
+        if (!Object.keys(lip.scores).length) {
           setStatus("Lip reading needs examples first (Teach). For now: whisper, tap a card, or choose by blinking.");
           return;
         }
-        const fused = fuse(lip, e.context);
+        const fused = fuse(lip.scores, e.context);
         e.lastFused = fused;
-        if (isConfident(fused)) output(topN(fused, 1)[0], true, "lips");
-        else offerChoices(topN(fused, 3), false);
+        if (lip.sure && isConfident(fused)) output(topN(fused, 1)[0], true, "lips");
+        else {
+          offerChoices(topN(fused, 3), false);
+          if (lip.word) setStatus(`Lips look like “${lip.word}”. Blink when the right answer lights up, or tap it.`);
+        }
       }
     },
     [e, N, byId, offerChoices, output, selectOption, post, closeWindow],
@@ -628,7 +674,11 @@ export function Patient() {
               </div>
             )}
           </div>
-          {!e.examples.length && ready && (
+          <div className="mouth-view">
+            <canvas ref={mouthView} width={64} height={32} aria-label="What the lip model sees" />
+            <span>What the lip model sees</span>
+          </div>
+          {!e.examples.length && !e.model && ready && (
             <p className="hint">
               <CircleAlert aria-hidden="true" width={14} height={14} style={{ verticalAlign: "-2px" }} /> No lip examples yet.{" "}
               <a href="#/record">Teach Ankahi</a> to turn on lip reading.
@@ -638,4 +688,16 @@ export function Patient() {
       </aside>
     </div>
   );
+}
+
+/** Paints the grey mouth crop the word model reads (64 x 32). */
+function drawMouth(canvas: HTMLCanvasElement | null, crop: Uint8ClampedArray) {
+  const ctx = canvas?.getContext("2d");
+  if (!ctx) return;
+  const img = ctx.createImageData(64, 32);
+  for (let i = 0; i < crop.length; i++) {
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = crop[i];
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
 }

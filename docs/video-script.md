@@ -1,19 +1,26 @@
-# Ankahi demo video (3:00 max, YouTube unlisted)
+# Ankahi demo video (under 3:00, YouTube unlisted)
 
-Record on a laptop at 1440×900, browser zoom 100%, day mode. Patient screen in one Chrome tab, nurse panel in a second tab (or split screen). Speak the voice-over yourself; keep real sound from Ankahi audible.
+**Setup before you press record (10 minutes)**
+1. Sarvam key in `.env` (see `docs/TEAM-CHECKLIST.md`), then `docker compose up --build`, open http://localhost:8080 in Chrome, allow camera and microphone.
+2. Setup screen: patient **Hindi**, nurse **Tamil**, voice male. Check it says "Face found" and "12 words ready". Click **Start**.
+3. Open the nurse panel in a second Chrome window (Setup → Open nurse panel) and place the two windows side by side. Screen size 1440×900 or larger, zoom 100%, day mode.
+4. Patient actor: sit 50–70 cm from the webcam, face lit from the front, no hand near the mouth. Check the small grey "What the lip model sees" picture shows your lips filling the box.
+5. Rehearse once. Mouth words **slowly and clearly, no sound**, one word at a time, and keep the lips still for a second before and after.
 
-**Before recording:** Sarvam key set in `.env` (so whisper + nurse speech + Indian voices work), lip examples taught for the person acting as patient (Teach → Record all × 5 for the phrases you will use), Setup: patient Hindi, nurse Tamil, voice male.
+**How Ankahi behaves:** it stays quiet until the nurse asks something. A question opens a 20-second "Watching the lips" window. The only thing it ever says out loud is the patient's answer.
 
-| Time | Screen | What happens | Voice-over (say this) |
+| Time | Screen | What you do | Voice-over |
 |---|---|---|---|
-| 0:00–0:15 | Black, then Setup screen | Title card: "Ankahi · अनकही · the unsaid" | "Raju lost his voice box to throat cancer. He is awake, he can think, and he cannot make a sound. Today he writes on paper. Raju never learned to write." |
-| 0:15–0:30 | Setup | Show languages: patient Hindi, nurse Tamil. Click Start. | "Ankahi gives him a voice. One screen faces the bed. The nurse panel runs in a second tab." |
-| 0:30–0:55 | Patient | Nurse holds "Hold to ask a question": "Dard kahan ho raha hai?" The cards change to head / throat / chest. | "The nurse asks out loud. Ankahi hears the question and narrows the answers. Voice first, no forms." |
-| 0:55–1:20 | Patient | Patient **whispers** "gale mein" with hands-free listening on. Ankahi speaks "தொண்டையில்" in Tamil. Nurse panel shows it. | "If the patient can whisper, Ankahi catches even a quiet whisper and says it clearly, in the nurse's language. Mouthed in Hindi, heard in Tamil." |
-| 1:20–1:50 | Patient (camera visible) | Nurse types on the nurse panel with **Wispr Flow**: "Thanni venuma?" Patient **silently mouths** "haan". Ankahi says "ஆமாம்". | "If no sound comes out at all, Ankahi reads the movement of speech on the lips, right on the device. Video never leaves it." |
-| 1:50–2:15 | Patient | Click "Let the patient choose by blinking". Cards light up one by one with the turmeric timer thread; a long blink selects "I can't breathe". Nurse panel: red alert + chime. | "And if even the lips can't move, the patient answers with a blink. Urgent needs alert the nurse instantly." |
-| 2:15–2:35 | Teach | "Teach in 60 seconds", then Test accuracy result. | "Every patient can teach Ankahi in a minute. Our tests: [paste real numbers from npm run evaluate]." |
-| 2:35–2:50 | Code editor + Wispr Flow | 5-second clip of dictating a prompt to the coding tool with Wispr Flow; then `docker compose up`. | "We built Ankahi by voice with Wispr Flow. It runs with one command, works offline, and works without any API key." |
-| 2:50–3:00 | Patient, night mode | Toggle night mode. End card: "Ankahi · Speak → Wispr Flow. Whisper → Wispr Flow. No sound → Ankahi." | "Wispr Flow turns speech into text. Ankahi finishes the job for people who cannot make a sound." |
+| 0:00–0:15 | Setup screen | Title: "Ankahi · अनकही · the unsaid" | "After throat cancer surgery, Raju is awake and thinking, but he cannot make a sound. Today he points at a paper chart. Many patients like him can't read it." |
+| 0:15–0:30 | Setup → Start | Show Hindi/Tamil, "12 words ready". Click Start. | "Ankahi gives him a voice. One screen faces the bed, the nurse panel is on the side." |
+| 0:30–0:55 | Patient + nurse panel | Nurse asks out loud with **Hold to ask a question** (or dictates with Wispr Flow into the nurse panel): "Aapko kya chahiye?" The "Watching the lips" bar turns yellow. | "The nurse just asks. Ankahi hears the question and shows the likely answers." |
+| 0:55–1:25 | Patient (camera visible) | Patient silently mouths **"Paani"**. Ankahi speaks the Tamil sentence; the nurse panel shows it. (If it shows three choices instead, the patient blinks long on the right one. That is real behaviour, keep it.) | "No sound at all. Ankahi reads the lips on the device. Our lip model was trained on 30 speakers from a laryngectomy lip-reading dataset, so it works for a new patient with no practice. Mouthed in Hindi, spoken in Tamil." |
+| 1:25–1:45 | Patient | Nurse asks "Doctor ko bulaun?" or "Dawai chahiye?" Patient mouths **"Doctor"** or **"Dawa"**. | "Doctor, medicine, water, help, breathing, hot, cold: the words patients need most." |
+| 1:45–2:05 | Patient | Patient **whispers** "gale mein dard hai" with **Listen hands-free** on (or hold to whisper). Ankahi speaks it in Tamil. | "If the patient can whisper, Ankahi catches even a faint whisper and says it clearly." |
+| 2:05–2:25 | Patient | Nurse clicks **Let the patient choose by blinking**. Cards light up one by one; a long blink picks **I can't breathe**. Nurse panel flashes red with a chime. | "If even the lips can't move, a long blink chooses. Urgent needs alert the nurse at once." |
+| 2:25–2:45 | Teach screen | Show Teach → "Teach in 60 seconds". | "Any patient can teach Ankahi their own phrases in a minute. On speakers it never saw, the model gets [paste from README: Lip model]." |
+| 2:45–3:00 | Code editor / terminal | 5 seconds of dictating a prompt with Wispr Flow; then `docker compose up`. End card. | "We built Ankahi by voice with Wispr Flow. It runs with one command, works offline and needs no API key. Speak: Wispr Flow. No sound: Ankahi." |
 
-**Rules:** under 3:00 (the upload is rejected otherwise), public or unlisted (not private), YouTube only. Show real interactions, never faked results. If a take fails, re-record; do not edit in a fake answer.
+**Rules:** under 3:00 (longer uploads are rejected), public or unlisted, YouTube only. Show real interactions only. If a take fails, record it again; never edit in a fake answer.
+
+**If lip reading misses during recording:** mouth more slowly and bigger, move a little closer, add light from the front, and check the grey mouth picture. You can also teach the patient actor's own examples first (Teach → Record all phrases), which makes it personal and more accurate.

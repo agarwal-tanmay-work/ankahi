@@ -38,6 +38,46 @@ export interface FaceFrame {
   /** Lip-shape measurements, scaled by face width so distance to the camera doesn't matter. */
   geo: number[];
   faceWidth: number; // 0..1 share of the frame width
+  /** Grey mouth crop (MOUTH_CROP.height x MOUTH_CROP.width, 0..255) for the word model. */
+  mouth?: Uint8ClampedArray;
+}
+
+/** Mouth crop framing, matched to the SLRD training crops (lips fill most of a 2:1 box). */
+export const MOUTH_CROP = { width: 64, height: 32, widthScale: 1.2, raise: 0.08 };
+
+let cropCanvas: HTMLCanvasElement | null = null;
+
+/** Cuts a level, grey mouth crop from the video using the lip-corner landmarks. */
+function mouthCrop(video: HTMLVideoElement, lm: Pt[]): Uint8ClampedArray | undefined {
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  if (!vw || !vh) return undefined;
+  cropCanvas ??= Object.assign(document.createElement("canvas"), { width: MOUTH_CROP.width, height: MOUTH_CROP.height });
+  const ctx = cropCanvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return undefined;
+  const l = lm[LIP.left];
+  const r = lm[LIP.right];
+  const lx = l.x * vw, ly = l.y * vh, rx = r.x * vw, ry = r.y * vh;
+  const cx = ((lx + rx) / 2 + ((lm[LIP.innerTop].x + lm[LIP.innerBottom].x) / 2) * vw) / 2;
+  const cy = ((ly + ry) / 2 + ((lm[LIP.innerTop].y + lm[LIP.innerBottom].y) / 2) * vh) / 2;
+  const angle = Math.atan2(ry - ly, rx - lx);
+  const cropW = Math.hypot(rx - lx, ry - ly) * MOUTH_CROP.widthScale;
+  if (cropW < 8) return undefined;
+  const cropH = cropW / 2;
+  // SLRD crops sit the lips a little below centre: move the box up (perpendicular to the lip line).
+  const up = MOUTH_CROP.raise * cropH;
+  const ccx = cx + up * Math.sin(angle);
+  const ccy = cy - up * Math.cos(angle);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.translate(MOUTH_CROP.width / 2, MOUTH_CROP.height / 2);
+  ctx.scale(MOUTH_CROP.width / cropW, MOUTH_CROP.height / cropH);
+  ctx.rotate(-angle);
+  ctx.translate(-ccx, -ccy);
+  ctx.drawImage(video, 0, 0, vw, vh);
+  const d = ctx.getImageData(0, 0, MOUTH_CROP.width, MOUTH_CROP.height).data;
+  const out = new Uint8ClampedArray(MOUTH_CROP.width * MOUTH_CROP.height);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) out[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  return out;
 }
 
 // MediaPipe face-mesh landmark indices.
@@ -76,7 +116,10 @@ export function runFaceLoop(video: HTMLVideoElement, lm: FaceLandmarker, onFrame
     if (video.readyState >= 2 && video.currentTime !== last) {
       last = video.currentTime;
       const t = performance.now();
-      onFrame(toFaceFrame(lm.detectForVideo(video, t), t));
+      const result = lm.detectForVideo(video, t);
+      const frame = toFaceFrame(result, t);
+      if (frame.found && result.faceLandmarks?.[0]) frame.mouth = mouthCrop(video, result.faceLandmarks[0]);
+      onFrame(frame);
     }
     requestAnimationFrame(tick);
   };
