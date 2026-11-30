@@ -1,4 +1,4 @@
-import { CameraOff, CircleAlert, Ear, Eye, Hand, Mic, MicVocal, ScanFace, Stethoscope, Volume2 } from "lucide-react";
+import { CameraOff, CircleAlert, Ear, Eye, Hand, Hourglass, Mic, MicVocal, ScanFace, Stethoscope, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { go } from "../App";
 import { Weave, type Entry } from "../components/Weave";
@@ -12,7 +12,7 @@ import { loadPhrases } from "../lib/phrases";
 import { defaultRanking, fromRanking, fuse, isConfident, keywordRanking, normalise, topN } from "../lib/ranking";
 import { QuestionRecorder } from "../lib/recorder";
 import { loadSettings } from "../lib/settings";
-import { speak, speakSoft } from "../lib/speech";
+import { speak } from "../lib/speech";
 import { getAllExamples } from "../lib/store";
 import type { Category, Example, Lang, Phrase, Scores } from "../lib/types";
 import { useFace } from "../lib/useFace";
@@ -22,20 +22,18 @@ type Mode = "listening" | "confirm" | "eyes" | "categories";
 const ELSE = "__else";
 const CATEGORIES: Category[] = ["needs", "body", "people", "feelings", "answers", "urgent"];
 
-const EYES_AFTER_STILL_MS = 8000; // lips still this long while a question waits -> eyes-only
+// Ankahi only reads the lips during an "answer window": it opens when the nurse
+// asks something (or someone presses "Patient wants to say something") and closes
+// after an answer or this long. Outside the window nothing is ever spoken, so the
+// app never talks by itself while people chat near the bed.
+const ANSWER_WINDOW_MS = 20000;
 const SCAN_MS = 2000; // each option stays highlighted this long (matches the shuttle animation)
 const SCAN_ROUNDS = 3; // give up after this many full passes with no choice
 const UNDO_WINDOW_MS = 4000; // two long blinks this soon after speaking = "that was wrong"
 const NO_FACE_MS = 3000;
 const WHISPER_PAUSE_MS = 1200;
 
-// Short prompts spoken softly to the patient in their own language.
 const SAY: Record<string, Record<Lang, string>> = {
-  nurseAsks: { hi: "नर्स पूछ रही हैं", en: "The nurse is asking", ta: "நர்ஸ் கேட்கிறார்" },
-  blinkPick: { hi: "सही वाले पर पलक झपकाइए", en: "Blink on the right one", ta: "சரியானதில் கண் சிமிட்டுங்கள்" },
-  sorry: { hi: "माफ़ कीजिए, फिर से कोशिश करते हैं", en: "Sorry, let me try again", ta: "மன்னிக்கவும், மீண்டும் முயல்கிறேன்" },
-  face: { hi: "कृपया कैमरे की ओर देखिए", en: "Please face the camera", ta: "தயவுசெய்து கேமராவைப் பாருங்கள்" },
-  whisperAgain: { hi: "कृपया फिर से फुसफुसाइए", en: "Please whisper again", ta: "தயவுசெய்து மீண்டும் கிசுகிசுங்கள்" },
   elseOpt: { hi: "कुछ और", en: "Something else", ta: "வேறு ஏதாவது" },
 };
 
@@ -65,6 +63,7 @@ export function Patient() {
   const [whisper, setWhisper] = useState("");
   const [handsFree, setHandsFree] = useState(false);
   const [level, setLevel] = useState(0);
+  const [windowOpen, setWindowOpen] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [, setTick] = useState(0); // re-render after the context ranking changes
 
@@ -79,6 +78,7 @@ export function Patient() {
     options: [] as string[],
     highlight: 0,
     pendingQuestion: false,
+    answerUntil: 0, // lips are read only while the frame time is before this
     lastOutputAt: 0,
     lastOutputId: "",
     noFaceSince: 0,
@@ -121,6 +121,19 @@ export function Patient() {
     [e],
   );
 
+  /** Opens the answer window: Ankahi reads the lips until an answer or the timeout. */
+  const openWindow = useCallback(() => {
+    e.answerUntil = performance.now() + ANSWER_WINDOW_MS;
+    e.segmenter.reset();
+    setWindowOpen(true);
+  }, [e]);
+
+  const closeWindow = useCallback(() => {
+    e.answerUntil = 0;
+    e.pendingQuestion = false;
+    setWindowOpen(false);
+  }, [e]);
+
   useEffect(() => {
     (async () => {
       const [ph, ex] = await Promise.all([loadPhrases(), getAllExamples()]);
@@ -128,11 +141,7 @@ export function Patient() {
       e.examples = ex;
       e.context = defaultRanking(ph);
       setReady(true);
-      setStatus(
-        ex.length
-          ? "Ready. Ask the patient a question."
-          : "Ready. Whisper or blink to answer. Teach Ankahi to turn on lip reading.",
-      );
+      setStatus("Waiting for the nurse's question.");
     })();
   }, [e]);
 
@@ -148,21 +157,21 @@ export function Patient() {
       e.history.push(`Patient: ${p.en}`);
       setSpoken({ nurse: nurseText, patient: p[P], en: p.en });
       setModeOpts("listening");
+      closeWindow();
       setStatus("Speaking…");
       post({ type: "answer", text: p[P], nurseText, phraseId, urgent: p.urgent, confirmed, via });
-      await say(() => speak(nurseText, N, settings.gender, `phrase:${p.id}`));
+      await say(() => speak(nurseText, N, settings.gender, `phrase2:${p.id}`));
       e.segmenter.reset();
-      setStatus("Listening. Whisper or mouth your answer.");
+      setStatus("Said it. Waiting for the next question.");
     },
-    [byId, e, P, N, settings, setModeOpts, say, post],
+    [byId, e, P, N, settings, setModeOpts, say, post, closeWindow],
   );
 
   const offerChoices = useCallback(
     (ids: string[], viaEyes: boolean) => {
       if (!ids.length) return;
       setModeOpts(viaEyes ? "eyes" : "confirm", viaEyes ? [...ids, ELSE] : ids);
-      setStatus(viaEyes ? "Choose with a long blink." : "Not quite sure. Blink on the right one.");
-      speakSoft(SAY.blinkPick[P], P);
+      setStatus(viaEyes ? "Hold a long blink when the right answer lights up." : "Not quite sure. Blink when the right one lights up, or tap it.");
       // An urgent phrase near the top alerts the nurse even before confirmation.
       const urgent = ids.map(byId).find((p) => p?.urgent);
       if (urgent) {
@@ -176,7 +185,7 @@ export function Patient() {
   const handleWhisper = useCallback(
     async (raw: string) => {
       const text = raw.trim();
-      if (text.length < 2) return speakSoft(SAY.whisperAgain[P], P);
+      if (text.length < 2) return setStatus("Didn't catch that. Please whisper again.");
       const match = matchPhrase(text, e.phrases);
       if (match) return output(match.phrase.id, true, "whisper");
       let nurseText = text;
@@ -191,11 +200,12 @@ export function Patient() {
       e.history.push(`Patient: ${text}`);
       setSpoken({ nurse: nurseText, patient: text });
       setModeOpts("listening");
+      closeWindow();
       post({ type: "answer", text, nurseText, urgent: false, confirmed: true, via: "whisper" });
       await say(() => speak(nurseText, N, settings.gender));
-      setStatus("Listening. Whisper or mouth your answer.");
+      setStatus("Said it. Waiting for the next question.");
     },
-    [e, P, N, settings, output, say, post, setModeOpts],
+    [e, P, N, settings, output, say, post, setModeOpts, closeWindow],
   );
 
   const transcribeWhisper = useCallback(
@@ -204,10 +214,7 @@ export function Patient() {
       try {
         const { transcript } = await transcribe(wav);
         if (transcript.trim()) await handleWhisper(transcript);
-        else {
-          setStatus("Didn't catch that. Please whisper again.");
-          speakSoft(SAY.whisperAgain[P], P);
-        }
+        else setStatus("Didn't catch that. Please whisper again.");
       } catch (err) {
         setStatus(
           err instanceof KeyNotSetError
@@ -216,7 +223,7 @@ export function Patient() {
         );
       }
     },
-    [handleWhisper, P],
+    [handleWhisper],
   );
 
   // Hands-free whisper listening: for patients who cannot press a button.
@@ -260,21 +267,17 @@ export function Patient() {
       setQuestion(text);
       e.history.push(`Nurse: ${text}`);
       e.pendingQuestion = true;
-      e.segmenter.reset();
       setModeOpts("listening");
+      openWindow();
       if (fromCategory) {
         const boosted: Scores = {};
         for (const p of e.phrases) boosted[p.id] = (p.category === fromCategory ? 5 : 1) * (p.urgent ? 2 : 1);
         e.context = normalise(boosted);
         setTick((t) => t + 1);
-        setStatus("Listening for the answer.");
+        setStatus("Watching the lips. Mouth the answer now.");
         return;
       }
       setStatus("Understanding the question…");
-      // Tell the patient, softly and in their language, what was asked.
-      translate(text, P)
-        .then((r) => speakSoft(`${SAY.nurseAsks[P]}: ${r.text}`, P))
-        .catch(() => speakSoft(`${SAY.nurseAsks[P]}: ${text}`, P));
       try {
         const r = await rank(text, e.history, e.phrases);
         e.context = fromRanking(r.ranking, e.phrases);
@@ -283,9 +286,9 @@ export function Patient() {
         e.context = keywordRanking(text, e.phrases);
       }
       setTick((t) => t + 1);
-      setStatus("Listening. Whisper it, mouth it, or keep still to use blinks.");
+      setStatus("Watching the lips. Mouth the answer now, whisper it, or tap a card.");
     },
-    [e, P, setModeOpts],
+    [e, setModeOpts, openWindow],
   );
 
   useEffect(
@@ -354,14 +357,13 @@ export function Patient() {
         if (!e.faceWarned && f.t - e.noFaceSince > NO_FACE_MS) {
           e.faceWarned = true;
           setStatus("Face not visible. Move the screen or add light.");
-          speakSoft(SAY.face[P], P);
         }
         return;
       }
       e.noFaceSince = 0;
       if (e.faceWarned) {
         e.faceWarned = false;
-        setStatus("Listening. Whisper or mouth your answer.");
+        setStatus(e.answerUntil ? "Watching the lips. Mouth the answer now." : "Waiting for the nurse's question.");
       }
 
       const blink = e.blinks.push(f.blend, f.t);
@@ -369,7 +371,7 @@ export function Patient() {
         const wrong = e.lastOutputId;
         e.lastOutputId = "";
         post({ type: "undo", text: byId(wrong)?.[N] ?? "" });
-        speakSoft(SAY.sorry[P], P);
+        setStatus("Sorry. Pick the right answer.");
         const pool = Object.keys(e.lastFused).length ? e.lastFused : e.context;
         offerChoices(topN(pool, 3, [wrong]), false);
         return;
@@ -380,47 +382,55 @@ export function Patient() {
       }
       if (e.mode !== "listening") return;
 
+      // Outside the answer window, lip movement (talking, smiling) is ignored.
+      if (!e.answerUntil) return;
+
       const seg = e.segmenter.push(featureVector(f.blend, f.geo), f.t);
       if (seg) {
         const lip = classify(seg, e.examples);
         if (!Object.keys(lip).length) {
-          setStatus("No lip examples yet, so using blinks.");
-          offerChoices(topN(e.context, 3), true);
+          setStatus("Lip reading needs examples first (Teach). For now: whisper, tap a card, or choose by blinking.");
           return;
         }
         const fused = fuse(lip, e.context);
         e.lastFused = fused;
         if (isConfident(fused)) output(topN(fused, 1)[0], true, "lips");
         else offerChoices(topN(fused, 3), false);
-        return;
-      }
-      if (e.pendingQuestion && !e.segmenter.isActive && f.t - e.segmenter.lastMotionAt > EYES_AFTER_STILL_MS) {
-        offerChoices(topN(e.context, 3), true);
       }
     },
-    [e, P, N, byId, offerChoices, output, selectOption, post],
+    [e, N, byId, offerChoices, output, selectOption, post, closeWindow],
   );
 
-  // Scanning: move the highlight every 2 s, say each option softly, stop after a few rounds.
+  // Close the answer window after ANSWER_WINDOW_MS (unless a phrase is mid-way).
+  useEffect(() => {
+    if (!windowOpen) return;
+    const id = setInterval(() => {
+      if (!e.answerUntil || e.mode !== "listening" || e.segmenter.isActive) return;
+      if (performance.now() > e.answerUntil) {
+        closeWindow();
+        setStatus("No answer seen. Ask again, or press “Patient wants to say something”.");
+      }
+    }, 500);
+    return () => clearInterval(id);
+  }, [windowOpen, e, closeWindow]);
+
+  // Scanning: move the highlight every 2 s (silently), stop after a few rounds.
   useEffect(() => {
     if (mode === "listening" || !options.length) return;
-    const label = (o: string) =>
-      o === ELSE ? SAY.elseOpt[P] : o.startsWith("cat:") ? CATEGORY_LABEL[o.slice(4) as Category][P] : byId(o)?.[P] ?? "";
-    speakSoft(label(options[0]), P);
     let steps = 0;
     const id = setInterval(() => {
       steps++;
       if (steps >= options.length * SCAN_ROUNDS) {
         setModeOpts("listening");
-        setStatus("No choice made. Whisper, mouth or blink when ready.");
+        closeWindow();
+        setStatus("No choice made. Waiting for the next question.");
         return;
       }
       e.highlight = (e.highlight + 1) % e.options.length;
       setHighlight(e.highlight);
-      speakSoft(label(e.options[e.highlight]), P);
     }, SCAN_MS);
     return () => clearInterval(id);
-  }, [mode, options, P, byId, e, setModeOpts]);
+  }, [mode, options, e, setModeOpts, closeWindow]);
 
   // Whisper box (Wispr Flow types here): speak once typing pauses.
   useEffect(() => {
@@ -440,11 +450,15 @@ export function Patient() {
       if (ev.key === " " || ev.key === "Enter") {
         ev.preventDefault();
         selectOption(e.options[e.highlight]);
-      } else if (ev.key === "Escape") setModeOpts("listening");
+      } else if (ev.key === "Escape") {
+        setModeOpts("listening");
+        closeWindow();
+        setStatus("Cancelled. Waiting for the nurse's question.");
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [e, selectOption, setModeOpts]);
+  }, [e, selectOption, setModeOpts, closeWindow]);
 
   const { videoRef, state } = useFace(onFrame);
 
@@ -494,6 +508,31 @@ export function Patient() {
           <span className={`status-dot ${busy || recording || whisperHeld ? "busy" : ""}`} aria-hidden="true" />
           {status}
         </div>
+
+        {!scanning && ready && (
+          <div className={`watch ${windowOpen ? "on" : ""}`}>
+            {windowOpen ? (
+              <>
+                <ScanFace aria-hidden="true" />
+                <span><b>Watching the lips now.</b> Mouth one of the answers below, whisper it, or tap it.</span>
+                <button className="btn quiet small" onClick={() => { closeWindow(); setStatus("Stopped. Waiting for the nurse's question."); }}>
+                  Stop
+                </button>
+              </>
+            ) : (
+              <>
+                <Hourglass aria-hidden="true" />
+                <span>Ankahi stays quiet until the nurse asks a question.</span>
+                <button
+                  className="btn secondary small"
+                  onClick={() => { openWindow(); setStatus("Watching the lips. Mouth what you want to say."); }}
+                >
+                  Patient wants to say something
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         {scanning && (
           <p className="choose-hint">
