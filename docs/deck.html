@@ -69,11 +69,12 @@
 <!-- 1 · Title -->
 <section class="slide">
   <div class="eyebrow">00  |  ANKAHI</div>
-  <div style="position:absolute;left:0.6in;top:1.15in;right:0.6in">
+  <div style="position:absolute;left:0.6in;top:1.15in;width:6.6in">
     <h1>Ankahi <span lang="hi" style="color:var(--forest)">अनकही</span></h1>
-    <p style="font-size:17pt;line-height:1.35;margin-top:14px;max-width:9.6in">A spoken voice for hospital patients who cannot make a sound. The nurse asks out loud; the patient whispers, silently mouths or blinks; Ankahi says the answer aloud in the nurse's language.</p>
+    <p style="font-size:17pt;line-height:1.35;margin-top:14px;max-width:6.6in">A spoken voice for hospital patients who cannot make a sound. The nurse asks out loud; the patient whispers, silently mouths or blinks; Ankahi says the answer aloud in the nurse's language.</p>
   </div>
-  <div class="cols3" style="position:absolute;left:0.6in;right:0.6in;top:3.9in;bottom:0.75in">
+  <figure style="position:absolute;right:0.6in;top:0.75in;width:5.2in;margin:0"><img src="img/s2.jpg" alt="Ankahi patient screen" style="width:100%;border-radius:10px;box-shadow:0 6px 24px rgba(30,41,59,.18);border:1px solid var(--sand)"><figcaption class="small" style="margin-top:6px">Real screen: a whispered "mujhe paani chahiye" spoken to the nurse in Tamil</figcaption></figure>
+  <div class="cols3" style="position:absolute;left:0.6in;right:0.6in;top:4.35in;bottom:0.75in">
     <div class="card accent"><div class="label">Laryngeal cancer, India</div><div class="stat" style="font-size:60pt">35,169</div><p class="small">new cases a year (GLOBOCAN)</p></div>
     <div class="card"><div class="label">Ways to answer</div><div class="stat" style="font-size:60pt">3</div><p class="small">whisper, silent lips, blink</p></div>
     <div class="card"><div class="label">Languages today</div><div class="stat" style="font-size:60pt">3</div><p class="small">Hindi, Tamil, English, spoken across each other</p></div>
@@ -118,27 +119,33 @@
   <h2>Market size</h2>
   <p class="lead">India's ICUs and head-and-neck cancer wards hold lakhs of patients a year who need to be understood many times a day.</p>
   <div class="body">
-    <div class="cols3">
-      <div class="card accent">
-        <div class="label">ICU, India (our estimate)</div>
-        <div class="stat">2–5 lakh</div>
-        <p><b>alert, voiceless ICU patients a year</b></p>
-        <p class="small" style="margin-top:6px">About 30,000 (2.3 per 100,000 people) to 95,000 ICU beds (2020 estimates); 75% occupancy assumed; median stay 6 days and 24% on a ventilator (INDICAPS-II, 132 Indian ICUs, 2021); about half of ventilated patients alert enough to communicate (54%, Happ et al., Heart &amp; Lung 2015).</p>
+    <div class="cols" style="grid-template-columns: 1.35fr 1fr">
+      <div class="card accent" style="justify-content:flex-start">
+        <div class="label">Alert, voiceless ICU patients a year in India · our estimate</div>
+        <div style="flex:1;min-height:0;margin-top:6px"><svg viewBox="0 0 600 292" style="width:100%;height:100%" font-family="Georgia">
+          <g font-size="13" fill="#1E293B">
+            <rect x="0" y="10" width="600" height="52" rx="6" fill="#E2DBCF"/>
+            <text x="16" y="34" font-weight="bold">ICU beds in India</text><text x="16" y="52" font-size="11" fill="#64748B">2020 estimates</text>
+            <text x="584" y="44" text-anchor="end" font-family="Consolas" font-size="18" fill="#3F7058">30,000–95,000</text>
+            <rect x="40" y="80" width="520" height="52" rx="6" fill="#A9C1AE" fill-opacity=".55"/>
+            <text x="56" y="104" font-weight="bold">ICU admissions a year</text><text x="56" y="122" font-size="11" fill="#64748B">75% occupancy, median stay 6 days</text>
+            <text x="544" y="114" text-anchor="end" font-family="Consolas" font-size="18" fill="#3F7058">≈14–43 lakh</text>
+            <rect x="85" y="150" width="430" height="52" rx="6" fill="#A9C1AE"/>
+            <text x="101" y="174" font-weight="bold">On a ventilator</text><text x="101" y="192" font-size="11">24% (INDICAPS-II)</text>
+            <text x="499" y="184" text-anchor="end" font-family="Consolas" font-size="18">≈3.3–10 lakh</text>
+            <rect x="135" y="220" width="330" height="62" rx="6" fill="#3F7058"/>
+            <text x="151" y="246" font-weight="bold" fill="#FFFFFF">Alert but voiceless</text><text x="151" y="266" font-size="11" fill="#FFFFFF">54% can communicate (Happ 2015)</text>
+            <text x="449" y="258" text-anchor="end" font-family="Consolas" font-size="20" fill="#FFFFFF">≈2–5 lakh</text>
+          </g>
+        </svg></div>
+        <p class="small">Sources: ICU beds, Kapoor et al. 2020; INDICAPS-II (132 Indian ICUs, 2021); Happ et al., Heart &amp; Lung 2015.</p>
       </div>
-      <div class="card">
-        <div class="label">Laryngeal cancer, India</div>
-        <div class="stat">35,169</div>
-        <p><b>new cases a year</b></p>
-        <p class="small" style="margin-top:6px">82,184 people living within five years of diagnosis. India has the second-highest number of cases after China; advanced cases often need a laryngectomy. (GLOBOCAN 2024, IARC, the WHO cancer agency)</p>
-      </div>
-      <div class="card">
-        <div class="label">Laryngeal cancer, world</div>
-        <div class="stat">193,937</div>
-        <p><b>new cases a year</b></p>
-        <p class="small" style="margin-top:6px">GLOBOCAN 2024, IARC. Beyond cancer: almost 12 million strokes a year (World Stroke Organization, 2025), with slurred speech in 20–42% of survivors (BMC Neurology, 2022).</p>
+      <div style="display:grid;grid-template-rows:1fr 1fr;gap:0.2in">
+        <div class="card"><div class="label">Laryngeal cancer · India</div><div class="stat">35,169</div><p class="small">new cases a year; 82,184 living within five years of diagnosis; second-highest count after China (GLOBOCAN 2024, IARC)</p></div>
+        <div class="card"><div class="label">Laryngeal cancer · world</div><div class="stat">193,937</div><p class="small">new cases a year (GLOBOCAN 2024). Plus almost 12 million strokes a year, with slurred speech in 20–42% of survivors (WSO 2025; BMC Neurology 2022)</p></div>
       </div>
     </div>
-    <p><b>First users:</b> ICUs and head-and-neck cancer wards in India, then home use after discharge. Every patient has a nurse or family member who needs to understand them.</p>
+    <p><b>First users:</b> ICUs and head-and-neck cancer wards in India, then home use after discharge.</p>
   </div>
   <div class="foot"><span>Ankahi · अनकही</span><span>03</span></div>
 </section>
@@ -149,26 +156,17 @@
   <h2>One voice, three ways in</h2>
   <p class="lead">Ankahi works with whatever voice a patient has left and always answers out loud, in the nurse's language.</p>
   <div class="body">
-    <div class="cols">
-      <div class="card accent">
-        <div class="label">The conversation</div>
-        <ol>
-          <li><b>The nurse asks out loud</b> in Hindi, English or Tamil ("Dard kahan ho raha hai?").</li>
-          <li><b>Ankahi narrows the likely answers</b> from the question (head, throat, chest).</li>
-          <li><b>The patient answers however they can</b>: whisper, silent mouthing or a long blink.</li>
-          <li><b>Ankahi speaks the answer</b> in the nurse's language: said in Hindi, heard in Tamil.</li>
-          <li><b>Urgent phrases</b> ("I can't breathe") flash a red alert on the nurse panel.</li>
-        </ol>
-      </div>
+    <svg viewBox="0 0 1210 130" style="width:100%" font-family="Georgia"><rect x="0" y="10" width="270" height="110" rx="10" fill="#E2DBCF"/><text x="20" y="50" font-size="17" font-weight="bold" fill="#1E293B">1 · Nurse asks</text><text x="20" y="78" font-size="13" fill="#1E293B">out loud, Hindi / Tamil /</text><text x="20" y="98" font-size="13" fill="#1E293B">English: "Dard kahan hai?"</text><path d="M275 65 h26" stroke="#3F7058" stroke-width="3"/><path d="M301 57 l12 8 l-12 8z" fill="#3F7058"/><rect x="313" y="10" width="270" height="110" rx="10" fill="#A9C1AE"/><text x="333" y="50" font-size="17" font-weight="bold" fill="#1E293B">2 · Ankahi narrows</text><text x="333" y="78" font-size="13" fill="#1E293B">likely answers from the</text><text x="333" y="98" font-size="13" fill="#1E293B">question: head, throat, chest</text><path d="M588 65 h26" stroke="#3F7058" stroke-width="3"/><path d="M614 57 l12 8 l-12 8z" fill="#3F7058"/><rect x="626" y="10" width="270" height="110" rx="10" fill="#A9C1AE"/><text x="646" y="50" font-size="17" font-weight="bold" fill="#1E293B">3 · Patient answers</text><text x="646" y="78" font-size="13" fill="#1E293B">whisper, silent lips,</text><text x="646" y="98" font-size="13" fill="#1E293B">or a long blink</text><path d="M901 65 h26" stroke="#3F7058" stroke-width="3"/><path d="M927 57 l12 8 l-12 8z" fill="#3F7058"/><rect x="939" y="10" width="270" height="110" rx="10" fill="#3F7058"/><text x="959" y="50" font-size="17" font-weight="bold" fill="#FFFFFF">4 · Spoken aloud</text><text x="959" y="78" font-size="13" fill="#FFFFFF">in the nurse's language;</text><text x="959" y="98" font-size="13" fill="#FFFFFF">urgent needs alert the nurse</text></svg>
+    <div class="cols" style="grid-template-columns: 1.1fr 1fr">
       <div>
         <table>
           <tr><th style="width:34%">Patient can…</th><th>Ankahi uses</th></tr>
-          <tr><td>whisper</td><td>hands-free voice detection, hold-to-whisper, or Wispr Flow's whisper mode; Sarvam speech-to-text</td></tr>
+          <tr><td>whisper</td><td>hands-free voice detection, hold-to-whisper or Wispr Flow's whisper mode; Sarvam speech-to-text</td></tr>
           <tr><td>move lips, no sound</td><td>on-device lip reading: our trained word model plus the patient's own taught examples</td></tr>
-          <tr><td>only move eyes</td><td>options light up one by one; a half-second blink selects</td></tr>
+          <tr><td>only move eyes</td><td>answers light up one by one; a half-second blink selects</td></tr>
         </table>
-        <p class="small" style="margin-top:10px">Unsure guesses are confirmed with a blink before speaking. Two long blinks mean "that was wrong". The screen stays quiet until a question is asked.</p>
       </div>
+      <figure style="margin:0;display:flex;flex-direction:column;justify-content:center"><img src="img/s3.jpg" alt="Blink choice" style="width:100%;border-radius:10px;border:1px solid var(--sand)"><figcaption class="small" style="margin-top:6px">Real screen: blink choice, with the urgent alert already sent to the nurse</figcaption></figure>
     </div>
   </div>
   <div class="foot"><span>Ankahi · अनकही</span><span>04</span></div>
@@ -196,25 +194,16 @@
   <h2>Working prototype</h2>
   <p class="lead">The full flow works end to end today, live on the web, and we report the lip model's accuracy honestly.</p>
   <div class="body">
-    <div class="cols">
-      <div class="card">
-        <ul>
-          <li><b>Patient screen:</b> the nurse's question, large English-first answer cards with the patient's language beneath, and the spoken result.</li>
-          <li><b>Nurse panel:</b> ask by voice or dictate with Wispr Flow, offline quick questions, urgent alerts with sound, conversation log.</li>
-          <li><b>Built-in lip model</b> for 12 high-need words (water, help, doctor, medicine, breath, hot, cold, sleep, fan, clean, stop, family).</li>
-          <li><b>Teach screen:</b> any phrase personalised in about a minute, plus a live accuracy test.</li>
-          <li><b>Night mode</b> and an installable web app that works offline.</li>
-        </ul>
+    <div class="cols" style="grid-template-columns: 1.15fr 1fr">
+      <div class="card" style="justify-content:flex-start">
+        <div class="label">Nurse panel · real screen</div>
+        <img src="img/s4.jpg" alt="Nurse panel" style="width:100%;border-radius:8px;border:1px solid var(--sand);margin-top:4px">
+        <p class="small" style="margin-top:10px">Also live: the patient screen, the built-in lip model for 12 high-need words, the Teach screen (personal in about a minute), night mode and an offline web app.</p>
       </div>
-      <div class="card accent">
-        <div class="label">Measured accuracy · lips only, no practice</div>
-        <table style="margin-top:6px">
-          <tr><th>Tested on</th><th>First guess</th><th>Top three</th></tr>
-          <tr><td>4 speakers never seen (597 clips)</td><td class="num">21%</td><td class="num">46%</td></tr>
-          <tr><td>Real laryngectomy patient (15 clips)</td><td class="num">3 / 15</td><td class="num">9 / 15</td></tr>
-          <tr><td>Random guessing</td><td class="num">7%</td><td class="num">20%</td></tr>
-        </table>
-        <p class="small" style="margin-top:8px">So Ankahi multiplies lip scores by the question, confirms with a blink, and lets each patient teach their own phrases. Trained on SLRD (30 speakers, CC BY 4.0). Our own tests; no clinical claims.</p>
+      <div class="card accent" style="justify-content:flex-start">
+        <div class="label">Lip model accuracy · lips only, no practice</div>
+        <div style="flex:1;min-height:0"><svg viewBox="0 0 520 290" style="width:100%;height:100%" font-family="Georgia"><line x1="20" y1="230" x2="510" y2="230" stroke="#E2DBCF" stroke-width="2"/><rect x="30" y="160.0" width="56" height="70.0" rx="4" fill="#3F7058"/><text x="58" y="152.0" text-anchor="middle" font-family="Consolas" font-size="15" fill="#1E293B">21%</text><rect x="94" y="76.66666666666666" width="56" height="153.33333333333334" rx="4" fill="#A9C1AE"/><text x="122" y="68.66666666666666" text-anchor="middle" font-family="Consolas" font-size="15" fill="#1E293B">46%</text><text x="90" y="252" text-anchor="middle" font-size="12.5" fill="#1E293B">4 unseen speakers</text><text x="90" y="268" text-anchor="middle" font-size="12.5" fill="#64748B">597 clips</text><rect x="200" y="163.33333333333331" width="56" height="66.66666666666667" rx="4" fill="#3F7058"/><text x="228" y="155.33333333333331" text-anchor="middle" font-family="Consolas" font-size="15" fill="#1E293B">3/15</text><rect x="264" y="30.0" width="56" height="200.0" rx="4" fill="#A9C1AE"/><text x="292" y="22.0" text-anchor="middle" font-family="Consolas" font-size="15" fill="#1E293B">9/15</text><text x="260" y="252" text-anchor="middle" font-size="12.5" fill="#1E293B">Real laryngectomy</text><text x="260" y="268" text-anchor="middle" font-size="12.5" fill="#64748B">patient, 15 clips</text><rect x="370" y="207.66666666666666" width="56" height="22.333333333333332" rx="4" fill="#3F7058"/><text x="398" y="199.66666666666666" text-anchor="middle" font-family="Consolas" font-size="15" fill="#1E293B">7%</text><rect x="434" y="163.33333333333331" width="56" height="66.66666666666667" rx="4" fill="#A9C1AE"/><text x="462" y="155.33333333333331" text-anchor="middle" font-family="Consolas" font-size="15" fill="#1E293B">20%</text><text x="430" y="252" text-anchor="middle" font-size="12.5" fill="#1E293B">Random</text><text x="430" y="268" text-anchor="middle" font-size="12.5" fill="#64748B">guessing</text><rect x="352" y="14" width="14" height="14" fill="#3F7058"/><text x="372" y="26" font-size="12.5" fill="#1E293B">first guess</text><rect x="352" y="36" width="14" height="14" fill="#A9C1AE"/><text x="372" y="48" font-size="12.5" fill="#1E293B">right word in top three</text></svg></div>
+        <p class="small">So Ankahi multiplies lip scores by the question and confirms with a blink. Trained on SLRD (30 speakers, CC BY 4.0). Our own tests; no clinical claims.</p>
       </div>
     </div>
   </div>
