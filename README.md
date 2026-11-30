@@ -62,7 +62,20 @@ Copy `.env.example` to `.env`:
 
 The built-in word model is trained on **SLRD, the Sindhi Lip Reading Dataset**, by Muhammad Ishaque, Zartasha Baloch and Madeha Memon (Mehran University; CC BY 4.0; https://www.kaggle.com/dsv/20234204). It was made for laryngectomy patients, and its words (paani, dawa, madad, doctor, garam…) are everyday Hindustani words that look the same on the lips in Hindi. How we trained it, and the word-to-phrase map: `ml/README.md`.
 
-ACCURACY_PLACEHOLDER
+**Honest accuracy** (speaker-independent; full numbers in `ml/metrics.json`). Choosing one of 15 words from the lips alone, with no question context and no practice:
+
+| Tested on | First guess right | Right word in the top three |
+|---|---|---|
+| 4 speakers the model never saw (597 clips) | 21% | 46% |
+| A real laryngectomy patient, never trained on (15 clips) | 3 of 15 | 9 of 15 |
+| Random guessing | 7% | 20% |
+
+That's about three times better than chance from the lips alone, and not yet good enough to speak without checking. So Ankahi does three things:
+- it multiplies the lip scores by what answers the nurse's question;
+- it shows the top three for the patient to confirm with a blink;
+- it lets each patient teach their own phrases.
+
+More Hindi and Tamil training data is the next step.
 
 ### Adding your own lip data
 
