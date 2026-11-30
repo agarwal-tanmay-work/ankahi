@@ -44,6 +44,24 @@
   .foot { position: absolute; left: 0.6in; right: 0.6in; bottom: 0.22in; display: flex; justify-content: space-between; font: 9pt var(--mono); color: var(--muted); border-top: 1px solid var(--sand); padding-top: 6px; }
   .quote { font-size: 17pt; line-height: 1.4; }
   code { font-family: var(--mono); font-size: 0.92em; }
+
+  /* Fill the slide: the main block stretches between the lead sentence and the footer. */
+  .body { top: 1.55in; bottom: 0.72in; gap: 0.2in; }
+  .body > .cols, .body > .cols3, .body > table { flex: 1 1 auto; min-height: 0; }
+  .cols, .cols3 { align-items: stretch; }
+  .cols > *, .cols3 > * { min-height: 0; }
+  .card { display: flex; flex-direction: column; justify-content: center; padding: 0.26in 0.3in; }
+  .cols > div:not(.card) { display: flex; flex-direction: column; justify-content: center; }
+  .cols > div:not(.card) > table { flex: 1 1 auto; }
+  p, li { font-size: 14pt; line-height: 1.45; }
+  ul, ol { gap: 10px; }
+  td { font-size: 13pt; padding: 9px 12px; vertical-align: middle; }
+  th { padding: 9px 12px; }
+  .small { font-size: 11pt; }
+  .stat { font-size: 48pt; margin: 8px 0 12px; }
+  h3 { font-size: 15pt; margin-bottom: 8px; }
+  .card .label { margin-bottom: 8px; }
+  .body > p { font-size: 14pt; background: var(--white); border-left: 3px solid var(--forest); padding: 10px 14px; border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -51,14 +69,14 @@
 <!-- 1 · Title -->
 <section class="slide">
   <div class="eyebrow">00  |  ANKAHI</div>
-  <div style="position:absolute;left:0.6in;top:1.5in;right:0.6in">
+  <div style="position:absolute;left:0.6in;top:1.15in;right:0.6in">
     <h1>Ankahi <span lang="hi" style="color:var(--forest)">अनकही</span></h1>
     <p style="font-size:17pt;line-height:1.35;margin-top:14px;max-width:9.6in">A spoken voice for hospital patients who cannot make a sound. The nurse asks out loud; the patient whispers, silently mouths or blinks; Ankahi says the answer aloud in the nurse's language.</p>
   </div>
-  <div class="cols3" style="position:absolute;left:0.6in;right:0.6in;top:4.3in">
-    <div class="card accent"><div class="label">Laryngeal cancer, India</div><div class="stat" style="font-size:34pt">35,169</div><p class="small">new cases a year (GLOBOCAN)</p></div>
-    <div class="card"><div class="label">Ways to answer</div><div class="stat" style="font-size:34pt">3</div><p class="small">whisper, silent lips, blink</p></div>
-    <div class="card"><div class="label">Languages today</div><div class="stat" style="font-size:34pt">3</div><p class="small">Hindi, Tamil, English, spoken across each other</p></div>
+  <div class="cols3" style="position:absolute;left:0.6in;right:0.6in;top:3.9in;bottom:0.75in">
+    <div class="card accent"><div class="label">Laryngeal cancer, India</div><div class="stat" style="font-size:60pt">35,169</div><p class="small">new cases a year (GLOBOCAN)</p></div>
+    <div class="card"><div class="label">Ways to answer</div><div class="stat" style="font-size:60pt">3</div><p class="small">whisper, silent lips, blink</p></div>
+    <div class="card"><div class="label">Languages today</div><div class="stat" style="font-size:60pt">3</div><p class="small">Hindi, Tamil, English, spoken across each other</p></div>
   </div>
   <div class="foot"><span>Team HeisenHertz · Scaler × Wispr Flow "India Runs on Voice" · Healthcare access</span><span>ankahi-voice.vercel.app</span></div>
 </section>
