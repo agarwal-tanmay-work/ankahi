@@ -16,7 +16,9 @@
     "start": "node --env-file-if-exists=.env dist-server/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
     "merge-examples": "node scripts/merge-examples.mjs",
-    "evaluate": "tsx scripts/evaluate.ts"
+    "evaluate": "tsx scripts/evaluate.ts",
+    "selftest": "tsx scripts/selftest.ts",
+    "check:model": "tsx scripts/check-lipword.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
