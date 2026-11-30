@@ -5,3 +5,6 @@ dist-server/
 # Copied from node_modules at build time; the face model itself IS committed.
 public/mediapipe/wasm/
 .gstack/
+.vercel
+
+.vercel

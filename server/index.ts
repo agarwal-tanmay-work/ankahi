@@ -2,14 +2,10 @@ import express from "express";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createApi, jsonErrors } from "./app.js";
 import { config } from "./config.js";
-import { health } from "./routes/health.js";
-import { llm } from "./routes/llm.js";
-import { speech } from "./routes/speech.js";
 
-const app = express();
-app.use(express.json({ limit: "1mb" }));
-app.use("/api", health, speech, llm);
+const app = createApi();
 
 // Serve the built web app (dist/) and send unknown paths to index.html.
 const here = dirname(fileURLToPath(import.meta.url));
@@ -37,11 +33,7 @@ if (existsSync(dist)) {
   });
 }
 
-// Uploads that are too large or malformed JSON get a clear JSON error, not an HTML page.
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  const status = typeof err === "object" && err && "status" in err ? Number((err as { status: number }).status) : 400;
-  res.status(status >= 400 && status < 600 ? status : 400).json({ error: "bad_request", message: String((err as Error)?.message ?? err) });
-});
+jsonErrors(app);
 
 app.listen(config.port, () => {
   console.log(`Ankahi running on http://localhost:${config.port}`);
