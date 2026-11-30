@@ -2,7 +2,7 @@
 
 **Mouth the words. Ankahi says them out loud, in your language.**
 
-**Try it live:** https://ankahi-eight.vercel.app (Chrome, allow camera and microphone; open the nurse panel in a second tab).
+**Try it live:** https://ankahi-voice.vercel.app (Chrome, allow camera and microphone; open the nurse panel in a second tab).
 
 Ankahi gives a spoken voice back to hospital patients who cannot make a normal sound: people after a laryngectomy (throat cancer), ICU patients with a tracheostomy, and people left with only a weak whisper after surgery or stroke. Their lips and eyes still move. Ankahi listens to the nurse's question, reads the patient's silent lip movements (or whisper, or blinks) and answers aloud in the nurse's language.
 

@@ -10,7 +10,7 @@ Deadline: **30 Nov, 11:59 pm IST.** Submit by 11 pm to leave time for the automa
 | Code on GitHub | https://github.com/agarwal-tanmay-work/ankahi |
 | YouTube demo | *(your unlisted YouTube link, under 3:00)* |
 | Pitch deck (PDF) | `docs/Ankahi-pitch-deck.pdf` (11 pages, about 150 KB) |
-| Live link (optional) | https://ankahi-eight.vercel.app |
+| Live link (optional) | https://ankahi-voice.vercel.app |
 
 ## The demo video (made with Teaser)
 
@@ -26,7 +26,7 @@ To upload: YouTube → Create → Upload video → visibility **Unlisted** → c
   >
   > The nurse asks out loud in Hindi, Tamil or English. The patient whispers (Wispr Flow), silently mouths (on-device lip reading) or blinks. Ankahi speaks the answer in the nurse's language with natural Indian voices (Sarvam AI).
   >
-  > Live: https://ankahi-eight.vercel.app
+  > Live: https://ankahi-voice.vercel.app
   > Code: https://github.com/agarwal-tanmay-work/ankahi
   >
   > Lip model trained on SLRD, the Sindhi Lip Reading Dataset (CC BY 4.0; Ishaque, Baloch and Memon, Mehran University). Team HeisenHertz.
@@ -35,7 +35,7 @@ To upload: YouTube → Create → Upload video → visibility **Unlisted** → c
 
 > Hospital patients in India who are awake but cannot make a sound:
 > - 35,169 people a year get laryngeal cancer (GLOBOCAN 2024), and many lose their voice box.
-> - An estimated 2–5.5 lakh ICU patients a year are alert on a breathing tube or tracheostomy.
+> - An estimated 2–5 lakh ICU patients a year are alert on a breathing tube or tracheostomy.
 > - Others are left with only a whisper after surgery or stroke.
 >
 > Today they write on paper (many are too weak or never learned to write), point at picture boards, or the nurse guesses, so pain and needs go unreported. India makes it worse: the patient often speaks Hindi or Bhojpuri while the nurse speaks Tamil or Marathi, so even written notes fail.
