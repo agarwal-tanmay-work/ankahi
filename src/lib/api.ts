@@ -21,7 +21,7 @@ const json = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-export const getHealth = () => call<Health>("/api/health", {}, 3000);
+export const getHealth = () => call<Health>("/api/health", {}, 8000);
 
 export async function transcribe(wav: Blob): Promise<{ transcript: string; language: string | null }> {
   const form = new FormData();

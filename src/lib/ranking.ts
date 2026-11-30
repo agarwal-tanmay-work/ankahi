@@ -90,14 +90,13 @@ export function keywordRanking(question: string, phrases: Phrase[]): Scores {
   const wh = has(CATEGORY_WORDS.body!) || has(CATEGORY_WORDS.people!) || has(CATEGORY_WORDS.feelings!);
   const base = defaultRanking(phrases);
   const out: Scores = {};
-  let matchedItem = false;
+  // A named item ("doctor", "paani") beats the general "need/want" category boost.
+  const items = new Set(wh ? [] : phrases.filter((p) => ITEM_WORDS[p.id] && has(ITEM_WORDS[p.id])).map((p) => p.id));
+  const matchedItem = items.size > 0;
   for (const p of phrases) {
     let s = base[p.id];
-    if (has(CATEGORY_WORDS[p.category] ?? [])) s *= 10;
-    if (!wh && ITEM_WORDS[p.id] && has(ITEM_WORDS[p.id])) {
-      s *= 8;
-      matchedItem = true;
-    }
+    if (has(CATEGORY_WORDS[p.category] ?? []) && !(matchedItem && p.category === "needs")) s *= 10;
+    if (items.has(p.id)) s *= 40;
     out[p.id] = s;
   }
   if (!wh && (has(YES_NO) || matchedItem)) {

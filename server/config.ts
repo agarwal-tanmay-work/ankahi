@@ -5,7 +5,10 @@ export const config = {
   port: Number(process.env.PORT ?? 8080),
   sarvamKey: process.env.SARVAM_API_KEY?.trim() || "",
   sarvamSttModel: process.env.SARVAM_STT_MODEL || "saarika:v2.5",
-  sarvamTtsModel: process.env.SARVAM_TTS_MODEL || "bulbul:v2",
+  // bulbul:v3 speakers (v2 was retired in Nov 2026). Change in .env if Sarvam renames them.
+  sarvamMaleVoice: process.env.SARVAM_MALE_VOICE ?? "rahul",
+  sarvamFemaleVoice: process.env.SARVAM_FEMALE_VOICE ?? "priya",
+  sarvamTtsModel: process.env.SARVAM_TTS_MODEL || "bulbul:v3",
   anthropicKey: process.env.ANTHROPIC_API_KEY?.trim() || "",
   llmModel: process.env.ANKAHI_LLM_MODEL || "claude-opus-5-5",
 };

@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { Router } from "express";
-import { config, keyNotSet, LANG_NAMES } from "../config.js";
+import { config, keyNotSet, LANG_CODES, LANG_NAMES } from "../config.js";
 
 export const llm = Router();
 
@@ -93,23 +93,51 @@ llm.post("/rank", async (req, res) => {
   }
 });
 
+/** Sarvam translation (mayura:v1, auto-detects the source language). */
+async function sarvamTranslate(text: string, to: string): Promise<string | null> {
+  if (!config.sarvamKey) return null;
+  const r = await fetch("https://api.sarvam.ai/translate", {
+    method: "POST",
+    headers: { "api-subscription-key": config.sarvamKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      input: text.slice(0, 1000),
+      source_language_code: "auto",
+      target_language_code: LANG_CODES[to],
+      model: process.env.SARVAM_TRANSLATE_MODEL || "mayura:v1",
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!r.ok) return null;
+  const data = (await r.json()) as { translated_text?: string };
+  return data.translated_text?.trim() || null;
+}
+
 // POST /api/translate  { text, to: "hi"|"en"|"ta" }
 // Used for whispered free text, which is not in the phrase bank.
+// Claude first (if its key is set), then Sarvam translation, so one Sarvam key is enough.
 llm.post("/translate", async (req, res) => {
-  if (!client) return res.status(503).json(keyNotSet("Translation"));
   const { text, to } = req.body ?? {};
   if (typeof text !== "string" || !LANG_NAMES[to]) return res.status(400).json({ error: "bad_request" });
-  try {
-    const out = await askJson(
-      `Translate what a hospital patient said into simple spoken ${LANG_NAMES[to]}, in its native script. ` +
-        "Keep it short and natural. Return only the translation.",
-      text.slice(0, 1000),
-      TRANSLATE_SCHEMA,
-      1000,
-    );
-    if (!out?.text) return res.status(502).json({ error: "translate_failed" });
-    res.json({ text: out.text });
-  } catch {
-    res.status(502).json({ error: "translate_failed" });
+  if (!client && !config.sarvamKey) return res.status(503).json(keyNotSet("Translation"));
+  if (client) {
+    try {
+      const out = await askJson(
+        `Translate what a hospital patient said into simple spoken ${LANG_NAMES[to]}, in its native script. ` +
+          "Keep it short and natural. Return only the translation.",
+        text.slice(0, 1000),
+        TRANSLATE_SCHEMA,
+        1000,
+      );
+      if (out?.text) return res.json({ text: out.text });
+    } catch {
+      /* fall through to Sarvam */
+    }
   }
+  try {
+    const t = await sarvamTranslate(text, to);
+    if (t) return res.json({ text: t });
+  } catch {
+    /* handled below */
+  }
+  res.status(502).json({ error: "translate_failed" });
 });

@@ -45,5 +45,28 @@ export function matchPhrase(text: string, phrases: Phrase[]): { phrase: Phrase; 
       if (!best || score > best.score) best = { phrase: p, score };
     }
   }
-  return best && best.score >= MATCH_THRESHOLD ? best : null;
+  if (best && best.score >= MATCH_THRESHOLD) return best;
+  return keyWordMatch(text, phrases);
+}
+
+// "mujhe paani chahiye", "i need some water": a short sentence that contains a
+// phrase's key words. Skipped when the sentence is negated ("paani nahi chahiye").
+// Whole words only (after norm() removes apostrophes, "don't" becomes "don t").
+const NEGATION = new Set(["nahi", "nahin", "nai", "mat", "not", "don", "dont", "no", "never", "नहीं", "मत", "வேண்டாம்", "இல்லை"]);
+const FILLER = new Set(["i", "a", "the", "some", "please", "me", "my", "is", "am", "mujhe", "mera", "meri", "hai", "ho", "chahiye", "enakku", "எனக்கு", "मुझे", "है", "चाहिए"]);
+
+function keyWordMatch(text: string, phrases: Phrase[]): { phrase: Phrase; score: number } | null {
+  const t = norm(text);
+  const words = t.split(" ");
+  if (!t || words.length > 6 || words.some((w) => NEGATION.has(w))) return null;
+  const hits: Phrase[] = [];
+  for (const p of phrases) {
+    if (p.id === "no" || p.id === "dont_know") continue; // these are negative by nature
+    const cue = norm(p.mouth);
+    const enKey = norm(p.en).split(" ").filter((w) => !FILLER.has(w));
+    const cueHit = cue.split(" ").every((w) => words.includes(w));
+    const enHit = enKey.length > 0 && enKey.every((w) => words.includes(w));
+    if (cueHit || enHit) hits.push(p);
+  }
+  return hits.length === 1 ? { phrase: hits[0], score: MATCH_THRESHOLD } : null; // ambiguous -> no match
 }

@@ -33,7 +33,10 @@ export function Setup() {
   });
 
   useEffect(() => {
-    getHealth().then(setHealth).catch(() => setHealth(null));
+    getHealth()
+      .catch(() => getHealth()) // first load can be slow while the face model downloads
+      .then(setHealth)
+      .catch(() => setHealth(null));
     getAllExamples().then((e) => setExampleCount(e.length));
     loadLipWord().then((m) => setModelWords(m ? Object.keys(m.toPhrase).length : 0));
   }, []);

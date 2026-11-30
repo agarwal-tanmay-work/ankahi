@@ -2,14 +2,14 @@
 
 The code, lip model, deck and docs are done and pushed. Four things are left, and only people can do them.
 
-## 1. Sarvam key (5 minutes; needed for natural Indian voices, nurse speech and whispers)
+## 1. Sarvam key (done on Tanmay's laptop: it is in `ankahi/.env`)
 - Get a key at dashboard.sarvam.ai.
 - In the `ankahi` folder, copy `.env.example` to `.env`, open `.env` in Notepad, paste the key after `SARVAM_API_KEY=`, and save.
 - **Never** paste the key into chat, GitHub or the video. `.env` is ignored by git.
 - Optional: `ANTHROPIC_API_KEY` for smarter answer ranking. Without it, the built-in keyword ranking works.
 
 ## 2. Run it and try it (10 minutes)
-- `docker compose up --build`, then open http://localhost:8080 in Chrome. If the port is busy, run `$env:ANKAHI_PORT=8090; docker compose up --build`.
+- On Tanmay's laptop port 8080 is used by another project, so run `$env:ANKAHI_PORT=8090; docker compose up --build` and open http://localhost:8090 in Chrome. (On other machines plain `docker compose up --build` and http://localhost:8080.)
 - Setup should say "Face found", "12 words ready" and, with the key, "Ready" for Indian voices.
 - Start → Ankahi is quiet. Ask a question on the nurse panel (second window) → the yellow "Watching the lips" bar appears → mouth **Paani** slowly with no sound → it speaks.
 - If it misses: sit closer, light your face from the front, mouth more slowly and bigger. The small grey picture under the camera should show your lips filling it.

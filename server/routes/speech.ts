@@ -46,7 +46,7 @@ speech.post("/tts", async (req, res) => {
         text: text.slice(0, 500),
         target_language_code: LANG_CODES[lang],
         model: config.sarvamTtsModel,
-        speaker: gender === "male" ? "abhilash" : "anushka",
+        speaker: gender === "male" ? config.sarvamMaleVoice : config.sarvamFemaleVoice,
       }),
       signal: AbortSignal.timeout(15000),
     });

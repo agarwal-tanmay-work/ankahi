@@ -56,6 +56,10 @@ Copy `.env.example` to `.env`:
 | `SARVAM_API_KEY` | Indian-language speech-to-text for the nurse, natural Indian voices | "key not set": type the question; the browser's built-in voice speaks |
 | `ANTHROPIC_API_KEY` | Claude ranks likely answers and translates whispers | "key not set": default ranking (urgent and needs first); whispers spoken as typed |
 
+With only a Sarvam key, whispers that are not in the phrase bank are translated by Sarvam (mayura:v1).
+
+**Self-test:** `npx tsx scripts/selftest.ts` checks whisper and Wispr text → phrase matching (all 34 phrases × 3 languages, plus negations such as "paani nahi chahiye"), question → likely answers (romanised and native script), blink timing, and the lip segmenter and matcher.
+
 **What works with no keys and no internet:** lip reading, blink selection, the phrase bank in Hindi, English and Tamil, cached voice audio, and the browser voice. After one visit, a service worker keeps the app working offline. Video never leaves the device.
 
 ## Lip model and accuracy
