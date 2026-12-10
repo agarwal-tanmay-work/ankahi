@@ -113,6 +113,23 @@ for (const [q, want] of questions) {
   for (const f of shape(2, 25).slice(10, 13)) tw = twitch.push(f, (tt += 33)) ?? tw;
   for (let i = 0; i < 30; i++) tw = twitch.push(still(), (tt += 33)) ?? tw;
   check("a twitch is not read as a word", tw === null, `frames ${tw?.length}`);
+  // lips start, hold a shape for 200 ms, then mouth the phrase: still one segment (the old start rule missed these)
+  const hold = new Segmenter();
+  let hs: number[][] | null = null;
+  let th = 0;
+  const word = shape(3, 30);
+  for (let i = 0; i < 20; i++) hold.push(still(), (th += 33));
+  for (const f of word.slice(1, 3)) hs = hold.push(f, (th += 33)) ?? hs;
+  for (let i = 0; i < 6; i++) hs = hold.push(word[2], (th += 33)) ?? hs;
+  for (const f of word.slice(3)) hs = hold.push(f, (th += 33)) ?? hs;
+  for (let i = 0; i < 25 && !hs; i++) hs = hold.push(still(), (th += 33));
+  check("a pause as the lips start does not lose the phrase", !!hs && hs.length >= 25, `frames ${hs?.length}`);
+  // talking that never pauses does not start a segment mid-sentence
+  const talk = new Segmenter();
+  let ts: number[][] | null = null;
+  let tk = 0;
+  for (const f of [...shape(4, 40), ...shape(5, 40)]) ts = talk.push(f, (tk += 33)) ?? ts;
+  check("continuous talking does not start a segment", ts === null, `frames ${ts?.length}`);
   const examples = [1, 2, 3].flatMap((k) => [0, 1, 2].map(() => ({ phraseId: ["water", "yes", "pain"][k - 1], frames: shape(k, 22 + Math.round(Math.random() * 6)) })));
   const lip = classify(out ?? [], examples);
   check("DTW picks the right phrase", topN(lip, 1)[0] === "water", JSON.stringify(Object.fromEntries(Object.entries(lip).map(([k, v]) => [k, v.toFixed(2)]))));

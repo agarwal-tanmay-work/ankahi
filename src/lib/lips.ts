@@ -9,7 +9,8 @@ import type { Example, Scores } from "./types";
 export const TUNING = {
   motionStart: 0.0035, // mean lip-coordinate change per frame that counts as "moving" (v2; calibrated on GRID: silence median 0.0013, speech 0.0048)
   startFrames: 3, // consecutive moving frames needed to start a segment
-  stillBeforeMs: 300, // stillness required before a new segment can start
+  stillBeforeMs: 300, // stillness that arms the segmenter: after it, the next movement can start a segment
+  dipMs: 150, // a pause this short while a movement is starting does not cancel it
   stillEndMs: 550, // stillness that ends a segment (long enough to bridge a pause inside a phrase)
   minFrames: 6, // shorter segments are twitches or dropped frames, not phrases
   minMotionMs: 200, // lip movement shorter than this is a twitch: deliberate single words move the lips >= 267 ms in 99% of MIRACL-VC1 takes
@@ -64,6 +65,7 @@ export class Segmenter {
   private firstMovingAt = 0; // time of the segment's first and last moving frames
   private lastMovingAt = 0;
   private active = false;
+  private armed = false; // the face has been still for stillBeforeMs since the last segment
   private movingCount = 0;
   private stillSince = 0;
   private startedAt = 0;
@@ -82,15 +84,23 @@ export class Segmenter {
 
     if (!this.active) {
       if (!moving) {
+        // A brief hold while the lips start moving belongs to the same movement.
+        if (this.movingCount > 0 && t - this.lastMovingAt < TUNING.dipMs) {
+          this.frames.push(vec);
+          this.keepPre(vec);
+          return null;
+        }
         this.movingCount = 0;
         this.frames = [];
         if (this.stillSince === 0) this.stillSince = t;
+        if (t - this.stillSince >= TUNING.stillBeforeMs) this.armed = true;
         this.keepPre(vec);
         return null;
       }
-      // Moving: remember when stillness ended, start from a little stillness before it.
+      // Moving: start from a little stillness before it. Armed if the face was still long enough
+      // (continuous talking never arms it, so a segment never starts mid-sentence).
       if (this.movingCount === 0) {
-        this.leadStillMs = this.stillSince ? t - this.stillSince : 0;
+        if (this.stillSince && t - this.stillSince >= TUNING.stillBeforeMs) this.armed = true;
         this.frames = [...this.pre];
         this.firstMovingAt = t;
       }
@@ -100,7 +110,7 @@ export class Segmenter {
       this.frames.push(vec);
       this.lastMovingIdx = this.frames.length - 1;
       this.keepPre(vec);
-      if (this.movingCount >= TUNING.startFrames && this.leadStillMs >= TUNING.stillBeforeMs) {
+      if (this.movingCount >= TUNING.startFrames && this.armed) {
         this.active = true;
         this.startedAt = t;
       }
@@ -125,8 +135,6 @@ export class Segmenter {
     return motionMs >= TUNING.minMotionMs && seg.length >= TUNING.minFrames ? seg : null;
   }
 
-  private leadStillMs = 0;
-
   private keepPre(vec: number[]) {
     this.pre.push(vec);
     if (this.pre.length > PAD) this.pre.shift();
@@ -136,6 +144,7 @@ export class Segmenter {
     this.frames = [];
     this.pre = [];
     this.lastMovingIdx = -1;
+    this.armed = false;
     this.active = false;
     this.movingCount = 0;
     this.stillSince = t;

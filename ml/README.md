@@ -60,6 +60,7 @@ Everything runs in the browser in plain TypeScript, offline, with no ML runtime:
 - **Same tasks for every method.** The encoder, DTW and the fused reader are scored on identical query tasks (up to 400 per condition).
 - **Vocabulary.** CREMA-D sentences and GRID words also occur in training (spoken by other people), so those conditions test new speakers. MIRACL-VC1 tests new speakers and new phrases.
 - **Live check:** `ml/make_e2e.py` builds a test for one held-out CREMA-D actor, and `scripts/e2e-lips.mjs` plays it through a fake camera in Microsoft Edge. The app's own code runs everything.
+- **Segmenter replay:** `ml/replay_segmenter.py` replays held-out takes through a port of the live segmenter (start, hold tolerance, end, trimming, twitch filter) at 30 and 15 fps and reads the first segment with the fused reader. It is how the start rule was chosen.
 
 ## Reproduce
 ```bash

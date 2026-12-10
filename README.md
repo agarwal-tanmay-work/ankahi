@@ -11,9 +11,9 @@
 
 ### New for the finale
 - **Lip reading v2: two readers, fused.**
-  - A lip-signature encoder, pre-trained on {{info.segments}} labelled clips of full-face video from {{extra:SPEAKERS}} speakers (GRID, CC BY 4.0; CREMA-D, ODbL), is combined with template matching (dynamic time warping) on the same features.
+  - A lip-signature encoder, pre-trained on 41,551 labelled clips of full-face video from 90 speakers (GRID, CC BY 4.0; CREMA-D, ODbL), is combined with template matching (dynamic time warping) on the same features.
   - It learns each patient from **3 silent examples per phrase**.
-  - On people and phrases it never saw in training, it picks the right phrase first time **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top1}}** of the time. The encoder alone manages {{miracl_unseen_speakers_unseen_phrases.personal_3shot_encoder.top1}} and template matching alone {{miracl_unseen_speakers_unseen_phrases.personal_3shot_dtw.top1}} (details in [section 7](#7-lip-reading-engine-v2-and-honest-accuracy)).
+  - On people and phrases it never saw in training, it picks the right phrase first time **91%** of the time. The encoder alone manages 88% and template matching alone 84% (details in [section 7](#7-lip-reading-engine-v2-and-honest-accuracy)).
 - **The patient's own voice.** A 15-second recording (or an old voice note) becomes a voice that speaks any language (Sarvam voice cloning). Every pre-rendered answer is checked by speech recognition before it is saved.
 - **The nurse's phone.** Scan a QR code. Questions, answers and urgent alerts sync, with vibration, end-to-end encrypted. The nurse can ask out loud from the phone.
 - **Stage view.** A live lip-contour overlay and a "How Ankahi decided" panel showing lips × question = answer.
@@ -159,7 +159,7 @@ Copy `.env.example` to `.env`:
 
 **Encoder** (`ml/train_encoder.py`, runs in the browser in plain TypeScript, `src/lib/lipencoder.ts`; `npm run check:enc` proves the browser equals PyTorch):
 - **Model:** 3 temporal convolution layers, then mean+max pooling, then a 128-number signature.
-- **Training:** a cosine-margin loss on {{info.classes}} classes: GRID words and word pairs, plus CREMA-D sentences.
+- **Training:** a cosine-margin loss on 216 classes: GRID words and word pairs, plus CREMA-D sentences.
 - **Augmentation:** random segment boundaries, rotation, scale and noise.
 
 **Fusion: why two readers.**
@@ -179,6 +179,13 @@ Copy `.env.example` to `.env`:
 **In the app:**
 - The encoder compares a new segment with each phrase's prototype (the mean signature of its examples); template matching compares it with the examples themselves; the two probabilities are averaged.
 - A segment far from every taught phrase is treated as "unsure" (threshold calibrated on MIRACL: see `ml/encoder_metrics.json`).
+- **Cutting live video into segments** (`src/lib/lips.ts`):
+  - **Start:** once the face has been still for 0.3 s, the next lip movement starts a segment, even if the lips hold a shape as they start. Talking that never pauses never starts one.
+  - **End:** a segment ends after 0.55 s of stillness and keeps only the movement plus 2 frames, like the taught examples.
+  - **Twitches** (under 0.2 s of movement) are ignored.
+  - **Replay check:** 756 held-out takes (21 actors; angry, disgusted and fearful deliveries) through a port of this logic (`ml/replay_segmenter.py`, 30 fps).
+    - 98% produced a segment, and the first segment was read right 86% of the time.
+    - The earlier start rule: 71% and 62%.
 - The earlier SLRD mouth-crop word model now only helps before anything has been taught.
 
 **Honest results.** Every test uses **speakers never seen in training** (`ml/encoder_metrics.json`).
@@ -187,15 +194,15 @@ Copy `.env.example` to `.env`:
 
 | Test | Examples per phrase | **Ankahi (fused)**: first guess / top three | Encoder only | Template matching (DTW) only |
 |---|---|---|---|---|
-| MIRACL-VC1, **unseen phrases**, same person enrolled | 1 | {{miracl_unseen_speakers_unseen_phrases.personal_1shot_fused.top1}} / {{miracl_unseen_speakers_unseen_phrases.personal_1shot_fused.top3}} | {{miracl_unseen_speakers_unseen_phrases.personal_1shot_encoder.top1}} / {{miracl_unseen_speakers_unseen_phrases.personal_1shot_encoder.top3}} | {{miracl_unseen_speakers_unseen_phrases.personal_1shot_dtw.top1}} / {{miracl_unseen_speakers_unseen_phrases.personal_1shot_dtw.top3}} |
-| MIRACL-VC1, **unseen phrases**, same person enrolled | 3 | **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top1}} / {{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top3}}** | {{miracl_unseen_speakers_unseen_phrases.personal_3shot_encoder.top1}} / {{miracl_unseen_speakers_unseen_phrases.personal_3shot_encoder.top3}} | {{miracl_unseen_speakers_unseen_phrases.personal_3shot_dtw.top1}} / {{miracl_unseen_speakers_unseen_phrases.personal_3shot_dtw.top3}} |
-| MIRACL-VC1, **unseen phrases**, same person enrolled | 5 | {{miracl_unseen_speakers_unseen_phrases.personal_5shot_fused.top1}} / {{miracl_unseen_speakers_unseen_phrases.personal_5shot_fused.top3}} | {{miracl_unseen_speakers_unseen_phrases.personal_5shot_encoder.top1}} / {{miracl_unseen_speakers_unseen_phrases.personal_5shot_encoder.top3}} | {{miracl_unseen_speakers_unseen_phrases.personal_5shot_dtw.top1}} / {{miracl_unseen_speakers_unseen_phrases.personal_5shot_dtw.top3}} |
-| MIRACL-VC1, **unseen words**, same person enrolled | 3 | {{miracl_unseen_speakers_unseen_words.personal_3shot_fused.top1}} / {{miracl_unseen_speakers_unseen_words.personal_3shot_fused.top3}} | {{miracl_unseen_speakers_unseen_words.personal_3shot_encoder.top1}} / {{miracl_unseen_speakers_unseen_words.personal_3shot_encoder.top3}} | {{miracl_unseen_speakers_unseen_words.personal_3shot_dtw.top1}} / {{miracl_unseen_speakers_unseen_words.personal_3shot_dtw.top3}} |
-| MIRACL-VC1 phrases, **other people's** examples only | 3 | {{miracl_unseen_speakers_unseen_phrases.cross_speaker_3shot_fused.top1}} / {{miracl_unseen_speakers_unseen_phrases.cross_speaker_3shot_fused.top3}} | {{miracl_unseen_speakers_unseen_phrases.cross_speaker_3shot_encoder.top1}} / {{miracl_unseen_speakers_unseen_phrases.cross_speaker_3shot_encoder.top3}} | {{miracl_unseen_speakers_unseen_phrases.cross_speaker_3shot_dtw.top1}} / {{miracl_unseen_speakers_unseen_phrases.cross_speaker_3shot_dtw.top3}} |
-| CREMA-D, 12 sentences, 21 unseen actors, same person (different emotions) | 3 | {{crema_d_unseen_speakers_12_sentences.personal_3shot_fused.top1}} / {{crema_d_unseen_speakers_12_sentences.personal_3shot_fused.top3}} | {{crema_d_unseen_speakers_12_sentences.personal_3shot_encoder.top1}} / {{crema_d_unseen_speakers_12_sentences.personal_3shot_encoder.top3}} | {{crema_d_unseen_speakers_12_sentences.personal_3shot_dtw.top1}} / {{crema_d_unseen_speakers_12_sentences.personal_3shot_dtw.top3}} |
-| GRID, {{grid_unseen_speakers_words.personal_3shot_fused.classes}} words, 4 unseen speakers, same person | 3 | {{grid_unseen_speakers_words.personal_3shot_fused.top1}} / {{grid_unseen_speakers_words.personal_3shot_fused.top3}} | {{grid_unseen_speakers_words.personal_3shot_encoder.top1}} / {{grid_unseen_speakers_words.personal_3shot_encoder.top3}} | {{grid_unseen_speakers_words.personal_3shot_dtw.top1}} / {{grid_unseen_speakers_words.personal_3shot_dtw.top3}} |
+| MIRACL-VC1, **unseen phrases**, same person enrolled | 1 | 81% / 94% | 74% / 88% | 73% / 91% |
+| MIRACL-VC1, **unseen phrases**, same person enrolled | 3 | **91% / 99%** | 88% / 98% | 84% / 96% |
+| MIRACL-VC1, **unseen phrases**, same person enrolled | 5 | 92% / 99% | 89% / 98% | 90% / 99% |
+| MIRACL-VC1, **unseen words**, same person enrolled | 3 | 91% / 99% | 90% / 98% | 82% / 95% |
+| MIRACL-VC1 phrases, **other people's** examples only | 3 | 51% / 83% | 49% / 77% | 36% / 71% |
+| CREMA-D, 12 sentences, 21 unseen actors, same person (different emotions) | 3 | 86% / 95% | 86% / 95% | 28% / 52% |
+| GRID, 51 words, 4 unseen speakers, same person | 3 | 68% / 84% | 67% / 84% | 47% / 66% |
 
-**Live in a real browser** (`npm run e2e`): {{extra:E2E}}.
+**Live in a real browser** (`npm run e2e`): 34 of 36 held-out sentences recognised first try, 35 of 36 in the top three (3 actors × 12 sentences).
 - **Setup:** held-out CREMA-D actors' videos play through a fake camera in Microsoft Edge, and the app's own code does the rest: MediaPipe, features, segmenter, the fused lip reader, fusion with the question.
 - **Enrollment:** the actor's other recordings (different emotions).
 - **Queries:** their angry take of each sentence.
@@ -204,6 +211,7 @@ Copy `.env.example` to `.env`:
 
 **Limits we state openly:**
 - The datasets are voiced English speech, while patients mouth silently, and models trained on voiced speech degrade on silent speech (Petridis et al., ICASSP 2018). That's why each patient's examples are recorded silently.
+- The live browser test uses held-out actors, but its 12 sentences also occur in training (spoken by other people); MIRACL-VC1 is the measure for new phrases.
 - No clinical study has been done yet.
 
 **Reproduce** (full commands in [`ml/README.md`](ml/README.md)):
@@ -243,8 +251,8 @@ Tested end to end (`scripts/e2e-relay.mjs`) with two separate browser profiles:
 
 | Check | Command | Result |
 |---|---|---|
-| Type check, logic self-test, model equivalence | `npm test` | **148/148** self-test checks; browser lip encoder = PyTorch (max diff ≈ 2×10⁻⁶); browser features = Python features (≈ 2×10⁻⁷); browser fused reader = Python (probabilities ≈ 10⁻⁵, same first guess on 10/10 held-out clips) |
-| Lip reading, live browser with real faces | `npm run e2e -- <assets>` (assets from `ml/make_e2e.py`) | {{extra:E2E}} |
+| Type check, logic self-test, model equivalence | `npm test` | **150/150** self-test checks; browser lip encoder = PyTorch (max diff ≈ 2×10⁻⁶); browser features = Python features (≈ 2×10⁻⁷); browser fused reader = Python (probabilities ≈ 10⁻⁵, same first guess on 10/10 held-out clips) |
+| Lip reading, live browser with real faces | `npm run e2e -- <assets>` (assets from `ml/make_e2e.py`) | 34 of 36 held-out sentences recognised first try, 35 of 36 in the top three (3 actors × 12 sentences) |
 | Teach screen with a camera | `node scripts/e2e-teach.mjs <video.y4m>` | examples captured, 110 features per frame |
 | Two-device encrypted relay | `node scripts/e2e-relay.mjs` | pair → ask → answer → phone: pass |
 | Own voice with real Sarvam calls | `node scripts/e2e-voice.mjs <clip.wav>` | 36/36 answers verified, voice deleted |
@@ -307,7 +315,7 @@ Without `SARVAM_API_KEY`, the speech and voice routes answer `503 key_not_set`.
 |---|---|
 | **Voice-first experience (30%)** | The conversation is spoken end to end: the nurse asks by voice from a phone; the patient answers with silent speech, a whisper or Wispr Flow; the answer is heard in natural Indian voices, in the patient's own voice. |
 | **India relevance (25%)** | Hindi, Tamil, English and code-mixed questions; cross-language answers for India's nurse–patient language gap; Indian voices; Indian data (GLOBOCAN India, INDICAPS-II, ININ-2018); free and offline on any phone for government hospitals. |
-| **Working product (25%)** | Live link; Docker start with no keys; end-to-end browser tests with real faces, a two-device relay and voice cloning; 148 logic checks plus 4 model-equivalence checks; CI. |
+| **Working product (25%)** | Live link; Docker start with no keys; end-to-end browser tests with real faces, a two-device relay and voice cloning; 150 logic checks plus 4 model-equivalence checks; CI. |
 | **Originality (20%)** | Silent speech in Indian languages; question-aware fusion; a fused few-shot lip reader (pre-trained encoder + template matching) running in plain TypeScript; the patient's own voice with automatic verification; encrypted nurse alerts. |
 
 ## 15. Built by voice with Wispr Flow

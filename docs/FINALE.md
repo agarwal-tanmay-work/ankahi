@@ -30,8 +30,8 @@ Shortlisted teams "build and demo in person, in front of Wispr leadership, AI fo
 **2:25 Why it works, and how we know.**
 - "Lip reading alone is hard. We do two things nobody else does:
   - the nurse's question narrows the possible answers;
-  - two lip readers, fused: an encoder pre-trained on {{extra:SPEAKERS}} speakers, plus template matching against the patient's own examples. It learns each patient in a minute."
-- "On people and phrases it had never seen, with three examples per phrase, it picks the right phrase **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top1}}** of the time first try and **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top3}}** in the top three. Either reader on its own: {{miracl_unseen_speakers_unseen_phrases.personal_3shot_encoder.top1}} and {{miracl_unseen_speakers_unseen_phrases.personal_3shot_dtw.top1}}."
+  - two lip readers, fused: an encoder pre-trained on 90 speakers, plus template matching against the patient's own examples. It learns each patient in a minute."
+- "On people and phrases it had never seen, with three examples per phrase, it picks the right phrase **91%** of the time first try and **99%** in the top three. Either reader on its own: 88% and 84%."
 - "Everything that touches the face runs on the phone or laptop, offline. Alerts to the nurse's phone are end-to-end encrypted."
 
 **2:45 Business and ask.**
@@ -90,14 +90,14 @@ Rules for the presenter:
 ## 3. Questions judges will ask, with straight answers
 
 **How accurate is it?**
-- On a public benchmark of people and phrases our model never saw (MIRACL-VC1), with 3 examples per phrase: **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top1}}** first guess, **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top3}}** in the top three.
-- The two readers on their own: the encoder {{miracl_unseen_speakers_unseen_phrases.personal_3shot_encoder.top1}}, template matching (Ankahi's previous method) {{miracl_unseen_speakers_unseen_phrases.personal_3shot_dtw.top1}}. Fusing them is the gain: they make different mistakes.
-- On sentences seen in training but spoken by 21 new actors, in a different emotion from the examples (CREMA-D): {{crema_d_unseen_speakers_12_sentences.personal_3shot_fused.top1}} first guess.
+- On a public benchmark of people and phrases our model never saw (MIRACL-VC1), with 3 examples per phrase: **91%** first guess, **99%** in the top three.
+- The two readers on their own: the encoder 88%, template matching (Ankahi's previous method) 84%. Fusing them is the gain: they make different mistakes.
+- On sentences seen in training but spoken by 21 new actors, in a different emotion from the examples (CREMA-D): 86% first guess.
 - The UK's SRAVI reported 75% / 86% with 14 ICU patients (Critical Care 2023).
 - And Ankahi never has to be right alone: the nurse's question narrows the options, and unsure answers are confirmed with a blink.
 
 **What did you train on?**
-- {{info.segments}} labelled clips of full-face video from {{extra:SPEAKERS}} speakers in two licensed datasets: GRID (CC BY 4.0) and CREMA-D (ODbL). MIRACL-VC1 is used only for testing.
+- 41,551 labelled clips of full-face video from 90 speakers in two licensed datasets: GRID (CC BY 4.0) and CREMA-D (ODbL). MIRACL-VC1 is used only for testing.
 - The public GRID copy has 13 speakers whose videos and word timings carry different speaker numbers; we found it and pair them by sentence id.
 
 **Is this tested on real patients?**
