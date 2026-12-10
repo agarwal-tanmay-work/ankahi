@@ -255,6 +255,26 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 .spoken b { font-size: 1.5rem; font-weight: 700; display: block; line-height: 1.2; }
 .spoken span { color: var(--ink-2); }
 
+/* the nurse's reply, shown and spoken at the bedside in the patient's language */
+.nurse-reply { display: flex; align-items: center; gap: 16px; padding: 18px 22px; border-radius: var(--r-lg); background: var(--indigo-soft); border: 2px solid var(--indigo-2); color: var(--ink); animation: reply-in 0.4s var(--ease); }
+.nurse-reply > svg { width: 30px; height: 30px; color: var(--indigo-2); flex: none; }
+.nurse-reply-label { display: block; font-weight: 600; font-size: 0.9rem; color: var(--indigo-2); }
+.nurse-reply b { display: block; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.nurse-reply small { color: var(--ink-3); }
+@keyframes reply-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nurse-reply { animation: none; } }
+.chip.reply { border-color: var(--indigo-2); color: var(--indigo-2); }
+
+/* ward: one nurse phone, several beds */
+.beds { display: flex; flex-wrap: wrap; gap: 8px; }
+.bed { display: inline-flex; align-items: center; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--raised); overflow: hidden; }
+.bed.on { border-color: var(--indigo-2); background: var(--indigo-soft); }
+.bed-pick { font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 8px 6px 8px 12px; background: none; border: 0; color: var(--ink-2); cursor: pointer; }
+.bed.on .bed-pick { color: var(--indigo-2); }
+.bed-x { background: none; border: 0; padding: 8px 10px 8px 4px; color: var(--ink-3); cursor: pointer; display: inline-flex; }
+.bed-x:hover { color: var(--madder, #b3412f); }
+.weave-bed { display: block; margin-top: 4px; font-size: 0.75rem; font-weight: 700; color: var(--indigo-2); overflow-wrap: anywhere; }
+
 .side-card { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow); display: grid; gap: 12px; }
 .side-card h3 { display: flex; align-items: center; gap: 8px; }
 .side-card h3 svg { width: 18px; height: 18px; color: var(--indigo-2); flex: none; }

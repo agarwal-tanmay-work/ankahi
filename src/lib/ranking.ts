@@ -85,6 +85,13 @@ const PAIN_LEVEL_WORDS = ["kitna dard", "dard kitna", "how bad", "how much pain"
 const PAIN_LEVELS = ["pain_mild", "pain_moderate", "severe_pain"];
 const YES_NO = ["kya", "do you", "are you", "is it", "is there", "can you", "venuma", "vendumaa", "irukka", "क्या", "வேணுமா", "இருக்கா"];
 
+/** True if the offline keyword lists (Hindi, Tamil, English) recognise anything in the question. */
+export function understands(question: string): boolean {
+  const q = ` ${question.toLowerCase()} `;
+  const lists = [...Object.values(CATEGORY_WORDS), ...Object.values(ITEM_WORDS), PAIN_LEVEL_WORDS, YES_NO];
+  return lists.some((words) => (words ?? []).some((w) => q.includes(w.toLowerCase())));
+}
+
 export function keywordRanking(question: string, phrases: Phrase[]): Scores {
   const q = ` ${question.toLowerCase()} `;
   const has = (words: string[]) => words.some((w) => q.includes(w.toLowerCase()));

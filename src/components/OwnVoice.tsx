@@ -4,16 +4,11 @@ import { createVoice, deleteVoice, KeyNotSetError } from "../lib/api";
 import { loadPhrases } from "../lib/phrases";
 import { QuestionRecorder } from "../lib/recorder";
 import { prepareAudio } from "../lib/speech";
-import type { Lang, Settings } from "../lib/types";
+import { READ_ALOUD } from "../lib/i18n";
+import type { Settings } from "../lib/types";
 
 const RECORD_MS = 15000;
 
-// About 15 seconds of natural speech for the reference clip.
-const READ_ALOUD: Record<Lang, string> = {
-  hi: "नमस्ते, मेरा नाम ___ है। मैं अपने परिवार के साथ रहता हूँ। सुबह मुझे चाय पीना और अख़बार पढ़ना अच्छा लगता है। शाम को हम सब साथ बैठकर बातें करते हैं।",
-  en: "Hello, my name is ___. I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day.",
-  ta: "வணக்கம், என் பெயர் ___. நான் என் குடும்பத்துடன் வசிக்கிறேன். காலையில் டீ குடித்து செய்தித்தாள் படிப்பது எனக்குப் பிடிக்கும். மாலையில் நாங்கள் எல்லோரும் சேர்ந்து பேசுவோம்.",
-};
 
 /**
  * The patient's own voice: 10-15 seconds recorded before surgery, by a relative choosing a voice,

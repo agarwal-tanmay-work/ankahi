@@ -1,4 +1,4 @@
-import { CameraOff, CircleAlert, Ear, Eye, Hand, Hourglass, Mic, MicVocal, ScanFace, Stethoscope, Volume2 } from "lucide-react";
+import { CameraOff, CircleAlert, Ear, Eye, Hand, HeartHandshake, Hourglass, Mic, MicVocal, ScanFace, Stethoscope, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { go } from "../App";
 import { PairNurse } from "../components/PairNurse";
@@ -7,13 +7,14 @@ import { KeyNotSetError, rank, transcribe, translate } from "../lib/api";
 import { BlinkDetector } from "../lib/blink";
 import { listen, send, type ChannelMessage } from "../lib/channel";
 import type { FaceFrame } from "../lib/face";
+import { CATEGORY_LABEL, ELSE_LABEL, REPLIES } from "../lib/i18n";
 import { isV2 } from "../lib/lipencoder";
 import { loadLipReader, prepareExamples, readLips, UNSURE_BELOW } from "../lib/lipreader";
 import { Segmenter } from "../lib/lips";
 import { loadLipWord, wordScores, type LipWordModel } from "../lib/lipword";
 import { matchPhrase } from "../lib/match";
 import { loadPhrases } from "../lib/phrases";
-import { defaultRanking, fromRanking, fuse, isConfident, keywordRanking, normalise, topN } from "../lib/ranking";
+import { defaultRanking, fromRanking, fuse, isConfident, keywordRanking, normalise, topN, understands } from "../lib/ranking";
 import { QuestionRecorder } from "../lib/recorder";
 import { loadSettings } from "../lib/settings";
 import { speak } from "../lib/speech";
@@ -37,18 +38,6 @@ const UNDO_WINDOW_MS = 4000; // two long blinks this soon after speaking = "that
 const NO_FACE_MS = 3000;
 const WHISPER_PAUSE_MS = 1200;
 
-const SAY: Record<string, Record<Lang, string>> = {
-  elseOpt: { hi: "कुछ और", en: "Something else", ta: "வேறு ஏதாவது" },
-};
-
-const CATEGORY_LABEL: Record<Category, Record<Lang, string>> = {
-  needs: { hi: "ज़रूरतें", en: "Needs", ta: "தேவைகள்" },
-  body: { hi: "दर्द कहाँ", en: "Where it hurts", ta: "எங்கே வலி" },
-  people: { hi: "लोग", en: "People", ta: "நபர்கள்" },
-  feelings: { hi: "भावनाएँ", en: "Feelings", ta: "உணர்வுகள்" },
-  answers: { hi: "जवाब", en: "Answers", ta: "பதில்கள்" },
-  urgent: { hi: "आपातकाल", en: "Urgent", ta: "அவசரம்" },
-};
 
 export function Patient({ stage = false }: { stage?: boolean }) {
   const settings = useRef(loadSettings()).current;
@@ -61,6 +50,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   const [status, setStatus] = useState("Getting ready…");
   const [busy, setBusy] = useState(false);
   const [question, setQuestion] = useState("");
+  const [nurseSays, setNurseSays] = useState<{ text: string; en: string } | null>(null);
   const [spoken, setSpoken] = useState<{ nurse: string; patient: string; en?: string } | null>(null);
   const [recording, setRecording] = useState(false);
   const [whisperHeld, setWhisperHeld] = useState(false);
@@ -105,7 +95,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
 
   /** Sends to the nurse panel and keeps a local copy for this screen's history. */
   const post = useCallback((msg: ChannelMessage) => {
-    send(msg);
+    send(msg, { bed: loadSettings().bedName?.trim() || undefined });
     setEntries((l) => [...l, { ...msg, at: Date.now() } as Entry].slice(-50));
   }, []);
 
@@ -278,9 +268,29 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   };
 
   // ---- the nurse's question ------------------------------------------------
+  /** The nurse answered: show it big and say it out loud in the patient's language (never in the patient's own voice). */
+  const onReply = useCallback(
+    async (msg: { id?: string; text: string }) => {
+      setEntries((l) => [...l, { type: "reply", id: msg.id, text: msg.text, at: Date.now() } as Entry].slice(-50));
+      const preset = REPLIES.find((r) => r.id === msg.id);
+      let text = preset ? preset.text[P] : msg.text;
+      if (!preset && P !== "en") {
+        try {
+          text = (await translate(msg.text, P)).text;
+        } catch {
+          /* show it as typed */
+        }
+      }
+      setNurseSays({ text, en: preset ? preset.text.en : msg.text });
+      await say(() => speak(text, P, settings.gender === "male" ? "female" : "male", preset ? `reply:${preset.id}` : undefined, { ownVoice: false }));
+    },
+    [P, settings, say],
+  );
+
   const onQuestion = useCallback(
     async (text: string, fromCategory?: Category) => {
       setQuestion(text);
+      setNurseSays(null);
       e.history.push(`Nurse: ${text}`);
       e.pendingQuestion = true;
       setModeOpts("listening");
@@ -298,8 +308,17 @@ export function Patient({ stage = false }: { stage?: boolean }) {
         const r = await rank(text, e.history, e.phrases);
         e.context = fromRanking(r.ranking, e.phrases);
       } catch {
-        // No Claude key, offline, or too slow: understand common questions locally.
-        e.context = keywordRanking(text, e.phrases);
+        // No Claude key, offline, or too slow: understand common questions locally. The offline
+        // keywords cover Hindi, Tamil and English; other languages are translated to English first.
+        let english = text;
+        if (!understands(text)) {
+          try {
+            english = (await translate(text, "en")).text;
+          } catch {
+            /* offline: lip reading still works without the question's help */
+          }
+        }
+        e.context = keywordRanking(english, e.phrases);
       }
       setTick((t) => t + 1);
       setStatus("Watching the lips. Mouth the answer now, whisper it, or tap a card.");
@@ -310,12 +329,16 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   useEffect(
     () =>
       listen((msg) => {
+        if (msg.type === "reply") {
+          onReply(msg);
+          return;
+        }
         if (msg.type !== "question") return;
         setEntries((l) => [...l, msg].slice(-50));
         const cat = msg.from === "category" ? (msg.text as Category) : undefined;
         onQuestion(cat ? CATEGORY_LABEL[cat].en : msg.text, cat);
       }),
-    [onQuestion],
+    [onQuestion, onReply],
   );
 
   const holdToAsk = async (down: boolean) => {
@@ -563,7 +586,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     const lit = scanning && i === highlight;
     if (o === ELSE || o.startsWith("cat:")) {
       const en = o === ELSE ? "Something else" : CATEGORY_LABEL[o.slice(4) as Category].en;
-      const native = o === ELSE ? SAY.elseOpt[P] : CATEGORY_LABEL[o.slice(4) as Category][P];
+      const native = o === ELSE ? ELSE_LABEL[P] : CATEGORY_LABEL[o.slice(4) as Category][P];
       return (
         <button key={o} className={`answer ${lit ? "lit" : ""}`} onClick={() => selectOption(o)} aria-current={lit || undefined}>
           <span className="en">{en}</span>
@@ -584,7 +607,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
         {p.urgent && <span className="pill bad">Urgent</span>}
         <span className="en">{p.en}</span>
         {P !== "en" && <span className="native">{p[P]}</span>}
-        <span className="mouth"><ScanFace aria-hidden="true" />Mouth: {p.mouth}</span>
+        {P === "hi" && <span className="mouth"><ScanFace aria-hidden="true" />Mouth: {p.mouth}</span>}
         {lit && <span key={`s${highlight}`} className="shuttle" aria-hidden="true" />}
       </button>
     );
@@ -594,6 +617,16 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     <section className={`heard ${question ? "" : "empty"}`} aria-live="polite">
       <span className="heard-label"><Stethoscope aria-hidden="true" />The nurse asked</span>
       <span className="heard-text">{question ? `“${question}”` : "Waiting for a question"}</span>
+    </section>
+  );
+  const replyEl = nurseSays && (
+    <section className="nurse-reply" aria-live="assertive">
+      <HeartHandshake aria-hidden="true" />
+      <div>
+        <span className="nurse-reply-label">The nurse replied</span>
+        <b lang={P}>{nurseSays.text}</b>
+        {P !== "en" && nurseSays.en && <small>English: {nurseSays.en}</small>}
+      </div>
     </section>
   );
   const statusEl = (
@@ -722,6 +755,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
         </div>
         <div className="stage-right">
           {heardEl}
+          {replyEl}
           {statusEl}
           {watchEl}
           {hintEl}
@@ -742,6 +776,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     <div className="patient">
       <div className="patient-main">
         {heardEl}
+        {replyEl}
         {statusEl}
         {watchEl}
         {hintEl}

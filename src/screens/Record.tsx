@@ -5,6 +5,7 @@ import { isV2 } from "../lib/lipencoder";
 import { loadLipReader, readLips } from "../lib/lipreader";
 import { motion, TUNING } from "../lib/lips";
 import { loadPhrases } from "../lib/phrases";
+import { loadSettings } from "../lib/settings";
 import { topN } from "../lib/ranking";
 import { addPersonalExample, getAllExamples, getPersonalExamples, getStarterExamples, replacePersonalExamples } from "../lib/store";
 import type { Example, Phrase } from "../lib/types";
@@ -30,6 +31,8 @@ function trim(frames: number[][]): number[][] {
 type Result = { truth: string; top3: string[] };
 
 export function Record() {
+  // Each patient mouths the phrases in their own language (the lip reader learns whatever they mouth).
+  const patientLang = loadSettings().patientLang;
   const [phrases, setPhrases] = useState<Phrase[]>([]);
   const [examples, setExamples] = useState<Example[]>([]);
   const [starterCount, setStarterCount] = useState(0);
@@ -277,9 +280,9 @@ export function Record() {
                   <tr key={p.id}>
                     <td>
                       <b>{p.en}</b>
-                      <small lang="ta">{p.ta}</small>
+                      {patientLang !== "en" && <small lang={patientLang}>{p[patientLang]}</small>}
                     </td>
-                    <td>{p.mouth}</td>
+                    <td>{patientLang === "hi" ? p.mouth : p[patientLang]}</td>
                     <td>
                       <span className="count" aria-label={`${n} of ${TARGET} examples`}>
                         {Array.from({ length: TARGET }, (_, i) => <i key={i} className={i < n ? "on" : ""} />)}

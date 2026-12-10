@@ -1,0 +1,3022 @@
+{
+ "ml": {
+  "p:water": {
+   "text": "എനിക്ക് വെള്ളം വേണം",
+   "mode": "classic-colloquial",
+   "back": "I need water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "എനിക്ക് വേദനയുണ്ട്",
+   "mode": "classic-colloquial",
+   "back": "\"I'm hurt.\"",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "എനിക്ക് സക്ഷന്‍ ആവശ്യമാണ്",
+   "mode": "formal",
+   "back": "I need a witness",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "എനിക്ക് ബാത്റൂം ആവശ്യമാണ്.",
+   "mode": "formal",
+   "back": "I need the bathroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "എന്നെ ഒന്ന് മറിച്ചിടണേ",
+   "mode": "classic-colloquial",
+   "back": "\"Turn me about!\"",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "എനിക്ക് തണുക്കുന്നു",
+   "mode": "classic-colloquial",
+   "back": "I'm cold:",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "എനിക്ക് ചൂട് തോന്നുന്നു",
+   "mode": "classic-colloquial",
+   "back": "I am feeling hot",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "കട്ടിലി ചാരി വയ്ക്കൂ",
+   "mode": "classic-colloquial",
+   "back": "Lie down on the bed",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "എനിക്ക് ഉറങ്ങണമെന്നുണ്ട്",
+   "mode": "classic-colloquial",
+   "back": "I want to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "എനിക്ക് വിശക്കുന്നു",
+   "mode": "classic-colloquial",
+   "back": "I'm hungry",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "എനിക്ക് എന്റെ മരുന്ന് വേണം",
+   "mode": "classic-colloquial",
+   "back": "I need my medicine",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "ഫാൻ ഇടണേ",
+   "mode": "classic-colloquial",
+   "back": "Turn on the fan",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "എന്നെ ഒന്ന് വൃത്തിയാക്കണേ",
+   "mode": "classic-colloquial",
+   "back": "\"Give me a clean break.\"",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "അതെ",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "ഇല്ല",
+   "mode": "classic-colloquial",
+   "back": "No",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "എനിക്കറിയില്ല",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "ദയവായി അത് വീണ്ടും പറയാമോ",
+   "mode": "classic-colloquial",
+   "back": "Can you please repeat",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "നിർത്തൂ, ഇത്രയും മതി",
+   "mode": "classic-colloquial",
+   "back": "Stop, that's all",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "ചെറിയൊരു വേദന",
+   "mode": "classic-colloquial",
+   "back": "A little pain",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "നല്ലൊരു വേദന തന്നെ",
+   "mode": "classic-colloquial",
+   "back": "It's a good pain",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "സഹായം! നഴ്‌സിനെ വിളിക്കുക.",
+   "mode": "formal",
+   "back": "Help! Call the nurse.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "എന്റെ വീട്ടുകാരെ വിളിക്കൂ",
+   "mode": "classic-colloquial",
+   "back": "\"Come home, and call my family!\"",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "ഡോക്ടറെ വിളിക്കൂ",
+   "mode": "classic-colloquial",
+   "back": "Call the doctor",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "എനിക്ക് പേടിയാകുന്നു",
+   "mode": "classic-colloquial",
+   "back": "I'm scared",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "എനിക്ക് കുഴപ്പമില്ല",
+   "mode": "classic-colloquial",
+   "back": "I'm fine",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "നന്ദി",
+   "mode": "classic-colloquial",
+   "back": "Nandi",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "എനിക്ക് ഛർദ്ദിക്കാൻ തോന്നുന്നു",
+   "mode": "classic-colloquial",
+   "back": "I feel like vomiting",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "എന്റെ തലയിൽ",
+   "mode": "classic-colloquial",
+   "back": "In my head",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "എന്റെ തൊണ്ടയിൽ",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "എന്റെ നെഞ്ചിനുള്ളിൽ",
+   "mode": "classic-colloquial",
+   "back": "Inside my heart",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "എന്റെ വയറ്റില്",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "എന്റെ പുറകിൽ",
+   "mode": "classic-colloquial",
+   "back": "Behind me",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "എന്റെ കയ്യിൽ",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "എന്റെ കാലിൽ",
+   "mode": "classic-colloquial",
+   "back": "On my leg",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "എനിക്ക് ശ്വാസം മുട്ടുന്നു",
+   "mode": "classic-colloquial",
+   "back": "I can't breathe",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "വേദന വളരെ കഠിനമാണ്",
+   "mode": "classic-colloquial",
+   "back": "The pain is very bad",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "വേറെ എന്തെങ്കിലും",
+   "mode": "classic-colloquial",
+   "back": "Anything else",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "ആവശ്യങ്ങൾ",
+   "mode": "classic-colloquial",
+   "back": "Needs",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "എവിടെയാണ് വേദനിക്കുന്നത്",
+   "mode": "classic-colloquial",
+   "back": "Where is it hurting",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "ആളുകൾ",
+   "mode": "classic-colloquial",
+   "back": "People",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "വികാരങ്ങൾ",
+   "mode": "classic-colloquial",
+   "back": "Emotion",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "ഉത്തരങ്ങൾ",
+   "mode": "classic-colloquial",
+   "back": "Answers",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "അടിയന്തിരമായി",
+   "mode": "classic-colloquial",
+   "back": "Immediately",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "സഹായം ഇപ്പോൾ വരുന്നുണ്ട്.",
+   "mode": "classic-colloquial",
+   "back": "Help is on the way.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "രണ്ടു മിനിറ്റിനുള്ളിൽ ആരെങ്കിലും വരും.",
+   "mode": "classic-colloquial",
+   "back": "Someone will be there in two minutes.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "ഡോക്ടറെ വിളിക്കുന്നുണ്ട്.",
+   "mode": "classic-colloquial",
+   "back": "Calling the doctor.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "താങ്കളുടെ സന്ദേശം ലഭിച്ചിരിക്കുന്നു.",
+   "mode": "formal",
+   "back": "I have received your message.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "ദയവായി അത് വീണ്ടും പറയാമോ?",
+   "mode": "classic-colloquial",
+   "back": "Can you please repeat that?",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "ഹലോ, എന്റെ പേര് ____ ആണ്.",
+   "mode": "classic-colloquial",
+   "back": "Hello, _____.",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "ഞാൻ എന്റെ കുടുംബത്തോടൊപ്പം താമസിക്കുന്നു. രാവിലെ എനിക്ക് ഒരു കപ്പ് ചായയും പത്രവും ഇഷ്ടമാണ്. വൈകുന്നേരം ഞങ്ങൾ എല്ലാവരും ഒരുമിച്ച് ഇരുന്ന് നമ്മുടെ ദിവസത്തെക്കുറിച്ച് സംസാരിക്കും.",
+   "mode": "formal",
+   "back": "I live with my family. I like a cup of tea and the newspaper in the morning. Every evening, we all sat together and talked about our days.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ },
+ "te": {
+  "p:water": {
+   "text": "నాకు నీళ్ళు కావాలి",
+   "mode": "classic-colloquial",
+   "back": "I need water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "నాకు నొప్పిగా ఉంది",
+   "mode": "classic-colloquial",
+   "back": "I have pain",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "నాకు పీల్చడం అవసరం.",
+   "mode": "formal",
+   "back": "I need to inhale.",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "నాకు బాత్రూమ్ అవసరం.",
+   "mode": "formal",
+   "back": "I need a restroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "దయచేసి నన్ను తిప్పండి",
+   "mode": "classic-colloquial",
+   "back": "Please turn me around",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "నాకు చలిగా ఉంది",
+   "mode": "classic-colloquial",
+   "back": "I am cold",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "నాకు చాలా వేడిగా ఉంది",
+   "mode": "classic-colloquial",
+   "back": "I am very hot",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "మంచం ఎత్తండి",
+   "mode": "classic-colloquial",
+   "back": "Lift the bed",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "నేను నిద్రపోవాలనుకుంటున్నాను",
+   "mode": "classic-colloquial",
+   "back": "I want to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "నాకు ఆకలిగా ఉంది",
+   "mode": "classic-colloquial",
+   "back": "I am hungry",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "నాకు మందు కావాలి",
+   "mode": "classic-colloquial",
+   "back": "I need medicine",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "ఫ్యాన్‌ను ఆన్ చేయండి.",
+   "mode": "formal",
+   "back": "Switch on the fan.",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "దయచేసి నన్ను శుభ్రం చేయండి",
+   "mode": "classic-colloquial",
+   "back": "Please clean up",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "అవును",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "లేదు",
+   "mode": "classic-colloquial",
+   "back": "No",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "నాకు తెలియదు",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "మళ్ళీ చెప్పండి",
+   "mode": "classic-colloquial",
+   "back": "Please repeat",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "అబ్బా, ఇంక చాలు",
+   "mode": "classic-colloquial",
+   "back": "\"Enough!\"",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "కొంచెం నొప్పి",
+   "mode": "classic-colloquial",
+   "back": "A little pain",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "చాలా నొప్పిగా ఉంది",
+   "mode": "classic-colloquial",
+   "back": "It is very painful",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "సహాయం! నర్సుకు ఫోన్ చేయండి.",
+   "mode": "formal",
+   "back": "Help! Call a nurse.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "నా కుటుంబానికి ఫోన్ చేయండి.",
+   "mode": "formal",
+   "back": "Please call your family.",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "డాక్టర్‌కి ఫోన్ చేయండి.",
+   "mode": "formal",
+   "back": "Call your doctor.",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "నాకు భయం వేస్తోంది",
+   "mode": "classic-colloquial",
+   "back": "I'm afraid",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "నేను బాగున్నాను",
+   "mode": "classic-colloquial",
+   "back": "I am fine",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "ధన్యవాదములు",
+   "mode": "formal",
+   "back": "Thank you",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "నాకు వాంతులు చేయాలనిపిస్తోంది",
+   "mode": "classic-colloquial",
+   "back": "I feel like vomiting",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "నా మనసులో",
+   "mode": "classic-colloquial",
+   "back": "In my heart",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "నా గొంతులో",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "నా హృదయంలో",
+   "mode": "formal",
+   "back": "In my heart",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "నా కడుపులో",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "నా వెనక",
+   "mode": "classic-colloquial",
+   "back": "Behind me",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "నా చేతిలో",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "నా కాలిలో",
+   "mode": "classic-colloquial",
+   "back": "In my leg",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "ఊపిరి ఆడట్లేదు",
+   "mode": "classic-colloquial",
+   "back": "I can't breathe",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "నొప్పి చాలా ఎక్కువగా ఉంది",
+   "mode": "classic-colloquial",
+   "back": "The pain is very intense",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "ఇంకేమైనా",
+   "mode": "classic-colloquial",
+   "back": "Anything else",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "కావలసినవి",
+   "mode": "classic-colloquial",
+   "back": "Necessary",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "ఎక్కడ నొప్పిగా ఉంది",
+   "mode": "classic-colloquial",
+   "back": "Where is the pain",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "ప్రజలు",
+   "mode": "classic-colloquial",
+   "back": "People",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "భావాలు",
+   "mode": "classic-colloquial",
+   "back": "Emotions",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "జవాబులు",
+   "mode": "classic-colloquial",
+   "back": "Answers",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "అత్యవసరమైన",
+   "mode": "formal",
+   "back": "Urgent",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "సహాయం ఇప్పుడు వస్తోంది.",
+   "mode": "classic-colloquial",
+   "back": "Help is on the way.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "ఇద్దరు నిమిషాల్లో ఎవరైనా వస్తారు.",
+   "mode": "classic-colloquial",
+   "back": "In two minutes, someone will be coming.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "డాక్టర్‌ను పిలిస్తున్నారు.",
+   "mode": "formal",
+   "back": "Calling Doctor.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "మీ సందేశము స్వీకరించబడింది.",
+   "mode": "formal",
+   "back": "Your message has been received.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "మళ్ళీ చెప్పండి.",
+   "mode": "classic-colloquial",
+   "back": "Can you please repeat that?",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "నమస్తే, నా పేరు ___.",
+   "mode": "classic-colloquial",
+   "back": "Namaste, I am __ .",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "నేను నా కుటుంబంతో నివసిస్తున్నాను. ఉదయం నాకు ఒక కప్పు టీ, వార్తాపత్రిక ఇష్టం. సాయంత్రం మేము అందరూ కలిసి కూర్చుని మా రోజు గురించి మాట్లాడుకుంటాం.",
+   "mode": "formal",
+   "back": "I live with my family. I would have a cup of tea and a newspaper in the morning. Together we sit and reminisce about our day.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ },
+ "kn": {
+  "p:water": {
+   "text": "ನನಗೆ ನೀರು ಬೇಕು",
+   "mode": "classic-colloquial",
+   "back": "I need water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "ನನಗೆ ನೋವಾಗ್ತಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "I'm in pain",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "ನನಗೆ ಹೀರಿಕೊಳ್ಳುವಿಕೆ ಬೇಕು",
+   "mode": "formal",
+   "back": "I need absorption",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "ನನಗೆ ಶೌಚಾಲಯ ಬೇಕು.",
+   "mode": "formal",
+   "back": "I need a restroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "ದಯವಿಟ್ಟು ನನ್ನನ್ನ ಮೇಲೆತ್ತಿಬಿಡಿ",
+   "mode": "classic-colloquial",
+   "back": "\"Lift me up!\"",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "ನನಗೆ ಚಳಿ ಅನಿಸ್ತಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "\"I'm cold!\"",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "ನನಗೆ ಬಿಸಿ ಬಿಸಿ ಆಗ್ತಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "I am feeling hot",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "ಹಾಸಿಗೆಯನ್ನ ಮೇಲಕ್ಕೆತ್ತಿ",
+   "mode": "classic-colloquial",
+   "back": "Lift the bed",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "ನನಗೆ ನಿದ್ದೆ ಮಾಡ್ಬೇಕು",
+   "mode": "classic-colloquial",
+   "back": "I need to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "ನನಗೆ ಹಸಿವಾಗ್ತಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "I'm hungry",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "ನನಗೆ ನನ್ನ ಔಷಧಿ ಬೇಕು.",
+   "mode": "formal",
+   "back": "I want my medicine.",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "ದಯವಿಟ್ಟು ಫ್ಯಾನ್ ಹಾಕಿಕೊಳ್ಳಿ",
+   "mode": "classic-colloquial",
+   "back": "Please turn on the fan",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "ದಯವಿಟ್ಟು ನನ್ನನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಿ",
+   "mode": "classic-colloquial",
+   "back": "Please clean me",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "ಹೌದು",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "ಇಲ್ಲ",
+   "mode": "classic-colloquial",
+   "back": "No",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "ನನಗೆ ಗೊತ್ತಿಲ್ಲ",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "ದಯವಿಟ್ಟು ಅದನ್ನ ಮತ್ತೆ ಹೇಳ್ತೀರಾ",
+   "mode": "classic-colloquial",
+   "back": "Please repeat",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "\"ನಿಲ್ಲಿಸಿ, ಸಾಕು\" ಅಂತ ಹೇಳಿ",
+   "mode": "classic-colloquial",
+   "back": "Say, \"Stop, enough!\"",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "ಸ್ವಲ್ಪ ನೋವು",
+   "mode": "classic-colloquial",
+   "back": "A little pain",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "ತುಂಬಾ ನೋವು ಇದೆ",
+   "mode": "classic-colloquial",
+   "back": "There is a lot of pain",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "ಸಹಾಯ! ದಾದಿಯರಿಗೆ ಕರೆ ಮಾಡಿ.",
+   "mode": "formal",
+   "back": "Help! Call the caregiver.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "ನನ್ನ ಕುಟುಂಬದವರಿಗೆ ಕರೆ ಮಾಡಿ",
+   "mode": "classic-colloquial",
+   "back": "Call my family",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "ವೈದ್ಯರಿಗೆ ಕರೆ ಮಾಡಿ.",
+   "mode": "formal",
+   "back": "Calling doctors.",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "ನನಗೆ ಭಯ ಆಗ್ತಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "I'm afraid",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "ನಾನು ಚೆನ್ನಾಗಿದ್ದೀನಿ",
+   "mode": "classic-colloquial",
+   "back": "I am fine",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "ಧನ್ಯವಾದಗಳು ನಿಮಗೆ",
+   "mode": "classic-colloquial",
+   "back": "Thank you",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "ನನಗೆ ವಾಂತಿ ಮಾಡ್ಕೊಳ್ಳೋ ತರ ಅನಿಸ್ತಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "I feel like vomiting",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "ನನ್ನ ತಲೆಯಲ್ಲಿ",
+   "mode": "classic-colloquial",
+   "back": "In my head",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "ನನ್ನ ಗಂಟಲಲ್ಲಿ",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "ನನ್ನ ಎದೆಯಲ್ಲಿ",
+   "mode": "classic-colloquial",
+   "back": "In my heart",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "ನನ್ನ ಹೊಟ್ಟೆಯಲ್ಲಿ",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "ನನ್ನ ಹಿಂದೆ",
+   "mode": "classic-colloquial",
+   "back": "Behind me",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "ನನ್ನ ಕೈಯಲ್ಲಿ",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "ನನ್ನ ಕಾಲಿನಲ್ಲಿ",
+   "mode": "classic-colloquial",
+   "back": "In my leg",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "ನನಗೆ ಉಸಿರಾಡೋಕೆ ಆಗ್ತಿಲ್ಲ",
+   "mode": "classic-colloquial",
+   "back": "I can't breathe",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "ನೋವು ತುಂಬಾ ಜೋರಾಗಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "The pain is very bad",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "ಬೇರೆ ಏನಾದ್ರೂ",
+   "mode": "classic-colloquial",
+   "back": "Anything else",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "ಬೇಕಾಗಿರೋದು",
+   "mode": "classic-colloquial",
+   "back": "What is needed",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "ಅದು ಎಲ್ಲಿ ನೋವು ಕೊಡುತ್ತೆ",
+   "mode": "classic-colloquial",
+   "back": "Where does it hurt",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "ಜನಗಳು",
+   "mode": "classic-colloquial",
+   "back": "People",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "ಭಾವನೆಗಳು",
+   "mode": "classic-colloquial",
+   "back": "Emotions",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "ಉತ್ತರಗಳು",
+   "mode": "classic-colloquial",
+   "back": "Answers",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "ತುರ್ತು",
+   "mode": "classic-colloquial",
+   "back": "Emergency",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "ಸಹಾಯ ಈಗ ಬರ್ತಾ ಇದೆ.",
+   "mode": "classic-colloquial",
+   "back": "Help is on the way.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "ಇಬ್ಬರು ನಿಮಿಷದಲ್ಲಿ ಬರ್ತಾರೆ.",
+   "mode": "classic-colloquial",
+   "back": "Everybody will be there in two minutes.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "ಡಾಕ್ಟರ್‌ಗೆ ಕರೆ ಮಾಡ್ತಾ ಇದ್ದಾರೆ.",
+   "mode": "classic-colloquial",
+   "back": "She was calling the doctor.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "మీ సందేశం అందుకున్నాము.",
+   "mode": "formal",
+   "back": "మీ సందేశం అందుకున్నాము.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "ದಯವಿಟ್ಟು ಅದನ್ನ ಮತ್ತೆ ಹೇಳ್ತೀರಾ?",
+   "mode": "classic-colloquial",
+   "back": "Could you please say it again?",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "ಹಲೋ, ನನ್ನ ಹೆಸರು ___.",
+   "mode": "classic-colloquial",
+   "back": "Hello, __ .",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "ನಾನು ನನ್ನ ಕುಟುಂಬದೊಂದಿಗೆ ವಾಸಿಸುತ್ತೇನೆ. ಬೆಳಿಗ್ಗೆ ನನಗೆ ಒಂದು ಕಪ್ ಚಹಾ ಮತ್ತು ವೃತ್ತಪತ್ರಿಕೆ ಇಷ್ಟ. ಸಂಜೆ ನಾವು ಎಲ್ಲರೂ ಒಟ್ಟಿಗೆ ಕುಳಿತು ನಮ್ಮ ದಿನದ ಬಗ್ಗೆ ಮಾತನಾಡುತ್ತೇವೆ.",
+   "mode": "formal",
+   "back": "I live with my family. I like a cup of tea and the newspaper in the morning. Tonight, we gather around and discuss our day.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ },
+ "bn": {
+  "p:water": {
+   "text": "আমার জল দরকার",
+   "mode": "classic-colloquial",
+   "back": "I need water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "আমার খুব ব্যথা করছে",
+   "mode": "classic-colloquial",
+   "back": "I am in a lot of pain",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "আমার সাকশনের প্রয়োজন।",
+   "mode": "formal",
+   "back": "I need a suction.",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "আমার বাথরুমে যেতে হবে।",
+   "mode": "formal",
+   "back": "I need to use the bathroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "আমাকে একটু উল্টে দিন",
+   "mode": "classic-colloquial",
+   "back": "Turn me over a little",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "আমার ঠান্ডা লাগছে",
+   "mode": "classic-colloquial",
+   "back": "I have a cold",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "আমার গরম লাগছে",
+   "mode": "classic-colloquial",
+   "back": "I am feeling hot",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "বিছানাটা উপরে তুলুন",
+   "mode": "classic-colloquial",
+   "back": "Lift the bed up",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "আমি ঘুমোতে চাই",
+   "mode": "classic-colloquial",
+   "back": "I want to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "আমার খিদে পেয়েছে",
+   "mode": "classic-colloquial",
+   "back": "I am hungry",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "আমার ওষুধটি প্রয়োজন।",
+   "mode": "formal",
+   "back": "I need my medicine.",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "দয়া করে ফ্যানটি চালু করুন।",
+   "mode": "formal",
+   "back": "Please turn on the fan.",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "আমাকে একটু পরিষ্কার করে দিন",
+   "mode": "classic-colloquial",
+   "back": "Please clarify for me",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "হ্যাঁ",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "না",
+   "mode": "classic-colloquial",
+   "back": "No",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "আমি জানি না",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "আপনি কি সেটা আবার বলবেন",
+   "mode": "classic-colloquial",
+   "back": "Can you please repeat",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "আরে, আর দরকার নেই",
+   "mode": "classic-colloquial",
+   "back": "Oh, no need for that",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "একটু কষ্ট",
+   "mode": "classic-colloquial",
+   "back": "A little difficulty",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "অনেক কষ্ট হচ্ছে",
+   "mode": "classic-colloquial",
+   "back": "It is very difficult",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "সাহায্য করুন! নার্সকে ফোন করো।",
+   "mode": "formal",
+   "back": "Help! Call a nurse.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "আমার পরিবারের সাথে যোগাযোগ করুন।",
+   "mode": "formal",
+   "back": "Contact my family.",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "ডাক্তারকে ফোন করুন।",
+   "mode": "formal",
+   "back": "Call a doctor.",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "আমি ভয় পাচ্ছি",
+   "mode": "classic-colloquial",
+   "back": "I'm scared",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "আমি ঠিক আছি",
+   "mode": "classic-colloquial",
+   "back": "I am fine",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "ধন্যবাদ",
+   "mode": "classic-colloquial",
+   "back": "Thank you",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "আমার বমি করতে ইচ্ছে করছে",
+   "mode": "classic-colloquial",
+   "back": "I feel like vomiting",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "আমার মাথায়",
+   "mode": "classic-colloquial",
+   "back": "In my head",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "আমার গলায়",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "আমার বুকে",
+   "mode": "classic-colloquial",
+   "back": "In my chest",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "আমার পেটে",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "আমার পেছনে",
+   "mode": "classic-colloquial",
+   "back": "Behind me",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "আমার হাতে",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "আমার পায়ে",
+   "mode": "classic-colloquial",
+   "back": "On my feet",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "আমার শ্বাস নিতে সমস্যা হচ্ছে",
+   "mode": "classic-colloquial",
+   "back": "I am having trouble breathing",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "ব্যথাটা খুব খারাপ",
+   "mode": "classic-colloquial",
+   "back": "The pain is very bad",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "আর কিছু",
+   "mode": "classic-colloquial",
+   "back": "And something else",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "প্রয়োজন",
+   "mode": "classic-colloquial",
+   "back": "Need",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "কোথায় ব্যথা করছে",
+   "mode": "classic-colloquial",
+   "back": "Where is the pain",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "মানুষজন",
+   "mode": "classic-colloquial",
+   "back": "Manushjan",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "অনুভূতি",
+   "mode": "classic-colloquial",
+   "back": "Anubhuti",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "উত্তর",
+   "mode": "classic-colloquial",
+   "back": "Answer",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "জরুরি",
+   "mode": "formal",
+   "back": "Urgent",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "সাহায্য আসছে।",
+   "mode": "classic-colloquial",
+   "back": "Help is on the way.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "দু-মিনিট পর কেউ একজন আসবে।",
+   "mode": "classic-colloquial",
+   "back": "Someone will be there in two minutes.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "ডাক্তারকে ডাকা হচ্ছে।",
+   "mode": "formal",
+   "back": "An ambulance is called.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "আপনার বার্তা પ્રાપ્ત হয়েছে।",
+   "mode": "formal",
+   "back": "Your message has been received.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "আপনি কি এটা আবার বলবেন?",
+   "mode": "classic-colloquial",
+   "back": "Could you please say it again?",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "নমস্কার, আমি ___.",
+   "mode": "classic-colloquial",
+   "back": "Hello, __ .",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "আমি আমার পরিবারের সাথে থাকি। সকালে আমি এক কাপ চা এবং সংবাদপত্র পছন্দ করি। সন্ধ্যায় আমরা সবাই একসাথে বসি এবং আমাদের দিনের ঘটনাবলী আলোচনা করি।",
+   "mode": "formal",
+   "back": "I live with my family. In the morning, I like a cup of tea and the newspaper. In the evening, we all sit together and discuss the events of our day.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ },
+ "mr": {
+  "p:water": {
+   "text": "मला पाणी हवं आहे",
+   "mode": "classic-colloquial",
+   "back": "I want water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "मला वेदना होत आहेत",
+   "mode": "classic-colloquial",
+   "back": "I am in pain",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "मला सक्शनची आवश्यकता आहे.",
+   "mode": "formal",
+   "back": "I need a suction.",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "मला शौचालयामध्ये जावे लागेल.",
+   "mode": "formal",
+   "back": "I need to use the bathroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "कृपया मला वर करा",
+   "mode": "classic-colloquial",
+   "back": "Please lift me up",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "मला थंडी वाटते",
+   "mode": "classic-colloquial",
+   "back": "I am feeling cold",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "मला खूप उष्णता वाटते",
+   "mode": "classic-colloquial",
+   "back": "I feel very hot",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "बेड उचला",
+   "mode": "classic-colloquial",
+   "back": "Lift the bed",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "मला झोपायचं आहे",
+   "mode": "classic-colloquial",
+   "back": "I want to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "मला भूक लागली आहे",
+   "mode": "classic-colloquial",
+   "back": "I am hungry",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "मला माझी औषध हवी आहे",
+   "mode": "classic-colloquial",
+   "back": "I need my medicine",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "कृपया पंखा चालू करा",
+   "mode": "classic-colloquial",
+   "back": "Please turn on the fan",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "मला स्वच्छ करा",
+   "mode": "classic-colloquial",
+   "back": "Clean me",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "हो",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "नाही",
+   "mode": "classic-colloquial",
+   "back": "No,",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "मला माहित नाही",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "कृपया ते परत सांगा",
+   "mode": "classic-colloquial",
+   "back": "Please repeat it",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "थांबा, एवढं पुरेसं आहे",
+   "mode": "classic-colloquial",
+   "back": "Wait, that's good enough",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "थोडा त्रास",
+   "mode": "classic-colloquial",
+   "back": "A little trouble",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "खूप जास्त वेदना",
+   "mode": "classic-colloquial",
+   "back": "Too much pain",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "मदत करा! परिचारिकेला फोन करा.",
+   "mode": "formal",
+   "back": "Help! Call the nurse.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "माझ्या कुटुंबाला फोन करा",
+   "mode": "classic-colloquial",
+   "back": "\"Call my family!\"",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "डॉक्टर-ना फोन करा",
+   "mode": "classic-colloquial",
+   "back": "Call your doctor",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "मला भीती वाटते आहे",
+   "mode": "classic-colloquial",
+   "back": "I'm afraid",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "मी ठीक आहे",
+   "mode": "classic-colloquial",
+   "back": "I am fine",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "धन्यवाद",
+   "mode": "classic-colloquial",
+   "back": "Thank you",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "मला उलट्या व्हायला लागल्या आहेत",
+   "mode": "classic-colloquial",
+   "back": "I am starting to vomit",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "माझ्या मनात",
+   "mode": "classic-colloquial",
+   "back": "In my mind",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "माझ्या गळ्यात",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "माझ्या छातीत",
+   "mode": "classic-colloquial",
+   "back": "In my heart",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "माझ्या पोटात",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "माझ्या पाठीमागे",
+   "mode": "classic-colloquial",
+   "back": "Behind me",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "माझ्या हातात",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "माझ्या पायात",
+   "mode": "classic-colloquial",
+   "back": "In my feet",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "मला श्वास घेता येत नाहीये",
+   "mode": "classic-colloquial",
+   "back": "I can't breathe",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "वेदना खूप जास्त आहेत",
+   "mode": "classic-colloquial",
+   "back": "The pain is very bad",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "आणखी काही",
+   "mode": "classic-colloquial",
+   "back": "Anything else",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "गरजा",
+   "mode": "classic-colloquial",
+   "back": "Need",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "कुठे दुखतंय",
+   "mode": "classic-colloquial",
+   "back": "Where does it hurt",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "लोक",
+   "mode": "classic-colloquial",
+   "back": "Lok",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "भावना",
+   "mode": "classic-colloquial",
+   "back": "Bhavana",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "उत्तरे",
+   "mode": "classic-colloquial",
+   "back": "Uttare",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "तातडीची",
+   "mode": "classic-colloquial",
+   "back": "Immediate",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "मदत आता येत आहे.",
+   "mode": "classic-colloquial",
+   "back": "The help is coming.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "कोणीतरी दोन मिनिटांत येईल.",
+   "mode": "classic-colloquial",
+   "back": "Someone will be there in two minutes.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "डॉक्टर-ना फोन केला जात आहे.",
+   "mode": "classic-colloquial",
+   "back": "The doctor is being called.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "तुमचा संदेश प्राप्त झाला आहे.",
+   "mode": "formal",
+   "back": "Your message has been received.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "कृपया ते परत सांगा.",
+   "mode": "classic-colloquial",
+   "back": "Please repeat them.",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "नमस्कार, माझे नाव ____ आहे.",
+   "mode": "classic-colloquial",
+   "back": "Hi, my name is ____.",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "मी माझ्या कुटुंबासोबत राहते. सकाळी मला चहा आणि वर्तमानपत्र आवडते. संध्याकाळी आम्ही सर्वजण एकत्र बसून आपल्या दिवसाबद्दल चर्चा करतो.",
+   "mode": "formal",
+   "back": "I live with my family. I like tea and newspaper in the morning. In the evening, we all sit together and discuss about our day.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ },
+ "gu": {
+  "p:water": {
+   "text": "મને પાણી જોઈએ છે",
+   "mode": "classic-colloquial",
+   "back": "I need water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "મને દુખાવો થાય છે",
+   "mode": "classic-colloquial",
+   "back": "I am in pain",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "મને સક્શનની જરૂર છે.",
+   "mode": "formal",
+   "back": "I need suction.",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "મને શૌચાલયની જરૂર છે.",
+   "mode": "formal",
+   "back": "I need a restroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "કૃપા કરીને મને ફેરવી જુઓ.",
+   "mode": "formal",
+   "back": "Please turn it over and show me.",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "મને ઠંડી લાગે છે",
+   "mode": "classic-colloquial",
+   "back": "\"I'm cold!\"",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "મને ગરમી લાગે છે",
+   "mode": "classic-colloquial",
+   "back": "\"I'm hot!\"",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "પથારી ઉંચી કરો",
+   "mode": "classic-colloquial",
+   "back": "Lift the bed",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "મારે સૂવું છે",
+   "mode": "classic-colloquial",
+   "back": "I want to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "મને ભૂખ લાગી છે",
+   "mode": "classic-colloquial",
+   "back": "\"I'm hungry.\"",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "મારે મારી દવા જોઈએ છે",
+   "mode": "classic-colloquial",
+   "back": "I need my medicine",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "કૃપા કરીને પંખા ચાલુ કરશો.",
+   "mode": "formal",
+   "back": "Please turn on the fans.",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "કૃપા કરીને મને સાફ કરશો.",
+   "mode": "formal",
+   "back": "Can you please clean up the mess?",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "હા",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "ના",
+   "mode": "classic-colloquial",
+   "back": "No",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "મને ખબર નથી",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "મહેરબાની કરીને ફરીથી કહો.",
+   "mode": "formal",
+   "back": "Please repeat them.",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "બસ, હવે વધારે નહિ",
+   "mode": "classic-colloquial",
+   "back": "That's it, nothing more",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "થોડુંક દુખાવો",
+   "mode": "classic-colloquial",
+   "back": "A little pain",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "બહુ જ દુખાવો થાય છે",
+   "mode": "classic-colloquial",
+   "back": "There is a lot of pain",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "મદદ કરો! નર્સને ફોન કરો.",
+   "mode": "formal",
+   "back": "Please Help! Call the nurse.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "મારા પરિવારને કૉલ કરો.",
+   "mode": "formal",
+   "back": "Please call my family.",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "ડૉક્ટર ને ફોન કરો.",
+   "mode": "formal",
+   "back": "Call a doctor.",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "મને ડર લાગે છે",
+   "mode": "classic-colloquial",
+   "back": "I'm afraid",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "હું મજામાં છું",
+   "mode": "classic-colloquial",
+   "back": "I am fine",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "આભાર",
+   "mode": "classic-colloquial",
+   "back": "Thank you",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "મને ઉલ્ટી થવા જેવી લાગે છે",
+   "mode": "classic-colloquial",
+   "back": "I feel like vomiting",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "મારા મનમાં",
+   "mode": "classic-colloquial",
+   "back": "In my mind",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "મારા ગળામાં",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "મારા છાતીમાં",
+   "mode": "classic-colloquial",
+   "back": "In my chest",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "મારા પેટમાં",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "મારી પીઠમાં",
+   "mode": "classic-colloquial",
+   "back": "In my back",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "મારા હાથમાં",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "મારા પગમાં",
+   "mode": "classic-colloquial",
+   "back": "In my feet",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "મારું શ્વાસ નથી થતું",
+   "mode": "classic-colloquial",
+   "back": "I can't breathe",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "બહુ જ દુખે છે",
+   "mode": "classic-colloquial",
+   "back": "It hurts a lot",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "બીજું કંઈક",
+   "mode": "classic-colloquial",
+   "back": "Something else",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "જોઈએ છે",
+   "mode": "classic-colloquial",
+   "back": "It is needed",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "ક્યાં દુખે છે",
+   "mode": "classic-colloquial",
+   "back": "Where does it hurt",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "લોકો",
+   "mode": "classic-colloquial",
+   "back": "People",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "લાગણીઓ",
+   "mode": "classic-colloquial",
+   "back": "Emotion",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "જવાબ",
+   "mode": "classic-colloquial",
+   "back": "Answer",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "તાકીદ",
+   "mode": "formal",
+   "back": "Urgency",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "મદદ આવી રહી છે.",
+   "mode": "classic-colloquial",
+   "back": "Help is on the way.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "બે મિનિટમાં કોઈક આવી જશે.",
+   "mode": "classic-colloquial",
+   "back": "Someone will be there in two minutes.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "ડૉક્ટર ને ફોન કરવામાં આવી રહ્યો છે.",
+   "mode": "formal",
+   "back": "She's being called to the doctor.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "આપનો સંદેશ પ્રાપ્ત થયો છે.",
+   "mode": "formal",
+   "back": "Your message has been received.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "કૃપા કરીને ફરીથી કહો.",
+   "mode": "formal",
+   "back": "Please repeat them.",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "નમસ્તે, મારું નામ ____ છે.",
+   "mode": "classic-colloquial",
+   "back": "Hi, my name is ____.",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "હું મારા પરિવાર સાથે રહું છું. સવારે મને ચા અને અખબાર પસંદ છે. સાંજે આપણે બધા ભેગા બેસીને આપણા દિવસની વાત કરીએ છીએ.",
+   "mode": "formal",
+   "back": "I live with my family. I like tea and newspaper in the morning. Tonight, we gather around and reminisce about our day.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ },
+ "pa": {
+  "p:water": {
+   "text": "ਮੈਨੂੰ ਪਾਣੀ ਚਾਹੀਦਾ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "I need water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "ਮੈਨੂੰ ਦਰਦ ਹੋ ਰਿਹਾ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "I'm in pain--",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "ਮੈਨੂੰ ਸੂਖਮ ਦੀ ਲੋੜ ਹੈ।",
+   "mode": "formal",
+   "back": "I need subtle.",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "ਮੈਨੂੰ ਬਾਥਰੂਮ ਦੀ ਲੋੜ ਹੈ।",
+   "mode": "formal",
+   "back": "I need to use the bathroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "ਮੈਨੂੰ ਪਲਟ ਦਿਓ ਜ਼ਰਾ",
+   "mode": "classic-colloquial",
+   "back": "Give me a turn",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "ਮੈਨੂੰ ਠੰਢ ਲੱਗ ਰਹੀ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "\"I'm cold!\"",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "ਮੈਨੂੰ ਬਹੁਤ ਗਰਮੀ ਲੱਗ ਰਹੀ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "\"I'm broiling!\"",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "ਮੰਜਾ ਉੱਚਾ ਕਰੋ",
+   "mode": "classic-colloquial",
+   "back": "Lift the cot",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "ਮੈਂ ਸੌਣਾ ਚਾਹੁੰਦੀ ਹਾਂ",
+   "mode": "classic-colloquial",
+   "back": "I want to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "ਮੈਨੂੰ ਭੁੱਖ ਲੱਗੀ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "I'm hungry:",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "ਮੈਨੂੰ ਆਪਣੀ ਦਵਾਈ ਚਾਹੀਦੀ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "I need my medicine",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "ਕਿਰਪਾ ਕਰਕੇ ਫੈਨ ਚਾਲੂ ਕਰੋ।",
+   "mode": "formal",
+   "back": "Please switch on the fan.",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "ਮੈਨੂੰ ਸਾਫ਼ ਕਰ ਦਿਓ ਜੀ",
+   "mode": "classic-colloquial",
+   "back": "Please clean it for me",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "ਹਾਂਜੀ",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "ਨਹੀਂ",
+   "mode": "classic-colloquial",
+   "back": "No",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "ਮੈਨੂੰ ਨਹੀਂ ਪਤਾ",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "ਕੀ ਤੁਸੀਂ ਇਹ ਦੁਬਾਰਾ ਦੱਸ ਸਕਦੇ ਹੋ",
+   "mode": "classic-colloquial",
+   "back": "Can you please repeat",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "ਬੱਸ ਕਰੋ, ਇੰਨਾ ਕਾਫ਼ੀ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "That's enough, you",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "ਥੋੜ੍ਹਾ ਜਿਹਾ ਦਰਦ",
+   "mode": "classic-colloquial",
+   "back": "A little pain",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "ਬਹੁਤ ਜ਼ਿਆਦਾ ਦਰਦ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "There is a lot of pain",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "ਮਦਦ ਕਰੋ! ਨਰਸ ਨੂੰ ਫੋਨ ਕਰੋ।",
+   "mode": "formal",
+   "back": "Help! Call the nurse.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "ਮੇਰੇ ਪਰਿਵਾਰ ਨੂੰ ਫੋਨ ਕਰੋ।",
+   "mode": "formal",
+   "back": "Phone up my family.",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "ਡਾਕਟਰ ਨੂੰ ਫੋਨ ਕਰੋ।",
+   "mode": "formal",
+   "back": "Call a doctor.",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "ਮੈਂ ਡਰ ਗਈ ਹਾਂ",
+   "mode": "classic-colloquial",
+   "back": "I'm scared",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "ਮੈਂ ਠੀਕ ਹਾਂ",
+   "mode": "classic-colloquial",
+   "back": "I am fine",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "ਸ਼ੁਕਰੀਆ",
+   "mode": "classic-colloquial",
+   "back": "Thank you",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "ਮੈਨੂੰ ਉਲਟੀਆਂ ਆਉਣ ਲੱਗ ਪਈਆਂ ਨੇ",
+   "mode": "classic-colloquial",
+   "back": "I am starting to feel like vomiting",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "ਮੇਰੇ ਦਿਮਾਗ ਵਿੱਚ",
+   "mode": "classic-colloquial",
+   "back": "In my mind",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "ਮੇਰੇ ਗਲੇ ਵਿੱਚ",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "ਮੇਰੀ ਛਾਤੀ ਵਿੱਚ",
+   "mode": "classic-colloquial",
+   "back": "In my chest",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "ਮੇਰੇ ਪੇਟ ਵਿੱਚ",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "ਮੇਰੇ ਪਿੱਛੇ",
+   "mode": "classic-colloquial",
+   "back": "Behind me",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "ਮੇਰੇ ਹੱਥ ਵਿੱਚ",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "ਮੇਰੇ ਗੋਡੇ ਵਿੱਚ",
+   "mode": "classic-colloquial",
+   "back": "In my knee",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "ਮੇਰਾ ਸਾਹ ਨਹੀਂ ਆ ਰਿਹਾ",
+   "mode": "classic-colloquial",
+   "back": "I can't breathe",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "ਦਰਦ ਬਹੁਤ ਜ਼ਿਆਦਾ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "The pain is very much",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "ਕੁਝ ਹੋਰ",
+   "mode": "classic-colloquial",
+   "back": "Something else",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "ਲੋੜਾਂ",
+   "mode": "classic-colloquial",
+   "back": "Needs",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "ਕਿੱਥੇ ਦਰਦ ਹੁੰਦਾ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "Where does the pain happen",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "ਲੋਕ",
+   "mode": "classic-colloquial",
+   "back": "Lok",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "ਭਾਵਨਾਵਾਂ",
+   "mode": "classic-colloquial",
+   "back": "Emotion",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "ਜਵਾਬ",
+   "mode": "classic-colloquial",
+   "back": "Jawab",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "ਜ਼ਰੂਰੀ",
+   "mode": "formal",
+   "back": "Zaroori",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "ਹੁਣ ਮਦਦ ਆ ਰਹੀ ਹੈ।",
+   "mode": "classic-colloquial",
+   "back": "Help is on the way.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "ਕੋਈ ਦੋ ਮਿੰਟਾਂ ਵਿੱਚ ਆ ਜਾਵੇਗਾ।",
+   "mode": "classic-colloquial",
+   "back": "It should be there in a couple of minutes.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "ਡਾਕਟਰ ਨੂੰ ਬੁਲਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।",
+   "mode": "classic-colloquial",
+   "back": "A doctor is being called.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਪ੍ਰਾਪਤ ਹੋਇਆ ਹੈ।",
+   "mode": "formal",
+   "back": "Your message has been received.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "ਜ਼ਰਾ ਦੁਬਾਰਾ ਦੱਸੋ।",
+   "mode": "classic-colloquial",
+   "back": "Please repeat them.",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਮੇਰਾ ਨਾਮ ____ ਹੈ।",
+   "mode": "classic-colloquial",
+   "back": "Hello, my name is ____.",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "ਮੈਂ ਆਪਣੇ ਪਰਿਵਾਰ ਨਾਲ ਰਹਿੰਦੀ ਹਾਂ। ਸਵੇਰੇ ਮੈਨੂੰ ਇੱਕ ਕੱਪ ਚਾਹ ਅਤੇ ਅਖ਼ਬਾਰ ਪਸੰਦ ਹੈ। ਸ਼ਾਮ ਨੂੰ ਅਸੀਂ ਸਾਰੇ ਇਕੱਠੇ ਬੈਠ ਕੇ ਆਪਣੇ ਦਿਨ ਬਾਰੇ ਗੱਲਬਾਤ ਕਰਦੇ ਹਾਂ।",
+   "mode": "formal",
+   "back": "I live with my family. In the morning, I like a cup of tea and a newspaper. In the evening, we all sit together and talk about our day.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ },
+ "od": {
+  "p:water": {
+   "text": "ମୋତେ ପାଣି ଦରକାର",
+   "mode": "classic-colloquial",
+   "back": "I need water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "ମୋତେ କଷ୍ଟ ହେଉଛି",
+   "mode": "classic-colloquial",
+   "back": "I am in pain",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "ମୋତେ ନିଷ୍କାସନ ଆବଶ୍ୟକ।",
+   "mode": "formal",
+   "back": "I need a drain.",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "ମୋତେ ଶୌଚାଳୟ ଆବଶ୍ୟକ।",
+   "mode": "formal",
+   "back": "I need a restroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "ଦୟାକରି ମୋତେ ଉପରକୁ ଟେକନ୍ତୁ",
+   "mode": "classic-colloquial",
+   "back": "Please lift me up",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "ମୋତେ ଥଣ୍ଡା ଲାଗୁଛି",
+   "mode": "classic-colloquial",
+   "back": "I have a cold",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "ମୋତେ ଗରମ ଲାଗୁଛି",
+   "mode": "classic-colloquial",
+   "back": "\"I'm hot!\"",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "ବିଛଣା-ଟା ଉପରକୁ ଉଠାନ୍ତୁ",
+   "mode": "classic-colloquial",
+   "back": "Lift the bed up",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "ମୁଁ ଶୋଇବାକୁ ଚାହୁଁଛି",
+   "mode": "classic-colloquial",
+   "back": "I want to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "ମୋର ଭୋକ ଲାଗିଛି",
+   "mode": "classic-colloquial",
+   "back": "I am hungry",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "ମୋତେ ମୋର ଔଷଧ ଦରକାର।",
+   "mode": "formal",
+   "back": "I need my medicine.",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "ଦୟାକରି ଫ୍ୟାନ୍‌ଟିକୁ ଚାଲୁ କରନ୍ତୁ।",
+   "mode": "formal",
+   "back": "Please turn on the fan.",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "ଦୟାକରି ମୋତେ ସଫା କରନ୍ତୁ",
+   "mode": "classic-colloquial",
+   "back": "Please clean up,",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "ହଁ",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "ନା",
+   "mode": "classic-colloquial",
+   "back": "No",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "ମୁଁ ଜାଣିନି",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "ଦୟାକରି ଆଉଥରେ କୁହନ୍ତୁ",
+   "mode": "classic-colloquial",
+   "back": "Please repeat",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "ବସ୍, ଏତିକି ଯଥେଷ୍ଟ",
+   "mode": "classic-colloquial",
+   "back": "That will be all",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "ଟିକେ କଷ୍ଟ",
+   "mode": "classic-colloquial",
+   "back": "A little difficulty",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "ବହୁତ କଷ୍ଟ ହେଉଛି",
+   "mode": "classic-colloquial",
+   "back": "It is very difficult",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "ସାହାଯ୍ୟ କରନ୍ତୁ! ନର୍ସଙ୍କୁ ଫୋନ କରନ୍ତୁ।",
+   "mode": "formal",
+   "back": "Please Help! Call a nurse.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "ମୋ ପରିବାରକୁ ଫୋନ କରନ୍ତୁ।",
+   "mode": "formal",
+   "back": "Phone up my family.",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "ଡାକ୍ତରଙ୍କୁ ଫୋନ କରନ୍ତୁ।",
+   "mode": "formal",
+   "back": "Call a doctor.",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "ମୁଁ ଡରିଯାଇଛି",
+   "mode": "classic-colloquial",
+   "back": "I'm afraid",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "ମୁଁ ଠିକ୍ ଅଛି",
+   "mode": "classic-colloquial",
+   "back": "I am fine",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "ଧନ୍ୟବାଦ",
+   "mode": "classic-colloquial",
+   "back": "Thank you",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "ମୋର ଝୁଣ୍ଟି ପଡ଼ିବା ଭଳି ଲାଗୁଛି",
+   "mode": "classic-colloquial",
+   "back": "I feel like I am falling",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "ମୋ ମୁଣ୍ଡରେ",
+   "mode": "classic-colloquial",
+   "back": "In my head",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "ମୋ ଗଳାରେ",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "ମୋର ଛାତିରେ",
+   "mode": "classic-colloquial",
+   "back": "In my chest",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "ମୋ ପେଟରେ",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "ମୋ ପିଛାରେ",
+   "mode": "classic-colloquial",
+   "back": "Behind me",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "ମୋ ହାତରେ",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "ମୋର ଗୋଡ଼ରେ",
+   "mode": "classic-colloquial",
+   "back": "In my leg",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "ମୋର ନିଶ୍ୱାସ ବନ୍ଦ ହେଇଯାଉଛି",
+   "mode": "classic-colloquial",
+   "back": "My breath is stopping",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "କଷ୍ଟଟା ବହୁତ ଜୋର୍‌ରେ ଅଛି",
+   "mode": "classic-colloquial",
+   "back": "The pain is very bad",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "ଆଉ କିଛି",
+   "mode": "classic-colloquial",
+   "back": "And something else",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "ଦରକାର",
+   "mode": "classic-colloquial",
+   "back": "Needed",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "କେଉଁଠି କଷ୍ଟ ହେଉଛି",
+   "mode": "classic-colloquial",
+   "back": "Where is the difficulty",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "ଲୋକେ",
+   "mode": "classic-colloquial",
+   "back": "People",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "ଭାବନା",
+   "mode": "classic-colloquial",
+   "back": "Bhavana",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "ଉତ୍ତରଗୁଡ଼ିକ",
+   "mode": "classic-colloquial",
+   "back": "Answers",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "ଜରୁରୀ",
+   "mode": "classic-colloquial",
+   "back": "Urgent",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "ସାହାଯ୍ୟ ଏବେ ଆସୁଛି।",
+   "mode": "classic-colloquial",
+   "back": "The help is on the way.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "ଦୁଇ ମିନିଟ୍‌‌ରେ କେହି ଜଣେ ଆସିବେ।",
+   "mode": "formal",
+   "back": "Someone will be there in two minutes.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "ଡାକ୍ତରଙ୍କୁ ଫୋନ୍‍ କରାଯାଇଛି ।",
+   "mode": "formal",
+   "back": "I've called the doctor.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "ଆପଣଙ୍କର ସନ୍ଦେଶ ଗ୍ରହଣ କରାଯାଇଛି।",
+   "mode": "formal",
+   "back": "Your message is received.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "ଦୟାକରି ଆଉଥରେ କୁହନ୍ତୁ।",
+   "mode": "classic-colloquial",
+   "back": "Please repeat them.",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "ନମସ୍କାର, ମୋର ନାମ ____।",
+   "mode": "classic-colloquial",
+   "back": "Hi, my name is ____.",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "ମୁଁ ମୋ ପରିବାର ସହିତ ରହେ। ସକାଳେ ମୁଁ ଚା' ଏବଂ ଖବରକାଗଜ ପସନ୍ଦ କରେ। ସନ୍ଧ୍ୟାରେ ଆମେ ସମସ୍ତେ ଏକାଠି ବସି ଆମର ଦିନଟି ବିଷୟରେ ଆଲୋଚନା କରୁ।",
+   "mode": "formal",
+   "back": "I live with my family. I like tea and newspaper in the morning. Every evening, we gather around and discuss our day.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ },
+ "hi": {
+  "p:water": {
+   "text": "मुझे पानी चाहिए",
+   "mode": "classic-colloquial",
+   "back": "I need water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "मुझे दर्द हो रहा है",
+   "mode": "classic-colloquial",
+   "back": "I am in pain",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "मुझे सक्शन की आवश्यकता है।",
+   "mode": "formal",
+   "back": "I need a suction.",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "मुझे शौचालय चाहिए।",
+   "mode": "formal",
+   "back": "I need a restroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "ज़रा मुझे पलटो",
+   "mode": "classic-colloquial",
+   "back": "Just turn me over",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "मुझे ठंड लग रही है",
+   "mode": "classic-colloquial",
+   "back": "I am feeling cold",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "मुझे गर्मी लग रही है",
+   "mode": "classic-colloquial",
+   "back": "I am feeling hot",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "बिस्तर उठा लीजिए",
+   "mode": "classic-colloquial",
+   "back": "Pick up the bed",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "मुझे सोना है",
+   "mode": "classic-colloquial",
+   "back": "I want to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "मुझे भूख लगी है",
+   "mode": "classic-colloquial",
+   "back": "I am hungry",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "मुझे अपनी दवा चाहिए",
+   "mode": "classic-colloquial",
+   "back": "I need my medicine",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "ज़रा पंखा चला दीजिए",
+   "mode": "classic-colloquial",
+   "back": "Please turn on the fan",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "क्या आप ज़रा मुझे साफ़ कर सकते हैं",
+   "mode": "classic-colloquial",
+   "back": "Can you please clarify",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "हाँ",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "नहीं",
+   "mode": "classic-colloquial",
+   "back": "No",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "मुझे नहीं पता",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "ज़रा दोबारा बोलिए",
+   "mode": "classic-colloquial",
+   "back": "Please say it again",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "बस करो, इतना काफ़ी है",
+   "mode": "classic-colloquial",
+   "back": "Just stop, it's enough",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "थोड़ा दर्द",
+   "mode": "classic-colloquial",
+   "back": "A little pain",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "बहुत ज़्यादा दर्द",
+   "mode": "classic-colloquial",
+   "back": "\"Severe pain.\"",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "मदद करो! नर्स को फ़ोन करें।",
+   "mode": "formal",
+   "back": "Help! Call a nurse.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "मेरे परिवार को फ़ोन कीजिए",
+   "mode": "classic-colloquial",
+   "back": "Call my family",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "डॉक्टर को फ़ोन कीजिए",
+   "mode": "classic-colloquial",
+   "back": "Call the doctor",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "मुझे डर लग रहा है",
+   "mode": "classic-colloquial",
+   "back": "I'm afraid",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "मैं ठीक हूँ",
+   "mode": "classic-colloquial",
+   "back": "I am fine",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "शुक्रिया",
+   "mode": "classic-colloquial",
+   "back": "Thank you",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "मुझे उल्टी होने वाली है",
+   "mode": "classic-colloquial",
+   "back": "I am about to vomit",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "मेरे दिमाग़ में",
+   "mode": "classic-colloquial",
+   "back": "In my mind",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "मेरे गले में",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "मेरी छाती में",
+   "mode": "classic-colloquial",
+   "back": "In my chest",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "मेरे पेट में",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "मेरे पीछे",
+   "mode": "classic-colloquial",
+   "back": "Behind me",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "मेरे हाथ में",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "मेरे पैर में",
+   "mode": "classic-colloquial",
+   "back": "In my leg",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "मुझे साँस नहीं आ रही है",
+   "mode": "classic-colloquial",
+   "back": "I can't breathe",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "दर्द बहुत तेज़ है",
+   "mode": "classic-colloquial",
+   "back": "The pain is very intense",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "और कुछ",
+   "mode": "classic-colloquial",
+   "back": "And something",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "ज़रूरतें",
+   "mode": "classic-colloquial",
+   "back": "Needs",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "कहाँ दर्द हो रहा है",
+   "mode": "classic-colloquial",
+   "back": "Where is the pain",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "लोग",
+   "mode": "classic-colloquial",
+   "back": "Log",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "भावनाएँ",
+   "mode": "classic-colloquial",
+   "back": "Emotions",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "जवाब",
+   "mode": "classic-colloquial",
+   "back": "Answer",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "ज़रूरी",
+   "mode": "classic-colloquial",
+   "back": "Necessary",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "अब मदद आ रही है।",
+   "mode": "classic-colloquial",
+   "back": "Help is on the way.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "कोई दो मिनट में आ जाएगा।",
+   "mode": "classic-colloquial",
+   "back": "Someone will be there in a couple of minutes.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "डॉक्टर को बुलाया जा रहा है।",
+   "mode": "classic-colloquial",
+   "back": "The doctor is being called.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "आपका संदेश प्राप्त हुआ है।",
+   "mode": "formal",
+   "back": "Your message has been received.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "ज़रा इसे फिर से बोलिए।",
+   "mode": "classic-colloquial",
+   "back": "Can you please repeat it?",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "नमस्ते, मेरा नाम ____ है।",
+   "mode": "classic-colloquial",
+   "back": "Hello, my name is ____.",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "मैं अपने परिवार के साथ रहती हूँ। सुबह मुझे एक कप चाय और समाचार पत्र पसंद है। शाम को हम सभी एक साथ बैठते हैं और अपने दिन के बारे में बात करते हैं।",
+   "mode": "formal",
+   "back": "I live with my family. I like a cup of tea and the newspaper in the morning. Every evening, we all sit together and we talk about our day.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ },
+ "ta": {
+  "p:water": {
+   "text": "எனக்குத் தண்ணி வேணும்",
+   "mode": "classic-colloquial",
+   "back": "I need water",
+   "en": "I need water"
+  },
+  "p:pain": {
+   "text": "எனக்கு வலிக்குது",
+   "mode": "classic-colloquial",
+   "back": "I am in pain",
+   "en": "I am in pain"
+  },
+  "p:suction": {
+   "text": "எனக்கு உறிஞ்சும் கருவி தேவை.",
+   "mode": "formal",
+   "back": "I need a suction tool.",
+   "en": "I need suction"
+  },
+  "p:bathroom": {
+   "text": "எனக்குக் கழிவறை தேவை.",
+   "mode": "formal",
+   "back": "I need the restroom.",
+   "en": "I need the bathroom"
+  },
+  "p:turn": {
+   "text": "கொஞ்சம் மேல தூக்குங்க",
+   "mode": "classic-colloquial",
+   "back": "Lift it up a little",
+   "en": "Please turn me over"
+  },
+  "p:cold": {
+   "text": "எனக்கு குளிருது",
+   "mode": "classic-colloquial",
+   "back": "I am feeling cold",
+   "en": "I feel cold"
+  },
+  "p:hot": {
+   "text": "எனக்கு ரொம்ப சூடா இருக்கு",
+   "mode": "classic-colloquial",
+   "back": "I am very hot",
+   "en": "I feel hot"
+  },
+  "p:bed_up": {
+   "text": "படுக்கைய தூக்கிட்டு வாங்க",
+   "mode": "classic-colloquial",
+   "back": "Bring the bed",
+   "en": "Raise the bed"
+  },
+  "p:sleep": {
+   "text": "நான் தூங்கணும்",
+   "mode": "classic-colloquial",
+   "back": "I need to sleep",
+   "en": "I want to sleep"
+  },
+  "p:hungry": {
+   "text": "எனக்குப் பசிக்குது",
+   "mode": "classic-colloquial",
+   "back": "I'm hungry",
+   "en": "I am hungry"
+  },
+  "p:medicine": {
+   "text": "எனக்கு மருந்து வேணும்",
+   "mode": "classic-colloquial",
+   "back": "I need medicine",
+   "en": "I need my medicine"
+  },
+  "p:fan": {
+   "text": "விசிறி இயக்கவும்.",
+   "mode": "formal",
+   "back": "Switch on the Fan.",
+   "en": "Please turn on the fan"
+  },
+  "p:clean": {
+   "text": "கொஞ்சம் என்னைய சுத்தம் பண்ணுங்க",
+   "mode": "classic-colloquial",
+   "back": "Clean me a little",
+   "en": "Please clean me"
+  },
+  "p:yes": {
+   "text": "ஆமா",
+   "mode": "classic-colloquial",
+   "back": "Yes",
+   "en": "Yes"
+  },
+  "p:no": {
+   "text": "இல்ல",
+   "mode": "classic-colloquial",
+   "back": "No,",
+   "en": "No"
+  },
+  "p:dont_know": {
+   "text": "எனக்குத் தெரியல",
+   "mode": "classic-colloquial",
+   "back": "I don't know",
+   "en": "I don't know"
+  },
+  "p:repeat": {
+   "text": "கொஞ்சம் திரும்ப சொல்றீங்களா",
+   "mode": "classic-colloquial",
+   "back": "Can you please repeat",
+   "en": "Please say that again"
+  },
+  "p:stop": {
+   "text": "போங்க, இவ்ளோ போதும்",
+   "mode": "classic-colloquial",
+   "back": "Go on, that's all I needed to know",
+   "en": "Stop, that is enough"
+  },
+  "p:pain_mild": {
+   "text": "கொஞ்சம் வலி",
+   "mode": "classic-colloquial",
+   "back": "A little pain",
+   "en": "A little pain"
+  },
+  "p:pain_moderate": {
+   "text": "ரொம்பவே வலிக்குது",
+   "mode": "classic-colloquial",
+   "back": "It hurts a lot",
+   "en": "Quite a lot of pain"
+  },
+  "p:call_nurse": {
+   "text": "உதவி! செவிலிக்கு அழைக்கவும்.",
+   "mode": "formal",
+   "back": "Help! Call the nurse.",
+   "en": "Help! Call the nurse"
+  },
+  "p:call_family": {
+   "text": "என் குடும்பத்தினரை அழைக்கவும்.",
+   "mode": "formal",
+   "back": "Please invite my family.",
+   "en": "Call my family"
+  },
+  "p:call_doctor": {
+   "text": "டாக்டர கூப்பிடுங்க",
+   "mode": "classic-colloquial",
+   "back": "Call the doctor",
+   "en": "Call the doctor"
+  },
+  "p:scared": {
+   "text": "எனக்கு பயமா இருக்கு",
+   "mode": "classic-colloquial",
+   "back": "I'm afraid",
+   "en": "I am scared"
+  },
+  "p:okay": {
+   "text": "சரி, எனக்கு ஒண்ணும் பிரச்சனை இல்ல",
+   "mode": "classic-colloquial",
+   "back": "Okay, I don't care",
+   "en": "I am okay"
+  },
+  "p:thanks": {
+   "text": "ரொம்ப நன்றி",
+   "mode": "classic-colloquial",
+   "back": "Thank you very much",
+   "en": "Thank you"
+  },
+  "p:nausea": {
+   "text": "எனக்கு வாந்தி வரப்போற மாதிரி இருக்கு",
+   "mode": "classic-colloquial",
+   "back": "I feel like I'm going to vomit",
+   "en": "I feel like vomiting"
+  },
+  "p:head": {
+   "text": "என் மனசுல",
+   "mode": "classic-colloquial",
+   "back": "In my mind",
+   "en": "In my head"
+  },
+  "p:throat": {
+   "text": "என் தொண்டைல",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my throat"
+  },
+  "p:chest": {
+   "text": "என் நெஞ்சுக்குள்ள",
+   "mode": "classic-colloquial",
+   "back": "In my heart",
+   "en": "In my chest"
+  },
+  "p:stomach": {
+   "text": "என் வயித்துல",
+   "mode": "classic-colloquial",
+   "back": "In my stomach",
+   "en": "In my stomach"
+  },
+  "p:back": {
+   "text": "என் பின்னாடி",
+   "mode": "classic-colloquial",
+   "back": "Behind me",
+   "en": "In my back"
+  },
+  "p:hand": {
+   "text": "என் கையில",
+   "mode": "classic-colloquial",
+   "back": "In my hand",
+   "en": "In my hand"
+  },
+  "p:leg": {
+   "text": "என் கால்ல",
+   "mode": "classic-colloquial",
+   "back": "In my leg",
+   "en": "In my leg"
+  },
+  "p:cant_breathe": {
+   "text": "எனக்கு மூச்சு விட முடியல",
+   "mode": "classic-colloquial",
+   "back": "I can't breathe",
+   "en": "I can't breathe"
+  },
+  "p:severe_pain": {
+   "text": "வலி ரொம்ப அதிகமா இருக்கு",
+   "mode": "classic-colloquial",
+   "back": "The pain is very intense",
+   "en": "The pain is very bad"
+  },
+  "l:elseOpt": {
+   "text": "வேற ஏதாச்சுமா",
+   "mode": "classic-colloquial",
+   "back": "Anything else",
+   "en": "Something else"
+  },
+  "l:needs": {
+   "text": "தேவைகள்",
+   "mode": "classic-colloquial",
+   "back": "Needs",
+   "en": "Needs"
+  },
+  "l:body": {
+   "text": "எங்க வலிக்கும்",
+   "mode": "classic-colloquial",
+   "back": "Where will it hurt",
+   "en": "Where it hurts"
+  },
+  "l:people": {
+   "text": "மக்கள்",
+   "mode": "classic-colloquial",
+   "back": "People",
+   "en": "People"
+  },
+  "l:feelings": {
+   "text": "உணர்வுகள்",
+   "mode": "classic-colloquial",
+   "back": "Sensations",
+   "en": "Feelings"
+  },
+  "l:answers": {
+   "text": "பதில்கள்",
+   "mode": "classic-colloquial",
+   "back": "Answers",
+   "en": "Answers"
+  },
+  "l:urgent": {
+   "text": "அவசரம்",
+   "mode": "classic-colloquial",
+   "back": "Emergency",
+   "en": "Urgent"
+  },
+  "r:coming": {
+   "text": "உதவி இப்போ வந்துட்டு இருக்கு.",
+   "mode": "classic-colloquial",
+   "back": "Help is on the way.",
+   "en": "Help is coming now."
+  },
+  "r:two_min": {
+   "text": "ரெண்டு நிமிஷத்துல யாரோ ஒருத்தர் வந்துடுவாங்க.",
+   "mode": "classic-colloquial",
+   "back": "Someone will be there in two minutes.",
+   "en": "Someone will come in two minutes."
+  },
+  "r:doctor": {
+   "text": "டாக்டர கூப்பிடுறாங்க.",
+   "mode": "classic-colloquial",
+   "back": "She is calling the doctor.",
+   "en": "The doctor is being called."
+  },
+  "r:got_it": {
+   "text": "உங்கள் செய்தி ಸ್ವೀಕರಿಸப்பட்டது.",
+   "mode": "formal",
+   "back": "Your message has been received.",
+   "en": "Your message has been received."
+  },
+  "r:again": {
+   "text": "கொஞ்சம் திரும்ப சொல்ல முடியுமா?",
+   "mode": "classic-colloquial",
+   "back": "Could you please repeat that again?",
+   "en": "Please say it again."
+  },
+  "a:name": {
+   "text": "வணக்கம், நான் ___.",
+   "mode": "classic-colloquial",
+   "back": "Hello, __ .",
+   "en": "Hello, my name is ___."
+  },
+  "a:read": {
+   "text": "நான் எங்க வீட்டுல தான் இருக்கேன். காலைல எனக்கு ஒரு கப் டீயும், பேப்பர்-ம் பிடிக்கும். சாயங்காலம் நாங்க எல்லாரும் சேர்ந்து உக்காந்து நம்ம நாள் எப்படி போச்சுன்னு பேசிக்கிறோம்.",
+   "mode": "classic-colloquial",
+   "back": "I am at my home. I like a cup of tea and some paper in the morning. Together we sit and reminisce about our day, usually with the rest of the evening spent in small-talk.",
+   "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  }
+ }
+}

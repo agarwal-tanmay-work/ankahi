@@ -26,7 +26,9 @@ The full pitch, demo runbook and judge Q&A are in [`FINALE.md`](FINALE.md). This
 1. On the patient screen, **Pair the nurse's phone** → scan the QR code with your phone camera → the nurse panel opens and says "Paired".
 2. Turn the ringer and vibration on. **Hold to ask out loud** on the phone: the question appears on the laptop.
 3. Mouth "Saans" on the laptop: the phone buzzes with the urgent alert.
-4. Test on a **phone hotspot** too; venue Wi-Fi sometimes blocks things.
+4. Tap **I'm on it** on the phone: the laptop shows and says "मदद अभी आ रही है" (help is coming). Try the other quick replies too.
+5. Test on a **phone hotspot** too; venue Wi-Fi sometimes blocks things.
+6. Before pairing, give the laptop a bed name on Setup (for example "Bed 4 · Raju"); it appears on the phone's alerts. To show the ward, pair a second laptop or tab profile as "Bed 7".
 
 ## 5. Rehearse (everyone, twice a day)
 - Follow `FINALE.md`: a 3-minute pitch with the live demo in the middle. Time it.

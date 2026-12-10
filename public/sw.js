@@ -1,7 +1,7 @@
 // Offline support. After one visit, Ankahi opens and works with no internet:
 // the app, face model, phrase bank and lip examples are served from cache.
 // API calls (/api/*) always go to the network; the app falls back on its own.
-const CACHE = "ankahi-v4";
+const CACHE = "ankahi-v5";
 const CORE = [
   "/",
   "/index.html",

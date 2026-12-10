@@ -1,9 +1,10 @@
 import type { ChannelMessage } from "../lib/channel";
 
-export type Entry = ChannelMessage & { at: number };
+export type Entry = ChannelMessage & { at: number; bed?: string; room?: string };
 
 interface Row {
   at: number;
+  key: string;
   lines: Entry[];
 }
 
@@ -18,14 +19,19 @@ const CATEGORY_QUESTION: Record<string, string> = {
 };
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-/** Groups a nurse question with the answers that follow it into one woven row. */
-function weave(entries: Entry[]): Row[] {
+/** Groups a nurse question with the answers that follow it into one woven row (per bed, on a ward). */
+function weave(entries: Entry[], byBed: boolean): Row[] {
   const rows: Row[] = [];
+  const lastFor = new Map<string, Row>();
   for (const e of [...entries].sort((a, b) => a.at - b.at)) {
     if (e.type === "status") continue;
-    const last = rows[rows.length - 1];
-    if (e.type === "question" || !last) rows.push({ at: e.at, lines: [e] });
-    else last.lines.push(e);
+    const key = byBed ? (e.room ?? e.bed ?? "") : "";
+    const last = lastFor.get(key);
+    if (e.type === "question" || !last) {
+      const row = { at: e.at, key, lines: [e] };
+      rows.push(row);
+      lastFor.set(key, row);
+    } else last.lines.push(e);
   }
   return rows.reverse();
 }
@@ -35,14 +41,17 @@ function weave(entries: Entry[]): Row[] {
  * patient's a turmeric thread. A dashed thread means "not yet confirmed";
  * a doubled madder thread means urgent.
  */
-export function Weave({ entries, empty, limit }: { entries: Entry[]; empty: string; limit?: number }) {
-  const rows = weave(entries).slice(0, limit ?? Infinity);
+export function Weave({ entries, empty, limit, beds }: { entries: Entry[]; empty: string; limit?: number; beds?: Record<string, string> }) {
+  const rows = weave(entries, !!beds).slice(0, limit ?? Infinity);
   if (!rows.length) return <p className="weave-empty">{empty}</p>;
   return (
     <div className="weave">
       {rows.map((row, i) => (
         <div className="weave-row" key={`${row.at}-${i}`}>
-          <time dateTime={new Date(row.at).toISOString()}>{time(row.at)}</time>
+          <time dateTime={new Date(row.at).toISOString()}>
+            {time(row.at)}
+            {beds && row.key && <span className="weave-bed">{beds[row.key] ?? row.lines.find((l) => l.bed)?.bed ?? "Bed"}</span>}
+          </time>
           <div className="weave-body">
             {row.lines.map((m, j) => {
               if (m.type === "question") {
@@ -52,6 +61,17 @@ export function Weave({ entries, empty, limit }: { entries: Entry[]; empty: stri
                     <p>
                       <span className="sr-only">Nurse asked: </span>
                       {m.from === "category" ? `${CATEGORY_QUESTION[m.text] ?? m.text} (quick question)` : `“${m.text}”`}
+                    </p>
+                  </div>
+                );
+              }
+              if (m.type === "reply") {
+                return (
+                  <div className="weave-line by-nurse" key={j}>
+                    <span className="thread" aria-hidden="true" />
+                    <p>
+                      <span className="sr-only">Nurse replied: </span>
+                      {m.text} <em>reply to the patient</em>
                     </p>
                   </div>
                 );

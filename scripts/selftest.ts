@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 import { BlinkDetector } from "../src/lib/blink";
 import { classify, Segmenter } from "../src/lib/lips";
 import { matchPhrase } from "../src/lib/match";
-import { fuse, isConfident, keywordRanking, topN } from "../src/lib/ranking";
-import type { Phrase } from "../src/lib/types";
+import { CATEGORY_LABEL, ELSE_LABEL, READ_ALOUD, REPLIES } from "../src/lib/i18n";
+import { fuse, isConfident, keywordRanking, topN, understands } from "../src/lib/ranking";
+import { LANGS, type Lang, type Phrase } from "../src/lib/types";
 
 const phrases: Phrase[] = JSON.parse(readFileSync("public/phrases.json", "utf8"));
 let pass = 0;
@@ -16,9 +17,37 @@ const check = (name: string, ok: boolean, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 };
 
+// 0. Every patient-facing text exists in all 11 languages, in that language's own script
+//    (so a missing translation can never silently fall back to English).
+const SCRIPT: Record<Lang, RegExp> = {
+  en: /[A-Za-z]/, hi: /[\u0900-\u097F]/, mr: /[\u0900-\u097F]/, bn: /[\u0980-\u09FF]/, pa: /[\u0A00-\u0A7F]/,
+  gu: /[\u0A80-\u0AFF]/, od: /[\u0B00-\u0B7F]/, ta: /[\u0B80-\u0BFF]/, te: /[\u0C00-\u0C7F]/, kn: /[\u0C80-\u0CFF]/,
+  ml: /[\u0D00-\u0D7F]/,
+};
+const texts: [string, Record<Lang, string>][] = [
+  ...phrases.map((p) => [`phrase ${p.id}`, p] as [string, Record<Lang, string>]),
+  ["else label", ELSE_LABEL],
+  ...Object.entries(CATEGORY_LABEL).map(([c, t]) => [`category ${c}`, t] as [string, Record<Lang, string>]),
+  ...REPLIES.map((r) => [`reply ${r.id}`, r.text] as [string, Record<Lang, string>]),
+  ["read-aloud paragraph", READ_ALOUD],
+];
+// ...and no letters from another Indian script mixed in (machine translation did that twice).
+const INDIC = /[\u0900-\u0DFF]/g;
+const pure = (l: Lang, text: string) => (text.match(INDIC) ?? []).every((ch) => SCRIPT[l].test(ch) || /[\u0964\u0965]/.test(ch));
+let scriptOk = 0;
+for (const [name, t] of texts) {
+  for (const l of LANGS) {
+    if (t[l]?.trim() && SCRIPT[l].test(t[l]) && pure(l, t[l])) scriptOk++;
+    else check(`${name} in ${l}`, false, JSON.stringify(t[l] ?? null));
+  }
+}
+check("every phrase, label and reply in all 11 languages, each in its own script", scriptOk === texts.length * LANGS.length, `${scriptOk}/${texts.length * LANGS.length}`);
+check("the offline ranker knows a Hindi question", understands("Paani chahiye?"));
+check("a Malayalam question is sent for translation first", !understands("നിങ്ങൾക്ക് വെള്ളം വേണോ?"));
+
 // 1. Whisper / Wispr Flow text -> phrase (every phrase in every language, plus real-world variants)
 for (const p of phrases) {
-  for (const lang of ["hi", "en", "ta"] as const) {
+  for (const lang of LANGS) {
     const m = matchPhrase(p[lang], phrases);
     if (m?.phrase.id !== p.id) check(`match ${p.id}/${lang}`, false, `got ${m?.phrase.id}`);
     else pass++;

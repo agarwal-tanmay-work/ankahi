@@ -1,9 +1,10 @@
-import { BellRing, Lock, Mic, MessageCircleQuestion, Send, Trash2 } from "lucide-react";
+import { BedDouble, BellRing, HeartHandshake, Lock, Mic, MessageCircleQuestion, Send, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Weave, type Entry } from "../components/Weave";
 import { KeyNotSetError, transcribe } from "../lib/api";
-import { getRelayState, joinFromLink, listen, onRelayState, send, type RelayState } from "../lib/channel";
+import { getRelayState, joinFromLink, listen, onRelayState, onWard, removeBed, renameBed, send, type RelayState, type Room } from "../lib/channel";
 import { QuestionRecorder } from "../lib/recorder";
+import { REPLIES } from "../lib/i18n";
 import { chime } from "../lib/speech";
 import type { Category } from "../lib/types";
 
@@ -28,21 +29,43 @@ export function Nurse() {
   const [log, setLog] = useState<Entry[]>(loadLog);
   const [alert, setAlert] = useState<Entry | null>(null);
   const [typed, setTyped] = useState("");
+  const [replyText, setReplyText] = useState("");
   const [relay, setRelay] = useState<RelayState>(getRelayState);
   const [recording, setRecording] = useState(false);
   const [note, setNote] = useState("");
+  const [ward, setWard] = useState<Room[]>([]);
+  const [target, setTarget] = useState<string | undefined>(); // the bed questions and replies go to
   const recorder = useRef(new QuestionRecorder()).current;
 
   useEffect(() => {
-    joinFromLink();
-    return onRelayState(setRelay);
+    // A pairing link can also arrive while this panel is open (scanning the next bed's QR code).
+    const join = () => {
+      const joined = joinFromLink();
+      if (joined) setTarget(joined.id);
+    };
+    join();
+    window.addEventListener("hashchange", join);
+    const offWard = onWard(setWard);
+    const offRelay = onRelayState(setRelay);
+    return () => {
+      window.removeEventListener("hashchange", join);
+      offWard();
+      offRelay();
+    };
   }, []);
+  // Keep a valid bed selected.
+  useEffect(() => {
+    if (ward.length && !ward.some((r) => r.id === target)) setTarget(ward[ward.length - 1].id);
+  }, [ward, target]);
+  const bedName = (room?: string) => ward.find((r) => r.id === room)?.bed;
+  const many = ward.length > 1;
 
   useEffect(() => sessionStorage.setItem(STORE, JSON.stringify(log.slice(-300))), [log]);
 
   useEffect(
     () =>
       listen((msg) => {
+        if (msg.room && msg.bed) renameBed(msg.room, msg.bed);
         setLog((l) => [...l, msg]);
         const urgent = msg.type === "answer" && msg.urgent;
         if (urgent || msg.type === "status") {
@@ -56,8 +79,15 @@ export function Nurse() {
 
   const ask = (text: string, from: "typed" | "category") => {
     const msg = { type: "question" as const, text, from };
-    send(msg);
-    setLog((l) => [...l, { ...msg, at: Date.now() }]);
+    send(msg, { to: target });
+    setLog((l) => [...l, { ...msg, at: Date.now(), room: target }]);
+  };
+
+  /** Answers the patient: shown and spoken at the bedside in the patient's language. */
+  const reply = (id: string | undefined, text: string, to = target) => {
+    const msg = { type: "reply" as const, id, text };
+    send(msg, { to });
+    setLog((l) => [...l, { ...msg, at: Date.now(), room: to }]);
   };
 
   // The nurse can ask out loud from their own phone, too.
@@ -76,8 +106,8 @@ export function Nurse() {
       const { transcript } = await transcribe(wav);
       if (transcript.trim()) {
         const msg = { type: "question" as const, text: transcript.trim(), from: "voice" as const };
-        send(msg);
-        setLog((l) => [...l, { ...msg, at: Date.now() }]);
+        send(msg, { to: target });
+        setLog((l) => [...l, { ...msg, at: Date.now(), room: target }]);
         setNote("");
       } else setNote("Didn't catch that. Please ask again.");
     } catch (err) {
@@ -98,11 +128,12 @@ export function Nurse() {
           <BellRing aria-hidden="true" />
           <div className="alert-text">
             <small>
+              {(bedName(alert.room) ?? alert.bed) ? `${bedName(alert.room) ?? alert.bed} · ` : ""}
               {alert.type === "status" ? "Bed side" : alert.confirmed ? "Urgent request" : "Possible urgent request, not yet confirmed"}
             </small>
             <b>{alert.type === "status" ? alert.text : alert.nurseText}</b>
           </div>
-          <button className="btn sm" onClick={() => setAlert(null)}>I'm on it</button>
+          <button className="btn sm" onClick={() => { reply("coming", "Help is coming now", alert.room ?? target); setAlert(null); }}>I'm on it</button>
         </div>
       )}
 
@@ -114,9 +145,23 @@ export function Nurse() {
           </p>
           <p className="small relay-line">
             <Lock aria-hidden="true" width={13} height={13} />
-            {relay === "on" ? "Paired with the bedside screen, end-to-end encrypted." : relay === "connecting" ? "Connecting to the bedside screen…" : relay === "error" ? "Can't reach the relay; open this panel on the bedside device." : "Not paired: scan the QR code on the patient screen, or use this panel in another tab of the same browser."}
+            {relay === "on" ? (many ? `Paired with ${ward.length} beds, end-to-end encrypted.` : "Paired with the bedside screen, end-to-end encrypted.") : relay === "connecting" ? "Connecting to the bedside screen…" : relay === "error" ? "Can't reach the relay; open this panel on the bedside device." : "Not paired: scan the QR code on the patient screen, or use this panel in another tab of the same browser."}
           </p>
         </div>
+        {many && (
+          <div className="beds" role="group" aria-label="Which bed">
+            {ward.map((r) => (
+              <span key={r.id} className={`bed ${r.id === target ? "on" : ""}`}>
+                <button className="bed-pick" aria-pressed={r.id === target} onClick={() => setTarget(r.id)}>
+                  <BedDouble aria-hidden="true" width={16} height={16} />
+                  {r.bed}
+                  {log.some((m) => m.room === r.id && m.type === "answer" && m.urgent && Date.now() - m.at < 10 * 60000) && <span className="pill bad">Urgent</span>}
+                </button>
+                <button className="bed-x" aria-label={`Unpair ${r.bed}`} onClick={() => removeBed(r.id)}><X width={14} height={14} /></button>
+              </span>
+            ))}
+          </div>
+        )}
         <button
           className={`btn hold ${recording ? "live-nurse" : ""}`}
           onPointerDown={() => holdToAsk(true)}
@@ -125,7 +170,7 @@ export function Nurse() {
           onPointerLeave={() => recording && holdToAsk(false)}
         >
           <Mic aria-hidden="true" />
-          {recording ? "Listening… release to send" : "Hold to ask out loud"}
+          {recording ? "Listening… release to send" : many ? `Hold to ask ${bedName(target) ?? "the patient"} out loud` : "Hold to ask out loud"}
         </button>
         {note && <p className="hint" role="status">{note}</p>}
         <form
@@ -165,6 +210,29 @@ export function Nurse() {
           </div>
           <p className="muted small">Quick questions work offline: they narrow the patient's choices without speech recognition.</p>
         </div>
+        <div className="stack" style={{ gap: 10 }}>
+          <h3><HeartHandshake aria-hidden="true" width={18} height={18} /> Reply to the patient</h3>
+          <div className="chips">
+            {REPLIES.map((r) => (
+              <button key={r.id} className="chip reply" onClick={() => reply(r.id, r.label)}>{r.label}</button>
+            ))}
+          </div>
+          <form
+            className="ask-form"
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              if (replyText.trim()) reply(undefined, replyText.trim());
+              setReplyText("");
+            }}
+          >
+            <input type="text" value={replyText} onChange={(ev) => setReplyText(ev.target.value)} placeholder="Anything else to tell the patient" aria-label="Reply to the patient" />
+            <button className="btn secondary" disabled={!replyText.trim()}>
+              <Send aria-hidden="true" />
+              Say
+            </button>
+          </form>
+          <p className="muted small">The bedside screen says it out loud in the patient's language.</p>
+        </div>
         <div className="stats">
           <div className="stat"><b>{questions.length}</b><span>Questions</span></div>
           <div className="stat"><b>{answers.length}</b><span>Answers</span></div>
@@ -182,7 +250,7 @@ export function Nurse() {
             </button>
           )}
         </div>
-        <Weave entries={log} empty="Nothing yet. Ask a question: the patient's answer will appear here." />
+        <Weave entries={log} empty="Nothing yet. Ask a question: the patient's answer will appear here." beds={many ? Object.fromEntries(ward.map((r) => [r.id, r.bed ?? ""])) : undefined} />
       </section>
     </div>
   );

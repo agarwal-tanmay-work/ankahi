@@ -15,7 +15,11 @@
   - It learns each patient from **3 silent examples per phrase**.
   - On people and phrases it never saw in training, it picks the right phrase first time **91%** of the time. The encoder alone manages 88% and template matching alone 84% (details in [section 7](#7-lip-reading-engine-v2-and-honest-accuracy)).
 - **The patient's own voice.** A 15-second recording (or an old voice note) becomes a voice that speaks any language (Sarvam voice cloning). Every pre-rendered answer is checked by speech recognition before it is saved.
-- **The nurse's phone.** Scan a QR code. Questions, answers and urgent alerts sync, with vibration, end-to-end encrypted. The nurse can ask out loud from the phone.
+- **The nurse's phone, for a whole ward.**
+  - Scan a bed's QR code. Questions, answers and urgent alerts sync, with vibration, end-to-end encrypted. The nurse can ask out loud from the phone.
+  - **The nurse answers back:** "I'm on it", "Coming now", "Calling the doctor" are shown and spoken at the bedside in the patient's language, so the patient knows help is coming.
+  - **One phone, many beds:** each bed is paired separately, with its own key; alerts name the bed, and questions go to the bed you pick.
+- **11 languages.** English, Hindi, Tamil, Malayalam, Telugu, Kannada, Bengali, Marathi, Gujarati, Punjabi and Odia, for the patient and for the nurse, in any pair. Hindi, Tamil and English phrases are written by us. The other eight come from Sarvam translation: we checked every one by translating it back to English and corrected 84 of the 389 by hand ("back" had become "behind me", "call the doctor" had become "phone the doctor"; `scripts/build-i18n.py`). Native speakers should still review them.
 - **Stage view.** A live lip-contour overlay and a "How Ankahi decided" panel showing lips × question = answer.
 - **Patient-initiated calls** by raising the eyebrows; **pain-level** answers.
 - **End-to-end tests in a real browser:** real faces through a fake camera, a two-device relay, voice cloning, plus CI.
@@ -65,7 +69,7 @@ The only hospital lip-reading product, SRAVI (UK, English only), closed when its
 
 One screen faces the bed; the nurse uses a second tab or **their own phone**.
 
-1. **The nurse asks out loud** in Hindi, Tamil or English, mixed is fine ("Dard kahan ho raha hai?"):
+1. **The nurse asks out loud** in any of 11 languages, mixed is fine ("Dard kahan ho raha hai?"):
    - from the nurse's phone (hold to ask),
    - from the bedside screen,
    - by typing or dictating with Wispr Flow,
@@ -86,7 +90,8 @@ One screen faces the bed; the nurse uses a second tab or **their own phone**.
 More behaviour:
 - **Quiet by default:** Ankahi only reads the lips during a 20-second answer window after a question or a patient call, so it never talks by itself while people chat near the bed.
 - **Unsure? Confirm, or mouth it again.** Low-confidence readings show the top three for a blink or tap, and Ankahi keeps watching the lips, so mouthing it again can settle it. Twitches (under 0.2 s of lip movement) are ignored. Two long blinks mean "that was wrong".
-- **36 phrases** in Hindi, English and Tamil; any sentence also works by whisper or Wispr Flow.
+- **36 phrases** in 11 languages; any sentence also works by whisper or Wispr Flow.
+- **The nurse answers back** from the phone ("Coming now", "In 2 minutes", "Calling the doctor", or anything typed); the bedside shows it and says it in the patient's language, in a different voice from the patient's.
 - **Works offline:** lip reading, blinks, phrases and cached voices all run on the device.
 
 ## 3. How it works
@@ -137,17 +142,17 @@ Copy `.env.example` to `.env`:
 | Variable | Turns on | Without it |
 |---|---|---|
 | `SARVAM_API_KEY` | Speech-to-text, Indian voices (`bulbul:v3`, with automatic fallback to `bulbul:v4-flash`), translation (`mayura:v1`), **the patient's own voice** (Instant Voice Cloning) | Type or tap questions; the Wispr Flow box works; the browser voice speaks |
-| `ANTHROPIC_API_KEY` | Claude ranks answers for free-form questions | The offline ranker handles common Hindi, Tamil and English questions |
+| `ANTHROPIC_API_KEY` | Claude ranks answers for free-form questions | The offline ranker handles common Hindi, Tamil and English questions; questions in the other languages are translated to English first (Sarvam) |
 | `VITE_ANKAHI_RELAY` (build time) | Use your own ntfy server for the nurse's phone | The public ntfy.sh relay (end-to-end encrypted) |
 
 ## 6. Screens
 
 | Route | What it is |
 |---|---|
-| `#/setup` | Languages, voice, camera check, status ("Lip reading engine: Ready"), **the patient's own voice** (record or upload, consent, create, prepare all answers, delete) |
+| `#/setup` | Languages (11), bed name, voice, camera check, status ("Lip reading engine: Ready"), **the patient's own voice** (record or upload, consent, create, prepare all answers, delete) |
 | `#/patient` | The bedside screen: the nurse's question, answer cards, watching-lips bar, "How Ankahi decided", spoken result, conversation log, whisper box, hold-to-ask, blink mode, **pair the nurse's phone (QR)**, live lip contour |
 | `#/stage` | The same, laid out for a projector: big camera with lip overlay, decision panel, big type |
-| `#/nurse` | Nurse panel, also on a phone: hold to ask out loud, type or Wispr Flow, quick questions (including pain level), alerts with sound and vibration, log |
+| `#/nurse` | Nurse panel, also on a phone: hold to ask out loud, type or Wispr Flow, quick questions (including pain level), **replies to the patient** (spoken at the bedside in the patient's language), alerts with sound, vibration and the bed's name, **several beds** (bed bar), log grouped by bed |
 | `#/record` | Teach: "Teach in 60 seconds" (6 key answers × 3), any phrase × 3–5, live accuracy test, export and import |
 
 ## 7. Lip reading engine v2 and honest accuracy
@@ -230,9 +235,9 @@ Voice and message banking before laryngectomy is recommended practice (RCSLT), a
 
 Tested end to end (`scripts/e2e-voice.mjs`): 36 of 36 answers passed verification in the cloned voice.
 
-## 9. The nurse's phone: end-to-end encrypted
+## 9. The nurse's phone: a whole ward, end-to-end encrypted
 
-On the patient screen, **Pair the nurse's phone** shows a QR code and a link.
+On the patient screen, **Pair the nurse's phone** shows a QR code and a link. Give each bed a name on Setup ("Bed 4 · Raju"); it travels with the link and with every message.
 
 **Security:**
 - The link carries a random room ID and a 256-bit key **after the `#`**, the part browsers never send to any server.
@@ -240,21 +245,28 @@ On the patient screen, **Pair the nurse's phone** shows a QR code and a link.
 - A hospital can run its own ntfy server (`VITE_ANKAHI_RELAY`).
 - Same-device tabs still use `BroadcastChannel`, with no network at all.
 
-**On the phone:** urgent answers and patient calls **vibrate** the phone and chime, and the nurse can **hold to ask out loud** from it.
+**On the phone:**
+- Urgent answers and patient calls **vibrate** the phone and chime, with the bed's name.
+- The nurse can **hold to ask out loud** from it.
+- **Answering back:** "I'm on it" on an alert, or a quick reply ("Coming now", "In 2 minutes", "Calling the doctor", "Got it", "Say it again"), or anything typed or dictated. The bedside shows it in large type and says it in the patient's language, in a stock voice (never the patient's own). Typed replies are translated (Sarvam).
+- **A ward:** scan each bed's QR code with the same phone. Every bed is its own encrypted room with its own key; the phone keeps one connection per bed, shows a bed bar, sends questions and replies to the bed you pick, and groups the conversation by bed.
 
-Tested end to end (`scripts/e2e-relay.mjs`) with two separate browser profiles:
-- pairing;
+Tested end to end (`scripts/e2e-relay.mjs`) with three separate browser profiles (two bedsides, one phone), through the public relay:
+- pairing (the link carries the bed name);
 - a question from the phone reaching the bedside screen;
-- the answer, in Tamil, reaching the phone.
+- the answer, in Tamil, reaching the phone;
+- the nurse's "Coming now" reaching the bedside in Hindi;
+- a second bed pairing with the same phone;
+- a question to that bed reaching only that bed, and its answer arriving labelled with its name.
 
 ## 10. Testing and verification
 
 | Check | Command | Result |
 |---|---|---|
-| Type check, logic self-test, model equivalence | `npm test` | **150/150** self-test checks; browser lip encoder = PyTorch (max diff ≈ 2×10⁻⁶); browser features = Python features (≈ 2×10⁻⁷); browser fused reader = Python (probabilities ≈ 10⁻⁵, same first guess on 10/10 held-out clips) |
+| Type check, logic self-test, model equivalence | `npm test` | **441/441** self-test checks (including every phrase, label and reply in all 11 languages, each in its own script); browser lip encoder = PyTorch (max diff ≈ 2×10⁻⁶); browser features = Python features (≈ 2×10⁻⁷); browser fused reader = Python (probabilities ≈ 10⁻⁵, same first guess on 10/10 held-out clips) |
 | Lip reading, live browser with real faces | `npm run e2e -- <assets>` (assets from `ml/make_e2e.py`) | 34 of 36 held-out sentences recognised first try, 35 of 36 in the top three (3 actors × 12 sentences) |
 | Teach screen with a camera | `node scripts/e2e-teach.mjs <video.y4m>` | examples captured, 110 features per frame |
-| Two-device encrypted relay | `node scripts/e2e-relay.mjs` | pair → ask → answer → phone: pass |
+| Encrypted relay, three devices | `node scripts/e2e-relay.mjs` | pair → ask → answer → phone → nurse reply → second bed, targeted question: 8/8 pass |
 | Own voice with real Sarvam calls | `node scripts/e2e-voice.mjs <clip.wav>` | 36/36 answers verified, voice deleted |
 | Sarvam round trip (speech → text) | manual script | 6/6 sentences heard back word for word |
 | Fresh clone, no `.env`, `docker compose up` | CI (`.github/workflows/ci.yml`) | main screen served with no keys |
@@ -271,7 +283,8 @@ src/lib/lipencoder.ts   lip-signature encoder (inference in plain TypeScript) + 
 src/lib/lipreader.ts    fused reader: encoder + template matching (DTW); "unsure" threshold
 src/lib/lips.ts         segmenter (calibrated on GRID silences vs words) and DTW
 src/lib/face.ts         MediaPipe Face Landmarker, v2 features, lip points for the overlay
-src/lib/channel.ts      BroadcastChannel + end-to-end encrypted relay (AES-GCM, ntfy)
+src/lib/channel.ts      BroadcastChannel + end-to-end encrypted relay (AES-GCM, ntfy); one room per bed, a ward per nurse phone
+src/lib/i18n.ts         patient-facing words in 11 languages (generated by scripts/build-i18n.py)
 src/lib/ranking.ts      question → likely answers (offline ranker, pain levels), fusion, confidence
 src/lib/speech.ts       cached audio → own voice → stock voice → browser voice; pre-rendering
 src/components/         OwnVoice (cloning UI), PairNurse (QR), Weave (conversation)
@@ -314,8 +327,8 @@ Without `SARVAM_API_KEY`, the speech and voice routes answer `503 key_not_set`.
 | Criterion | Evidence |
 |---|---|
 | **Voice-first experience (30%)** | The conversation is spoken end to end: the nurse asks by voice from a phone; the patient answers with silent speech, a whisper or Wispr Flow; the answer is heard in natural Indian voices, in the patient's own voice. |
-| **India relevance (25%)** | Hindi, Tamil, English and code-mixed questions; cross-language answers for India's nurse–patient language gap; Indian voices; Indian data (GLOBOCAN India, INDICAPS-II, ININ-2018); free and offline on any phone for government hospitals. |
-| **Working product (25%)** | Live link; Docker start with no keys; end-to-end browser tests with real faces, a two-device relay and voice cloning; 150 logic checks plus 4 model-equivalence checks; CI. |
+| **India relevance (25%)** | 11 languages (10 Indian + English) in any patient–nurse pair, code-mixed questions; cross-language answers for India's nurse–patient language gap; Indian voices; Indian data (GLOBOCAN India, INDICAPS-II, ININ-2018); free and offline on any phone for government hospitals. |
+| **Working product (25%)** | Live link; Docker start with no keys; end-to-end browser tests with real faces, a three-device ward relay and voice cloning; 441 logic checks plus 4 model-equivalence checks; CI. |
 | **Originality (20%)** | Silent speech in Indian languages; question-aware fusion; a fused few-shot lip reader (pre-trained encoder + template matching) running in plain TypeScript; the patient's own voice with automatic verification; encrypted nurse alerts. |
 
 ## 15. Built by voice with Wispr Flow

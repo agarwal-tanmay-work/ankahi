@@ -1,7 +1,7 @@
 // Maps a whispered or typed sentence to a phrase in the phrase bank when it
 // clearly means the same thing. A match is spoken with the pre-generated
 // voice in the nurse's language (instant, offline, no translation call).
-import type { Phrase } from "./types";
+import { LANGS, type Phrase } from "./types";
 
 const norm = (s: string) =>
   s
@@ -36,11 +36,11 @@ export function similarity(a: string, b: string): number {
 
 export const MATCH_THRESHOLD = 0.75;
 
-/** Best phrase for this text across Hindi, English, Tamil and romanised Hindi, or null. */
+/** Best phrase for this text across all languages and romanised Hindi, or null. */
 export function matchPhrase(text: string, phrases: Phrase[]): { phrase: Phrase; score: number } | null {
   let best: { phrase: Phrase; score: number } | null = null;
   for (const p of phrases) {
-    for (const candidate of [p.hi, p.en, p.ta, p.mouth]) {
+    for (const candidate of [...LANGS.map((l) => p[l]), p.mouth]) {
       const score = similarity(text, candidate);
       if (!best || score > best.score) best = { phrase: p, score };
     }

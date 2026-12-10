@@ -51,8 +51,9 @@ function speakBrowser(text: string, lang: Lang, rate = 1): Promise<void> {
 }
 
 /** Speak text aloud. cacheKey lets fixed phrases be reused without another API call. */
-export async function speak(text: string, lang: Lang, gender: string, cacheKey?: string): Promise<void> {
-  const voiceId = loadSettings().voiceId;
+export async function speak(text: string, lang: Lang, gender: string, cacheKey?: string, opts: { ownVoice?: boolean } = {}): Promise<void> {
+  // The patient's own (cloned) voice is for the patient's words only, never for the nurse's replies.
+  const voiceId = opts.ownVoice === false ? undefined : loadSettings().voiceId;
   const key = cacheKey ? `${cacheKey}:${lang}:${voiceId ?? gender}` : undefined;
   if (key) {
     const cached = await getAudio(key);

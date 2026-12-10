@@ -18,6 +18,7 @@ funnel = funnel[: funnel.index("</svg>") + 6]
 flow = deck[deck.index('<svg viewBox="0 0 1210 130"'):]
 flow = flow[: flow.index("</svg>") + 6]
 flow = flow.replace("in the nurse's language;", "nurse's language, own voice;")
+flow = flow.replace("out loud, Hindi / Tamil /", "out loud, in any of").replace('English: "Dard kahan hai?"', '11 languages: "Dard kahan hai?"')
 
 
 def pct(x):

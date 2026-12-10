@@ -13,8 +13,12 @@ export const config = {
   llmModel: process.env.ANKAHI_LLM_MODEL || "claude-opus-5-5",
 };
 
-export const LANG_CODES: Record<string, string> = { hi: "hi-IN", en: "en-IN", ta: "ta-IN" };
-export const LANG_NAMES: Record<string, string> = { hi: "Hindi", en: "English", ta: "Tamil" };
+export const LANG_NAMES: Record<string, string> = {
+  en: "English", hi: "Hindi", ta: "Tamil", ml: "Malayalam", te: "Telugu", kn: "Kannada",
+  bn: "Bengali", mr: "Marathi", gu: "Gujarati", pa: "Punjabi", od: "Odia",
+};
+/** Sarvam language codes (speech-to-text, voices, translation all cover these 11). */
+export const LANG_CODES: Record<string, string> = Object.fromEntries(Object.keys(LANG_NAMES).map((l) => [l, `${l}-IN`]));
 
 export const keyNotSet = (feature: string) => ({
   error: "key_not_set",

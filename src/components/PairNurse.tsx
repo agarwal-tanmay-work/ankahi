@@ -2,6 +2,7 @@ import { Lock, Smartphone, Unlink } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { useEffect, useMemo, useState } from "react";
 import { getRelayState, getRoom, leaveRoom, newRoom, onRelayState, roomLink, type RelayState } from "../lib/channel";
+import { loadSettings } from "../lib/settings";
 
 const LABEL: Record<RelayState, string> = { off: "Not paired", connecting: "Connecting…", on: "Connected", error: "Relay unreachable: this device only" };
 
@@ -10,7 +11,7 @@ export function PairNurse() {
   const [room, setRoom] = useState(getRoom);
   const [state, setState] = useState<RelayState>(getRelayState);
   useEffect(() => onRelayState(setState), []);
-  const link = room ? roomLink(room) : "";
+  const link = room ? roomLink(room, loadSettings().bedName?.trim() || undefined) : "";
   const svg = useMemo(() => {
     if (!link) return "";
     const q = qrcode(0, "M");

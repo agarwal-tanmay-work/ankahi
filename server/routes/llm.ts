@@ -112,8 +112,9 @@ async function sarvamTranslate(text: string, to: string): Promise<string | null>
   return data.translated_text?.trim() || null;
 }
 
-// POST /api/translate  { text, to: "hi"|"en"|"ta" }
-// Used for whispered free text, which is not in the phrase bank.
+// POST /api/translate  { text, to: one of the 11 language codes }
+// Used for whispered free text (not in the phrase bank), the nurse's typed replies, and questions
+// the offline ranker cannot read (translated to English first).
 // Claude first (if its key is set), then Sarvam translation, so one Sarvam key is enough.
 llm.post("/translate", async (req, res) => {
   const { text, to } = req.body ?? {};
@@ -122,7 +123,7 @@ llm.post("/translate", async (req, res) => {
   if (client) {
     try {
       const out = await askJson(
-        `Translate what a hospital patient said into simple spoken ${LANG_NAMES[to]}, in its native script. ` +
+        `Translate this message between a hospital patient and their nurse into simple spoken ${LANG_NAMES[to]}, in its native script. ` +
           "Keep it short and natural. Return only the translation.",
         text.slice(0, 1000),
         TRANSLATE_SCHEMA,

@@ -8,10 +8,9 @@ import { loadSettings, saveSettings } from "../lib/settings";
 import { unlockAudio } from "../lib/speech";
 import { loadEncoder } from "../lib/lipencoder";
 import { getAllExamples } from "../lib/store";
-import { LANG_LABEL, type Lang, type Settings } from "../lib/types";
+import { LANG_LABEL, LANGS, type Lang, type Settings } from "../lib/types";
 import { useFace } from "../lib/useFace";
 
-const LANGS: Lang[] = ["en", "hi", "ta"];
 
 type Check = { ok: boolean; text: string };
 
@@ -80,6 +79,10 @@ export function Setup() {
             <select value={s.nurseLang} onChange={(e) => setS({ ...s, nurseLang: e.target.value as Lang })}>
               {LANGS.map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
             </select>
+          </label>
+          <label className="field">
+            <span>Bed name (shown on the nurse's phone)</span>
+            <input type="text" value={s.bedName ?? ""} maxLength={40} placeholder="Bed 4 · Raju" onChange={(e) => setS({ ...s, bedName: e.target.value })} />
           </label>
           <label className="field">
             <span>Voice</span>

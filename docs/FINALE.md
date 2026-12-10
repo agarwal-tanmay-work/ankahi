@@ -75,7 +75,8 @@ Rules for the presenter:
 | 2 | Patient | Mouths **"Paani"** silently, slowly | "He mouths the answer. No sound." |
 | 3 | App | Lip contour lights up; "How Ankahi decided" bars; Ankahi says **"எனக்கு தண்ணீர் வேண்டும்"** in the patient's own voice | "Ankahi read his lips on the laptop and answered in Tamil, the nurse's language, in his own voice." |
 | 4 | Patient | Raises eyebrows for a second, then mouths **"Saans"** | "He can also start the conversation himself. And if it's urgent…" |
-| 5 | Nurse (phone) | The phone buzzes with a red "I can't breathe" alert | "…the nurse's phone buzzes, end-to-end encrypted." |
+| 5 | Nurse (phone) | The phone buzzes with a red "I can't breathe" alert, with the bed's name | "…the nurse's phone buzzes, end-to-end encrypted." |
+| 5b | Nurse (phone) | Taps **I'm on it**; the laptop shows and says **"मदद अभी आ रही है"** (Help is coming now) | "And the loop closes: the patient hears, in Hindi, that help is coming." |
 | 6 | Presenter | Clicks **Let the patient choose by blinking**; the Patient holds a long blink on a card | "And if even the lips can't move, he answers with a blink." |
 
 ### If something goes wrong (stay calm, it's designed for this)
@@ -119,6 +120,15 @@ Rules for the presenter:
 - Lip reading is free and offline.
 - Cloud voice costs Sarvam's rate, about ₹2–3 per 1,000 characters, and phrases are cached after the first use.
 - Compare an electrolarynx (₹10–50k) or an eye-gaze device (₹6–12 lakh).
+
+**Does it scale beyond one bed?**
+- Yes: one nurse's phone pairs with every bed on the ward by scanning each bed's QR code. Each bed is its own end-to-end encrypted room; alerts name the bed, and the nurse picks which bed to ask or answer.
+- Nothing runs on a GPU server: lip reading is on the bedside device, so a hospital adds beds without adding servers. The relay is open source and can run inside the hospital.
+
+**Which languages?**
+- 11, in any patient–nurse pair: Hindi, Bengali, Marathi, Gujarati, Punjabi, Odia, Tamil, Telugu, Kannada, Malayalam and English.
+- Hindi, Tamil and English phrases are ours; the other eight are Sarvam translations, each checked by translating back to English. We want native speakers to review them next.
+- Lip reading itself is language-free: it learns whatever this patient mouths.
 
 **Who else does this?**
 - SRAVI/Liopa was English-only and has closed.
