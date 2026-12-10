@@ -1,6 +1,7 @@
 // Wraps MediaPipe Face Landmarker. Runs entirely in the browser from files
 // shipped in /public/mediapipe, so it works offline and needs no API key.
 import { FaceLandmarker, FilesetResolver, type FaceLandmarkerResult } from "@mediapipe/tasks-vision";
+import { frameFeatures, POINTS } from "./lipfeat";
 
 let landmarker: FaceLandmarker | null = null;
 
@@ -35,6 +36,10 @@ export interface FaceFrame {
   t: number;
   found: boolean;
   blend: Record<string, number>;
+  /** Lip features v2 (src/lib/lipfeat.ts): 86 aligned lip/chin coordinates + 24 mouth blendshapes. */
+  feat: number[];
+  /** The 43 lip/chin landmarks (0..1 of the video frame), for drawing the overlay. */
+  lips: { x: number; y: number }[];
   /** Lip-shape measurements, scaled by face width so distance to the camera doesn't matter. */
   geo: number[];
   faceWidth: number; // 0..1 share of the frame width
@@ -87,10 +92,10 @@ const CHEEK = { left: 234, right: 454 };
 type Pt = { x: number; y: number; z: number };
 const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
-export function toFaceFrame(result: FaceLandmarkerResult, t: number): FaceFrame {
+export function toFaceFrame(result: FaceLandmarkerResult, t: number, vw = 640, vh = 480): FaceFrame {
   const cats = result.faceBlendshapes?.[0]?.categories;
   const lm = result.faceLandmarks?.[0];
-  if (!cats || !lm) return { t, found: false, blend: {}, geo: [], faceWidth: 0 };
+  if (!cats || !lm) return { t, found: false, blend: {}, feat: [], lips: [], geo: [], faceWidth: 0 };
   const blend: Record<string, number> = {};
   for (const c of cats) blend[c.categoryName] = c.score;
   let minX = 1;
@@ -104,7 +109,15 @@ export function toFaceFrame(result: FaceLandmarkerResult, t: number): FaceFrame 
   const outerGap = dist(lm[LIP.outerTop], lm[LIP.outerBottom]) / face;
   const width = dist(lm[LIP.left], lm[LIP.right]) / face;
   const roundness = innerGap / (width || 1);
-  return { t, found: true, blend, geo: [innerGap, outerGap, width, roundness], faceWidth: maxX - minX };
+  return {
+    t,
+    found: true,
+    blend,
+    feat: frameFeatures(lm, vw, vh, blend),
+    lips: POINTS.map((i) => ({ x: lm[i].x, y: lm[i].y })),
+    geo: [innerGap, outerGap, width, roundness],
+    faceWidth: maxX - minX,
+  };
 }
 
 /** Calls onFrame for every video frame with the detected face. Returns a stop function. */
@@ -117,7 +130,7 @@ export function runFaceLoop(video: HTMLVideoElement, lm: FaceLandmarker, onFrame
       last = video.currentTime;
       const t = performance.now();
       const result = lm.detectForVideo(video, t);
-      const frame = toFaceFrame(result, t);
+      const frame = toFaceFrame(result, t, video.videoWidth || 640, video.videoHeight || 480);
       if (frame.found && result.faceLandmarks?.[0]) frame.mouth = mouthCrop(video, result.faceLandmarks[0]);
       onFrame(frame);
     }

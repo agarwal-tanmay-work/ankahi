@@ -18,7 +18,11 @@
     "merge-examples": "node scripts/merge-examples.mjs",
     "evaluate": "tsx scripts/evaluate.ts",
     "selftest": "tsx scripts/selftest.ts",
-    "check:model": "tsx scripts/check-lipword.ts"
+    "check:model": "tsx scripts/check-lipword.ts",
+    "check:enc": "tsx scripts/check-lipenc.ts",
+    "check:feat": "tsx scripts/check-lipfeat.ts",
+    "test": "npm run typecheck && npm run selftest && npm run check:model && npm run check:enc && npm run check:feat",
+    "e2e": "node scripts/e2e-lips.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -29,6 +33,7 @@
     "idb-keyval": "^6.3.0",
     "lucide-react": "^1.83.0",
     "multer": "^2.5.0",
+    "qrcode-generator": "^1.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -40,6 +45,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "concurrently": "^10.0.7",
+    "playwright-core": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"

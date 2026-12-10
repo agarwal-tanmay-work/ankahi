@@ -24,6 +24,9 @@ export interface Settings {
   patientLang: Lang;
   nurseLang: Lang;
   gender: "female" | "male";
+  /** The patient's own cloned voice (Sarvam Instant Voice Cloning), if the family created one. */
+  voiceId?: string;
+  voiceName?: string;
 }
 
 export const LANG_LABEL: Record<Lang, string> = { en: "English", hi: "Hindi · हिन्दी", ta: "Tamil · தமிழ்" };

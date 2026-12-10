@@ -3,6 +3,7 @@
 //  2. Sarvam text-to-speech via /api/tts (natural Indian voices), then cached
 //  3. the browser's built-in speechSynthesis (works with no key, no internet)
 import { KeyNotSetError, ttsAudio } from "./api";
+import { loadSettings } from "./settings";
 import { getAudio, putAudio } from "./store";
 import { SPEECH_CODE, type Lang } from "./types";
 
@@ -51,14 +52,15 @@ function speakBrowser(text: string, lang: Lang, rate = 1): Promise<void> {
 
 /** Speak text aloud. cacheKey lets fixed phrases be reused without another API call. */
 export async function speak(text: string, lang: Lang, gender: string, cacheKey?: string): Promise<void> {
-  const key = cacheKey ? `${cacheKey}:${lang}:${gender}` : undefined;
+  const voiceId = loadSettings().voiceId;
+  const key = cacheKey ? `${cacheKey}:${lang}:${voiceId ?? gender}` : undefined;
   if (key) {
     const cached = await getAudio(key);
     if (cached) return playBlob(cached);
   }
   if (ttsAvailable) {
     try {
-      const blob = await ttsAudio(text, lang, gender);
+      const blob = await ttsAudio(text, lang, gender, voiceId);
       if (key) await putAudio(key, blob);
       return playBlob(blob);
     } catch (err) {
@@ -89,4 +91,31 @@ export function chime() {
     o.stop(t + 0.2);
   });
   setTimeout(() => ctx.close(), 1000);
+}
+
+/**
+ * Pre-renders phrases in the current voice (the patient's own, if set) and caches them on the
+ * device, so bedside playback is instant and keeps working offline. Keys match speak()'s.
+ */
+export async function prepareAudio(
+  items: { key: string; text: string }[],
+  lang: Lang,
+  gender: string,
+  onProgress?: (done: number, total: number) => void,
+): Promise<number> {
+  const voiceId = loadSettings().voiceId;
+  let done = 0;
+  let failed = 0;
+  for (const it of items) {
+    const key = `${it.key}:${lang}:${voiceId ?? gender}`;
+    if (!(await getAudio(key))) {
+      try {
+        await putAudio(key, await ttsAudio(it.text, lang, gender, voiceId, true));
+      } catch {
+        failed++;
+      }
+    }
+    onProgress?.(++done, items.length);
+  }
+  return failed;
 }

@@ -3,13 +3,15 @@
 //  2. segmenter: finds where a silently mouthed phrase starts and ends
 //  3. classifier: dynamic time warping against stored examples, k nearest
 // All numbers below are starting points. Tune them on your own recordings.
+import { N_COORD, N_FRAME } from "./lipfeat";
 import type { Example, Scores } from "./types";
 
 export const TUNING = {
-  motionStart: 0.05, // summed frame-to-frame change that counts as "moving"
+  motionStart: 0.0035, // mean lip-coordinate change per frame that counts as "moving" (v2; calibrated on GRID: silence median 0.0013, speech 0.0048)
   startFrames: 3, // consecutive moving frames needed to start a segment
   stillBeforeMs: 300, // stillness required before a new segment can start
-  stillEndMs: 400, // stillness that ends a segment
+  stillEndMs: 550, // stillness that ends a segment (long enough to bridge a pause inside a phrase)
+  minFrames: 6, // shorter segments are twitches or dropped frames, not phrases
   minSegmentMs: 300,
   maxSegmentMs: 4000,
   k: 3, // nearest examples averaged per phrase
@@ -32,7 +34,16 @@ export function featureVector(blend: Record<string, number>, geo: number[] = [])
   return [...featureNames.map((n) => blend[n] ?? 0), ...geo.map((g) => g * GEO_WEIGHT)];
 }
 
+/**
+ * Frame-to-frame movement. For v2 frames (110 numbers): the mean absolute change of the 86
+ * aligned lip/chin coordinates (identical to ml/lipdata.py motion()). Older frames: summed change.
+ */
 export function motion(a: number[], b: number[]): number {
+  if (a.length === N_FRAME) {
+    let s = 0;
+    for (let i = 0; i < N_COORD; i++) s += Math.abs(a[i] - b[i]);
+    return s / N_COORD;
+  }
   let s = 0;
   for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]);
   return s;
@@ -89,7 +100,7 @@ export class Segmenter {
 
     const seg = this.frames;
     this.reset(t);
-    return duration >= TUNING.minSegmentMs ? seg : null;
+    return duration >= TUNING.minSegmentMs && seg.length >= TUNING.minFrames ? seg : null;
   }
 
   private leadStillMs = 0;

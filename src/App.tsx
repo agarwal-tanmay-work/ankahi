@@ -1,4 +1,4 @@
-import { GraduationCap, Moon, Settings2, Stethoscope, Sun, UserRound } from "lucide-react";
+import { GraduationCap, MonitorPlay, Moon, Settings2, Stethoscope, Sun, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BrandMark } from "./components/Brand";
 import { Nurse } from "./screens/Nurse";
@@ -7,11 +7,12 @@ import { PermissionHelp } from "./screens/PermissionHelp";
 import { Record } from "./screens/Record";
 import { Setup } from "./screens/Setup";
 
-export type Route = "setup" | "patient" | "nurse" | "record" | "permissions";
-const ROUTES: Route[] = ["setup", "patient", "nurse", "record", "permissions"];
+export type Route = "setup" | "patient" | "stage" | "nurse" | "record" | "permissions";
+const ROUTES: Route[] = ["setup", "patient", "stage", "nurse", "record", "permissions"];
 
+// "#/nurse?room=..." (pairing link) -> "nurse": the query part is not part of the route.
 const routeFromHash = (): Route => {
-  const r = window.location.hash.replace(/^#\/?/, "") as Route;
+  const r = window.location.hash.replace(/^#\/?/, "").split("?")[0] as Route;
   return ROUTES.includes(r) ? r : "setup";
 };
 
@@ -20,6 +21,7 @@ export const go = (r: Route) => (window.location.hash = `/${r}`);
 const TITLES: Record<Route, string> = {
   setup: "Setup",
   patient: "Patient",
+  stage: "Stage view",
   nurse: "Nurse panel",
   record: "Teach",
   permissions: "Camera and microphone",
@@ -27,6 +29,7 @@ const TITLES: Record<Route, string> = {
 
 const NAV: { route: Route; label: string; Icon: typeof UserRound }[] = [
   { route: "patient", label: "Patient", Icon: UserRound },
+  { route: "stage", label: "Stage", Icon: MonitorPlay },
   { route: "nurse", label: "Nurse", Icon: Stethoscope },
   { route: "record", label: "Teach", Icon: GraduationCap },
   { route: "setup", label: "Setup", Icon: Settings2 },
@@ -80,6 +83,7 @@ export function App() {
       <main>
         {route === "setup" && <Setup />}
         {route === "patient" && <Patient />}
+        {route === "stage" && <Patient stage />}
         {route === "nurse" && <Nurse />}
         {route === "record" && <Record />}
         {route === "permissions" && <PermissionHelp />}

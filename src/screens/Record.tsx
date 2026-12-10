@@ -1,15 +1,18 @@
 import { CameraOff, CheckCircle2, CircleDashed, Download, Gauge, Sparkles, Trash2, Upload, Video, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FaceFrame } from "../lib/face";
-import { classify, featureVector, motion, TUNING } from "../lib/lips";
+import { isV2 } from "../lib/lipencoder";
+import { loadLipReader, readLips } from "../lib/lipreader";
+import { motion, TUNING } from "../lib/lips";
 import { loadPhrases } from "../lib/phrases";
 import { topN } from "../lib/ranking";
 import { addPersonalExample, getAllExamples, getPersonalExamples, getStarterExamples, replacePersonalExamples } from "../lib/store";
 import type { Example, Phrase } from "../lib/types";
 import { useFace } from "../lib/useFace";
 
-// "Teach in 60 seconds": phrases the built-in word model does not know (it already knows water, help, doctor…)
-const QUICK = ["yes", "no", "pain", "bathroom", "hungry"];
+// "Teach in 60 seconds": the answers a bedside conversation needs first, three takes each.
+// The pre-trained lip encoder needs only a few examples per phrase.
+const QUICK = ["yes", "no", "water", "pain", "call_nurse", "cant_breathe"];
 const CAPTURE_MS = 2500;
 const COUNTDOWN_MS = 1200;
 const TARGET = 5; // examples per phrase that make a phrase "well taught"
@@ -39,11 +42,17 @@ export function Record() {
 
   const { videoRef, state } = useFace((f: FaceFrame) => {
     faceSeen.current = f.found;
-    if (f.found && capture.current) capture.current.push(featureVector(f.blend, f.geo));
+    if (f.found && capture.current && f.feat.length) capture.current.push(f.feat);
   });
 
-  const refresh = async () => setExamples(await getPersonalExamples());
+  const [oldCount, setOldCount] = useState(0);
+  const refresh = async () => {
+    const all = await getPersonalExamples();
+    setExamples(all.filter(isV2));
+    setOldCount(all.filter((x) => !isV2(x)).length);
+  };
   useEffect(() => {
+    loadLipReader();
     loadPhrases().then(setPhrases);
     refresh();
     getStarterExamples().then((s) => setStarterCount(s.length));
@@ -89,7 +98,7 @@ export function Record() {
     if (busy) return;
     if (!faceSeen.current) return setPrompt("No face found. Face the camera first.");
     const all = await getAllExamples();
-    const known = phrases.filter((p) => all.some((x) => x.phraseId === p.id));
+    const known = phrases.filter((p) => all.some((x) => x.phraseId === p.id && isV2(x)));
     if (known.length < 3) return setPrompt("Teach at least 3 phrases first.");
     setBusy(true);
     setResults([]);
@@ -98,7 +107,7 @@ export function Record() {
       for (let i = 0; i < rounds; i++) {
         const p = known[Math.floor(Math.random() * known.length)];
         const frames = await captureOnce(p.mouth);
-        out.push({ truth: p.id, top3: frames.length >= 8 ? topN(classify(frames, all), 3) : [] });
+        out.push({ truth: p.id, top3: frames.length >= 8 ? topN(readLips(frames, all).scores, 3) : [] });
         setResults([...out]);
       }
       setPrompt("Test finished.");
@@ -119,7 +128,7 @@ export function Record() {
   const importJson = async (file: File) => {
     try {
       const incoming = JSON.parse(await file.text()) as Example[];
-      const valid = incoming.filter((x) => x?.phraseId && Array.isArray(x.frames) && x.frames.length >= 8);
+      const valid = incoming.filter((x) => x?.phraseId && Array.isArray(x.frames) && x.frames.length >= 8 && isV2(x));
       await replacePersonalExamples([...examples, ...valid]);
       setPrompt(`Imported ${valid.length} examples.`);
       refresh();
@@ -141,6 +150,11 @@ export function Record() {
             Silently mouth each phrase, with no sound, the way a patient would. Your examples stay on this device until you
             export them.
           </p>
+          {oldCount > 0 && (
+            <p className="hint">
+              {oldCount} examples from the previous version can't be used by the new lip reader. Please teach those phrases again.
+            </p>
+          )}
         </div>
 
         <label className="field">
@@ -164,7 +178,7 @@ export function Record() {
         </p>
 
         <div className="row">
-          <button className="btn lg" disabled={busy} onClick={() => run(phrases.filter((p) => QUICK.includes(p.id)), 2)}>
+          <button className="btn lg" disabled={busy} onClick={() => run(phrases.filter((p) => QUICK.includes(p.id)), 3)}>
             <Sparkles aria-hidden="true" />
             Teach in 60 seconds
           </button>

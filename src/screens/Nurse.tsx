@@ -1,7 +1,9 @@
-import { BellRing, MessageCircleQuestion, Send, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { BellRing, Lock, Mic, MessageCircleQuestion, Send, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Weave, type Entry } from "../components/Weave";
-import { listen, send } from "../lib/channel";
+import { KeyNotSetError, transcribe } from "../lib/api";
+import { getRelayState, joinFromLink, listen, onRelayState, send, type RelayState } from "../lib/channel";
+import { QuestionRecorder } from "../lib/recorder";
 import { chime } from "../lib/speech";
 import type { Category } from "../lib/types";
 
@@ -26,6 +28,15 @@ export function Nurse() {
   const [log, setLog] = useState<Entry[]>(loadLog);
   const [alert, setAlert] = useState<Entry | null>(null);
   const [typed, setTyped] = useState("");
+  const [relay, setRelay] = useState<RelayState>(getRelayState);
+  const [recording, setRecording] = useState(false);
+  const [note, setNote] = useState("");
+  const recorder = useRef(new QuestionRecorder()).current;
+
+  useEffect(() => {
+    joinFromLink();
+    return onRelayState(setRelay);
+  }, []);
 
   useEffect(() => sessionStorage.setItem(STORE, JSON.stringify(log.slice(-300))), [log]);
 
@@ -33,9 +44,11 @@ export function Nurse() {
     () =>
       listen((msg) => {
         setLog((l) => [...l, msg]);
-        if (msg.type === "answer" && msg.urgent) {
+        const urgent = msg.type === "answer" && msg.urgent;
+        if (urgent || msg.type === "status") {
           setAlert(msg);
           chime();
+          navigator.vibrate?.(urgent ? [300, 120, 300, 120, 300] : [200]);
         }
       }),
     [],
@@ -47,6 +60,32 @@ export function Nurse() {
     setLog((l) => [...l, { ...msg, at: Date.now() }]);
   };
 
+  // The nurse can ask out loud from their own phone, too.
+  const holdToAsk = async (down: boolean) => {
+    try {
+      if (down) {
+        setRecording(true);
+        setNote("");
+        await recorder.start();
+        return;
+      }
+      setRecording(false);
+      const wav = await recorder.stop();
+      if (!wav) return;
+      setNote("Listening…");
+      const { transcript } = await transcribe(wav);
+      if (transcript.trim()) {
+        const msg = { type: "question" as const, text: transcript.trim(), from: "voice" as const };
+        send(msg);
+        setLog((l) => [...l, { ...msg, at: Date.now() }]);
+        setNote("");
+      } else setNote("Didn't catch that. Please ask again.");
+    } catch (err) {
+      setRecording(false);
+      setNote(err instanceof KeyNotSetError ? "Speech recognition key not set: type the question." : "Didn't catch that. Please ask again.");
+    }
+  };
+
   const questions = log.filter((m) => m.type === "question");
   const answers = log.filter((m) => m.type === "answer");
   const urgent = answers.filter((m) => m.type === "answer" && m.urgent).length;
@@ -54,12 +93,14 @@ export function Nurse() {
 
   return (
     <div className="nurse">
-      {alert && alert.type === "answer" && (
-        <div className="alert" role="alert">
+      {alert && (alert.type === "answer" || alert.type === "status") && (
+        <div className={`alert ${alert.type === "status" ? "calm" : ""}`} role="alert">
           <BellRing aria-hidden="true" />
           <div className="alert-text">
-            <small>{alert.confirmed ? "Urgent request" : "Possible urgent request, not yet confirmed"}</small>
-            <b>{alert.nurseText}</b>
+            <small>
+              {alert.type === "status" ? "Bed side" : alert.confirmed ? "Urgent request" : "Possible urgent request, not yet confirmed"}
+            </small>
+            <b>{alert.type === "status" ? alert.text : alert.nurseText}</b>
           </div>
           <button className="btn sm" onClick={() => setAlert(null)}>I'm on it</button>
         </div>
@@ -69,9 +110,24 @@ export function Nurse() {
         <div>
           <h1>Ask the patient</h1>
           <p className="muted" style={{ marginTop: 6 }}>
-            Speak with "Nurse: hold to ask" on the patient screen, or type here. Click the box and dictate with Wispr Flow.
+            Hold the button and ask out loud, or type here (click the box and dictate with Wispr Flow).
+          </p>
+          <p className="small relay-line">
+            <Lock aria-hidden="true" width={13} height={13} />
+            {relay === "on" ? "Paired with the bedside screen, end-to-end encrypted." : relay === "connecting" ? "Connecting to the bedside screen…" : relay === "error" ? "Can't reach the relay; open this panel on the bedside device." : "Not paired: scan the QR code on the patient screen, or use this panel in another tab of the same browser."}
           </p>
         </div>
+        <button
+          className={`btn hold ${recording ? "live-nurse" : ""}`}
+          onPointerDown={() => holdToAsk(true)}
+          onPointerUp={() => holdToAsk(false)}
+          onPointerCancel={() => recording && holdToAsk(false)}
+          onPointerLeave={() => recording && holdToAsk(false)}
+        >
+          <Mic aria-hidden="true" />
+          {recording ? "Listening… release to send" : "Hold to ask out loud"}
+        </button>
+        {note && <p className="hint" role="status">{note}</p>}
         <form
           className="ask-form"
           onSubmit={(ev) => {
@@ -102,6 +158,7 @@ export function Nurse() {
         <div className="stack" style={{ gap: 10 }}>
           <h3>Quick questions</h3>
           <div className="chips">
+            <button className="chip" onClick={() => ask("Dard kitna hai? (How bad is the pain?)", "typed")}>How bad is the pain?</button>
             {CATEGORY_BUTTONS.map((c) => (
               <button key={c.cat} className="chip" onClick={() => ask(c.cat, "category")}>{c.label}</button>
             ))}
@@ -125,7 +182,7 @@ export function Nurse() {
             </button>
           )}
         </div>
-        <Weave entries={log} empty="Nothing yet. Open the Patient screen in another tab of this browser, then ask a question." />
+        <Weave entries={log} empty="Nothing yet. Ask a question: the patient's answer will appear here." />
       </section>
     </div>
   );

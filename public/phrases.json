@@ -17,6 +17,8 @@
   {"id": "dont_know", "category": "answers", "urgent": false, "mouth": "Pata nahin", "hi": "पता नहीं", "en": "I don't know", "ta": "தெரியவில்லை"},
   {"id": "repeat", "category": "answers", "urgent": false, "mouth": "Phir se", "hi": "फिर से बोलो", "en": "Please say that again", "ta": "மீண்டும் சொல்லுங்கள்"},
   {"id": "stop", "category": "answers", "urgent": false, "mouth": "Bas", "hi": "बस, रुकिए", "en": "Stop, that is enough", "ta": "போதும், நிறுத்துங்கள்"},
+  {"id": "pain_mild", "category": "answers", "urgent": false, "mouth": "Thoda", "hi": "थोड़ा दर्द है", "en": "A little pain", "ta": "கொஞ்சம் வலிக்கிறது"},
+  {"id": "pain_moderate", "category": "answers", "urgent": false, "mouth": "Kaafi", "hi": "काफ़ी दर्द है", "en": "Quite a lot of pain", "ta": "நிறைய வலிக்கிறது"},
   {"id": "call_nurse", "category": "people", "urgent": false, "mouth": "Madad", "hi": "मदद! नर्स को बुलाओ", "en": "Help! Call the nurse", "ta": "உதவி! நர்ஸைக் கூப்பிடுங்கள்"},
   {"id": "call_family", "category": "people", "urgent": false, "mouth": "Ghar", "hi": "मेरे घर वालों को बुलाओ", "en": "Call my family", "ta": "என் குடும்பத்தினரைக் கூப்பிடுங்கள்"},
   {"id": "call_doctor", "category": "people", "urgent": false, "mouth": "Doctor", "hi": "डॉक्टर को बुलाओ", "en": "Call the doctor", "ta": "டாக்டரைக் கூப்பிடுங்கள்"},

@@ -373,3 +373,53 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 /* The grey mouth crop the word model reads. */
 .mouth-view { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--ink-2); font-size: 0.85rem; }
 .mouth-view canvas { width: 96px; height: 48px; border-radius: 6px; background: var(--line); image-rendering: pixelated; transform: scaleX(-1); }
+
+/* Live lip contour drawn over the camera (mirrored like the video). */
+.lip-overlay { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); pointer-events: none; }
+
+/* "How Ankahi decided": lips x question = answer, one row per candidate. */
+.insight { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-md, 12px); padding: 14px 16px; display: grid; gap: 10px; }
+.insight-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.insight-head .label { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.insight-row { display: grid; grid-template-columns: minmax(120px, 1.2fr) 1fr 1fr 1fr; gap: 10px; align-items: center; }
+.insight-name { font-weight: 600; }
+.bar { position: relative; height: 22px; border-radius: 6px; background: var(--line); overflow: hidden; display: block; }
+.bar-fill { position: absolute; inset: 0 auto 0 0; background: var(--indigo-2); opacity: 0.55; transition: width 300ms ease; }
+.bar.soft .bar-fill { background: var(--turmeric); opacity: 0.55; }
+.bar.strong .bar-fill { background: var(--indigo); opacity: 0.9; }
+.bar-label { position: relative; font-size: 0.72rem; padding-left: 8px; line-height: 22px; color: var(--ink); font-weight: 600; }
+.bar.strong .bar-label { color: #fff; mix-blend-mode: difference; }
+@media (max-width: 640px) { .insight-row { grid-template-columns: 1fr 1fr; } .insight-name { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
+
+/* The patient's own voice (Setup). */
+.own-voice .panel-head h2 { display: flex; align-items: center; gap: 8px; }
+.read-aloud { margin: 0; padding: 12px 16px; border-left: 3px solid var(--turmeric); background: var(--turmeric-soft); border-radius: 8px; font-size: 1.05rem; line-height: 1.6; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.95rem; }
+.check input { margin-top: 4px; }
+.own-voice audio { width: 100%; }
+
+/* Pairing the nurse's phone. */
+.pair .qr { background: #fff; border-radius: 10px; padding: 8px; width: 180px; max-width: 100%; }
+.pair .qr svg { display: block; width: 100%; height: auto; }
+.pill.warn { background: var(--turmeric-soft); color: var(--turmeric-ink); }
+
+/* Nurse panel: calm (non-urgent) alerts and the pairing status line. */
+.alert.calm { background: var(--indigo-soft); border-color: var(--indigo-2); color: var(--ink); }
+.alert.calm svg { color: var(--indigo-2); }
+.relay-line { display: flex; align-items: center; gap: 6px; color: var(--ink-2); margin-top: 6px; }
+
+/* Stage view (#/stage): one projector-friendly screen for demos. */
+.patient.stage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.stage-left, .stage-right { display: grid; gap: 16px; align-content: start; }
+.mini-cam.big { aspect-ratio: 4 / 3; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 20, 45, 0.25); }
+.cam-badge { position: absolute; left: 14px; top: 14px; display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; background: rgba(233, 178, 74, 0.95); color: #2a1d05; font-weight: 700; font-size: 0.9rem; }
+.cam-badge svg { width: 16px; height: 16px; }
+.stage .heard-text { font-size: clamp(1.4rem, 2.4vw, 2.2rem); }
+.stage .spoken b { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+.stage-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.stage-controls .btn.hold { flex: 1 1 220px; }
+.insight.empty { opacity: 0.8; }
+.stage-link { margin-left: auto; font-weight: 600; }
+.side-card h3 { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 980px) { .patient.stage { grid-template-columns: 1fr; } }

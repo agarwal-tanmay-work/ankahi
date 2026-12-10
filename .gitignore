@@ -8,3 +8,5 @@ public/mediapipe/wasm/
 .vercel
 
 .vercel
+__pycache__/
+*.pyc

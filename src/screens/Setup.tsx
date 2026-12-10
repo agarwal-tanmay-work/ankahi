@@ -1,11 +1,12 @@
 import { AudioLines, Brain, Camera, CameraOff, Check, CircleAlert, ExternalLink, GraduationCap, Play, ScanFace } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { go } from "../App";
+import { OwnVoice } from "../components/OwnVoice";
 import { getHealth, type Health } from "../lib/api";
 import { frameBrightness, type FaceFrame } from "../lib/face";
 import { loadSettings, saveSettings } from "../lib/settings";
 import { unlockAudio } from "../lib/speech";
-import { loadLipWord } from "../lib/lipword";
+import { loadEncoder } from "../lib/lipencoder";
 import { getAllExamples } from "../lib/store";
 import { LANG_LABEL, type Lang, type Settings } from "../lib/types";
 import { useFace } from "../lib/useFace";
@@ -19,7 +20,7 @@ export function Setup() {
   const [health, setHealth] = useState<Health | null | undefined>(undefined);
   const [check, setCheck] = useState<Check>({ ok: false, text: "Starting camera..." });
   const [exampleCount, setExampleCount] = useState<number | null>(null);
-  const [modelWords, setModelWords] = useState<number | null>(null);
+  const [encoderReady, setEncoderReady] = useState<boolean | null>(null);
   const lastCheck = useRef(0);
 
   const { videoRef, state } = useFace((f: FaceFrame) => {
@@ -38,7 +39,7 @@ export function Setup() {
       .then(setHealth)
       .catch(() => setHealth(null));
     getAllExamples().then((e) => setExampleCount(e.length));
-    loadLipWord().then((m) => setModelWords(m ? Object.keys(m.toPhrase).length : 0));
+    loadEncoder().then((m) => setEncoderReady(!!m));
   }, []);
   useEffect(() => saveSettings(s), [s]);
 
@@ -109,15 +110,15 @@ export function Setup() {
           <div className="service">
             <ScanFace aria-hidden="true" />
             <div>
-              <b>Lip reading, built in</b>
-              <small>Word model trained on 30 speakers: water, help, doctor, medicine, breath, hot, cold and more</small>
+              <b>Lip reading engine</b>
+              <small>Pre-trained on full-face video of 100+ speakers; learns this patient from a few examples each</small>
             </div>
-            {modelWords === null ? (
+            {encoderReady === null ? (
               <span className="pill">Checking…</span>
-            ) : modelWords ? (
-              <span className="pill ok"><Check aria-hidden="true" />{modelWords} words ready</span>
+            ) : encoderReady ? (
+              <span className="pill ok"><Check aria-hidden="true" />Ready, on this device</span>
             ) : (
-              <span className="pill warn">Model missing</span>
+              <span className="pill warn">Basic matching only</span>
             )}
           </div>
           <div className="service">
@@ -178,6 +179,7 @@ export function Setup() {
         </div>
         <p className="muted small">Video stays on this device. Nothing is recorded or uploaded.</p>
       </section>
+      {health?.keys.sarvam && <OwnVoice s={s} setS={setS} />}
     </div>
   );
 }

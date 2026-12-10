@@ -1,12 +1,15 @@
 import { CameraOff, CircleAlert, Ear, Eye, Hand, Hourglass, Mic, MicVocal, ScanFace, Stethoscope, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { go } from "../App";
+import { PairNurse } from "../components/PairNurse";
 import { Weave, type Entry } from "../components/Weave";
 import { KeyNotSetError, rank, transcribe, translate } from "../lib/api";
 import { BlinkDetector } from "../lib/blink";
 import { listen, send, type ChannelMessage } from "../lib/channel";
 import type { FaceFrame } from "../lib/face";
-import { classify, featureVector, Segmenter } from "../lib/lips";
+import { isV2 } from "../lib/lipencoder";
+import { loadLipReader, prepareExamples, readLips, UNSURE_BELOW } from "../lib/lipreader";
+import { Segmenter } from "../lib/lips";
 import { loadLipWord, wordScores, type LipWordModel } from "../lib/lipword";
 import { matchPhrase } from "../lib/match";
 import { loadPhrases } from "../lib/phrases";
@@ -47,7 +50,7 @@ const CATEGORY_LABEL: Record<Category, Record<Lang, string>> = {
   urgent: { hi: "आपातकाल", en: "Urgent", ta: "அவசரம்" },
 };
 
-export function Patient() {
+export function Patient({ stage = false }: { stage?: boolean }) {
   const settings = useRef(loadSettings()).current;
   const P = settings.patientLang;
   const N = settings.nurseLang;
@@ -66,6 +69,7 @@ export function Patient() {
   const [level, setLevel] = useState(0);
   const [windowOpen, setWindowOpen] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [insight, setInsight] = useState<Insight | null>(null);
   const [, setTick] = useState(0); // re-render after the context ranking changes
 
   // Mutable engine state that changes every frame lives in refs, not React state.
@@ -88,11 +92,14 @@ export function Patient() {
     model: null as LipWordModel | null,
     crops: [] as Uint8ClampedArray[], // recent mouth crops for the word model
     blinks: new BlinkDetector(),
+    browSince: 0, // eyebrows held up since (patient-initiated call)
+    lastCallAt: 0,
   }).current;
   const recorder = useRef(new QuestionRecorder()).current;
   const whisperRec = useRef(new QuestionRecorder()).current;
   const listener = useRef<WhisperListener | null>(null);
   const mouthView = useRef<HTMLCanvasElement | null>(null);
+  const overlay = useRef<HTMLCanvasElement | null>(null);
   const byId = useCallback((id: string) => e.phrases.find((p) => p.id === id), [e]);
 
   /** Sends to the nurse panel and keeps a local copy for this screen's history. */
@@ -140,10 +147,11 @@ export function Patient() {
 
   useEffect(() => {
     (async () => {
-      const [ph, ex, model] = await Promise.all([loadPhrases(), getAllExamples(), loadLipWord()]);
+      const [ph, ex, model] = await Promise.all([loadPhrases(), getAllExamples(), loadLipWord(), loadLipReader()]);
       e.model = model;
       e.phrases = ph;
-      e.examples = ex;
+      e.examples = ex.filter(isV2);
+      void prepareExamples(e.examples);
       e.context = defaultRanking(ph);
       setReady(true);
       setStatus("Waiting for the nurse's question.");
@@ -355,33 +363,40 @@ export function Patient() {
 
   /**
    * Lip scores for one mouthed segment from two readers:
-   *  - the word model (trained on 30 SLRD speakers; works with no practice for its 12 words)
-   *  - DTW against this patient's own taught examples (any phrase, after Teach)
+   *  - the lip-signature encoder (pre-trained on GRID + CREMA-D) against this patient's own
+   *    taught examples: few-shot, any phrase, the main reader
+   *  - the cold-start word model (SLRD, 12 words), only until something has been taught
    */
   const lipScores = useCallback(
     (seg: number[][]): { scores: Scores; sure: boolean; word?: string } => {
-      const own = e.examples.length ? classify(seg, e.examples) : {};
-      const hasOwn = Object.keys(own).length > 0;
+      const reading = readLips(seg, e.examples);
+      const own = reading.scores;
+      // The encoder also says how close the segment is to any taught phrase; far from all = unsure.
+      const hasOwn = Object.keys(own).length > 0 && (reading.method !== "encoder" || reading.best >= UNSURE_BELOW);
+      if (Object.keys(own).length) return { scores: own, sure: hasOwn };
+      // Examples exist but this segment couldn't be read (too short): ask again rather than guess.
+      if (e.examples.length) return { scores: {}, sure: false };
       const crops = e.crops.slice(-(seg.length + 6));
       let word: ReturnType<typeof wordScores> | null = null;
       try {
         if (e.model && crops.length >= 8) word = wordScores(e.model, crops);
       } catch (err) {
-        console.warn("lip word model failed", err); // fall back to taught examples only
+        console.warn("lip word model failed", err);
       }
-      if (!word) return { scores: own, sure: hasOwn };
+      // The cold-start model only helps for its own 12 words; anything else is a guess, so don't show it.
+      if (!word || !e.model?.toPhrase[word.top] || word.p < 0.2) return { scores: {}, sure: false };
       // Phrases the word model doesn't know keep a small floor, so the
       // question's context can still bring them up for a blink to confirm.
       const FLOOR = 0.02;
       const scores: Scores = {};
       for (const p of e.phrases) {
         const w = word.scores[p.id] ?? FLOOR;
-        scores[p.id] = hasOwn ? 0.5 * w + 0.5 * (own[p.id] ?? 0) : w;
+        scores[p.id] = w;
       }
       // Show the patient's own cue word (e.g. "Thanda"), not the Sindhi training word.
       const topId = e.model?.toPhrase[word.top];
       const label = word.p >= 0.35 && topId ? e.phrases.find((p) => p.id === topId)?.mouth : undefined;
-      return { scores: normalise(scores), sure: hasOwn || (word.p >= 0.6 && !!topId), word: label };
+      return { scores: normalise(scores), sure: word.p >= 0.6 && !!topId, word: label };
     },
     [e],
   );
@@ -402,6 +417,23 @@ export function Patient() {
       if (e.faceWarned) {
         e.faceWarned = false;
         setStatus(e.answerUntil ? "Watching the lips. Mouth the answer now." : "Waiting for the nurse's question.");
+      }
+
+      drawLips(overlay.current, videoRef.current, f.lips, e.answerUntil > 0);
+
+      // Patient-initiated: eyebrows held up for a second while Ankahi is idle = "I want to say something".
+      if (!e.answerUntil && e.mode === "listening") {
+        const up = (f.blend.browInnerUp ?? 0) > BROW_UP;
+        if (!up) e.browSince = 0;
+        else if (!e.browSince) e.browSince = f.t;
+        else if (f.t - e.browSince > BROW_HOLD_MS && f.t - e.lastCallAt > 5000) {
+          e.browSince = 0;
+          e.lastCallAt = f.t;
+          openWindow();
+          post({ type: "status", text: "The patient wants to say something" });
+          setStatus("You raised your eyebrows: watching the lips. Mouth what you want to say.");
+          return;
+        }
       }
 
       const blink = e.blinks.push(f.blend, f.t);
@@ -428,15 +460,23 @@ export function Patient() {
         if (e.crops.length > 150) e.crops.shift();
         drawMouth(mouthView.current, f.mouth);
       }
-      const seg = e.segmenter.push(featureVector(f.blend, f.geo), f.t);
+      const seg = f.feat.length ? e.segmenter.push(f.feat, f.t) : null;
       if (seg) {
         const lip = lipScores(seg);
         if (!Object.keys(lip.scores).length) {
-          setStatus("Lip reading needs examples first (Teach). For now: whisper, tap a card, or choose by blinking.");
+          setStatus(
+            e.examples.length
+              ? "Didn't catch that. Please mouth it again, a little slower."
+              : "Lip reading needs examples first (Teach). For now: whisper, tap a card, or choose by blinking.",
+          );
           return;
         }
         const fused = fuse(lip.scores, e.context);
         e.lastFused = fused;
+        setInsight({
+          rows: topN(fused, 3).map((id) => ({ id, lip: lip.scores[id] ?? 0, ctx: e.context[id] ?? 0, final: fused[id] ?? 0 })),
+          at: Date.now(),
+        });
         if (lip.sure && isConfident(fused)) output(topN(fused, 1)[0], true, "lips");
         else {
           offerChoices(topN(fused, 3), false);
@@ -444,7 +484,7 @@ export function Patient() {
         }
       }
     },
-    [e, N, byId, offerChoices, output, selectOption, post, closeWindow],
+    [e, N, byId, offerChoices, output, selectOption, post, closeWindow, openWindow],
   );
 
   // Close the answer window after ANSWER_WINDOW_MS (unless a phrase is mid-way).
@@ -542,73 +582,165 @@ export function Patient() {
     );
   };
 
+  const heardEl = (
+    <section className={`heard ${question ? "" : "empty"}`} aria-live="polite">
+      <span className="heard-label"><Stethoscope aria-hidden="true" />The nurse asked</span>
+      <span className="heard-text">{question ? `“${question}”` : "Waiting for a question"}</span>
+    </section>
+  );
+  const statusEl = (
+    <div className="status" role="status">
+      <span className={`status-dot ${busy || recording || whisperHeld ? "busy" : ""}`} aria-hidden="true" />
+      {status}
+    </div>
+  );
+  const watchEl = !scanning && ready && (
+    <div className={`watch ${windowOpen ? "on" : ""}`}>
+      {windowOpen ? (
+        <>
+          <ScanFace aria-hidden="true" />
+          <span><b>Watching the lips now.</b> Mouth one of the answers below, whisper it, or tap it.</span>
+          <button className="btn quiet small" onClick={() => { closeWindow(); setStatus("Stopped. Waiting for the nurse's question."); }}>
+            Stop
+          </button>
+        </>
+      ) : (
+        <>
+          <Hourglass aria-hidden="true" />
+          <span>Ankahi stays quiet until the nurse asks a question (or the patient raises their eyebrows).</span>
+          <button className="btn secondary small" onClick={() => { openWindow(); setStatus("Watching the lips. Mouth what you want to say."); }}>
+            Patient wants to say something
+          </button>
+        </>
+      )}
+    </div>
+  );
+  const hintEl = scanning && (
+    <p className="choose-hint">
+      <Eye aria-hidden="true" />
+      Hold a blink for half a second when your answer lights up. A caregiver can tap a card or press Space.
+    </p>
+  );
+  const answersEl = (
+    <div className={`answers ${scanning ? "scanning" : ""} ${shown.length > 3 ? "many" : ""}`}>
+      {ready && shown.map(card)}
+    </div>
+  );
+  const insightEl = insight ? (
+    <section className="insight" aria-label="How Ankahi decided">
+      <div className="insight-head">
+        <span className="label">How Ankahi decided</span>
+        <span className="muted small">what the lips looked like × what answers the question</span>
+      </div>
+      {insight.rows.map((r) => (
+        <div className="insight-row" key={r.id}>
+          <span className="insight-name">{byId(r.id)?.en ?? r.id}</span>
+          <Bar label="lips" value={r.lip} />
+          <Bar label="question" value={r.ctx / Math.max(...insight.rows.map((x) => x.ctx), 1e-6)} soft />
+          <Bar label="answer" value={r.final} strong />
+        </div>
+      ))}
+    </section>
+  ) : stage ? (
+    <section className="insight empty">
+      <div className="insight-head"><span className="label">How Ankahi decided</span></div>
+      <p className="muted small">After the patient mouths an answer: what the lips looked like × what answers the question.</p>
+    </section>
+  ) : null;
+  const spokenEl = spoken && (
+    <section className="spoken" aria-live="assertive">
+      <Volume2 aria-hidden="true" />
+      <div>
+        <b>{spoken.nurse}</b>
+        {spoken.patient !== spoken.nurse && <span>{spoken.patient}</span>}
+        {spoken.en && spoken.en !== spoken.nurse && <small>English: {spoken.en}</small>}
+      </div>
+    </section>
+  );
+  const conversationEl = (
+    <section className="panel">
+      <div className="panel-head">
+        <h2>Conversation</h2>
+        <span className="muted small">Indigo is the nurse, turmeric is the patient</span>
+      </div>
+      <Weave entries={entries} limit={stage ? 3 : 6} empty="The conversation will appear here." />
+    </section>
+  );
+  const cameraEl = (
+    <div className={`mini-cam ${stage ? "big" : ""}`}>
+      <video ref={videoRef} muted playsInline />
+      <canvas ref={overlay} className="lip-overlay" aria-hidden="true" />
+      {windowOpen && state === "ready" && <span className="cam-badge"><ScanFace aria-hidden="true" /> Reading the lips</span>}
+      {state !== "ready" && (
+        <div className="camera-empty">
+          {state === "loading" ? <ScanFace aria-hidden="true" /> : <CameraOff aria-hidden="true" />}
+          <span>{state === "loading" ? "Starting camera…" : "Camera unavailable. Whispering still works."}</span>
+          {state !== "loading" && <a href="#/permissions">How to allow the camera</a>}
+        </div>
+      )}
+    </div>
+  );
+  const askButton = (
+    <button
+      className={`btn hold ${recording ? "live-nurse" : ""}`}
+      onPointerDown={() => holdToAsk(true)}
+      onPointerUp={() => holdToAsk(false)}
+      onPointerCancel={() => recording && holdToAsk(false)}
+      onPointerLeave={() => recording && holdToAsk(false)}
+    >
+      <Mic aria-hidden="true" />
+      {recording ? "Listening… release to send" : "Hold to ask a question"}
+    </button>
+  );
+  const blinkButton = (
+    <button className="btn quiet" onClick={() => offerChoices(topN(e.context, 3), true)} disabled={!ready}>
+      <Hand aria-hidden="true" />
+      Let the patient choose by blinking
+    </button>
+  );
+  const whisperBox = (
+    <label className="field">
+      <span>Or whisper with Wispr Flow</span>
+      <textarea value={whisper} onChange={(ev) => setWhisper(ev.target.value)} placeholder="Click here and whisper with Wispr Flow. Ankahi says it out loud." />
+    </label>
+  );
+
+  if (stage) {
+    return (
+      <div className="patient stage">
+        <div className="stage-left">
+          {cameraEl}
+          {insightEl}
+        </div>
+        <div className="stage-right">
+          {heardEl}
+          {statusEl}
+          {watchEl}
+          {hintEl}
+          {answersEl}
+          {spokenEl}
+          <div className="stage-controls">
+            {askButton}
+            {blinkButton}
+            <a className="btn quiet small" href="#/patient">Exit stage view</a>
+          </div>
+          {whisperBox}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="patient">
       <div className="patient-main">
-        <section className={`heard ${question ? "" : "empty"}`} aria-live="polite">
-          <span className="heard-label"><Stethoscope aria-hidden="true" />The nurse asked</span>
-          <span className="heard-text">{question ? `“${question}”` : "Waiting for a question"}</span>
-        </section>
-
-        <div className="status" role="status">
-          <span className={`status-dot ${busy || recording || whisperHeld ? "busy" : ""}`} aria-hidden="true" />
-          {status}
-        </div>
-
-        {!scanning && ready && (
-          <div className={`watch ${windowOpen ? "on" : ""}`}>
-            {windowOpen ? (
-              <>
-                <ScanFace aria-hidden="true" />
-                <span><b>Watching the lips now.</b> Mouth one of the answers below, whisper it, or tap it.</span>
-                <button className="btn quiet small" onClick={() => { closeWindow(); setStatus("Stopped. Waiting for the nurse's question."); }}>
-                  Stop
-                </button>
-              </>
-            ) : (
-              <>
-                <Hourglass aria-hidden="true" />
-                <span>Ankahi stays quiet until the nurse asks a question.</span>
-                <button
-                  className="btn secondary small"
-                  onClick={() => { openWindow(); setStatus("Watching the lips. Mouth what you want to say."); }}
-                >
-                  Patient wants to say something
-                </button>
-              </>
-            )}
-          </div>
-        )}
-
-        {scanning && (
-          <p className="choose-hint">
-            <Eye aria-hidden="true" />
-            Hold a blink for half a second when your answer lights up. A caregiver can tap a card or press Space.
-          </p>
-        )}
-
-        <div className={`answers ${scanning ? "scanning" : ""} ${shown.length > 3 ? "many" : ""}`}>
-          {ready && shown.map(card)}
-        </div>
-
-        {spoken && (
-          <section className="spoken" aria-live="assertive">
-            <Volume2 aria-hidden="true" />
-            <div>
-              <b>{spoken.nurse}</b>
-              {spoken.patient !== spoken.nurse && <span>{spoken.patient}</span>}
-              {spoken.en && spoken.en !== spoken.nurse && <small>English: {spoken.en}</small>}
-            </div>
-          </section>
-        )}
-
-        <section className="panel">
-          <div className="panel-head">
-            <h2>Conversation</h2>
-            <span className="muted small">Indigo is the nurse, turmeric is the patient</span>
-          </div>
-          <Weave entries={entries} limit={6} empty="The conversation will appear here." />
-        </section>
+        {heardEl}
+        {statusEl}
+        {watchEl}
+        {hintEl}
+        {answersEl}
+        {insightEl}
+        {spokenEl}
+        {conversationEl}
       </div>
 
       <aside className="patient-side">
@@ -634,54 +766,31 @@ export function Patient() {
             <Ear aria-hidden="true" />
             {whisperHeld ? "Listening… release to send" : "Hold to whisper"}
           </button>
-          <label className="field">
-            <span>Or whisper with Wispr Flow</span>
-            <textarea
-              value={whisper}
-              onChange={(ev) => setWhisper(ev.target.value)}
-              placeholder="Click here and whisper with Wispr Flow. Ankahi says it out loud."
-            />
-          </label>
+          {whisperBox}
         </section>
 
         <section className="side-card">
           <h3><Stethoscope aria-hidden="true" />Nurse</h3>
-          <button
-            className={`btn hold ${recording ? "live-nurse" : ""}`}
-            onPointerDown={() => holdToAsk(true)}
-            onPointerUp={() => holdToAsk(false)}
-            onPointerCancel={() => recording && holdToAsk(false)}
-            onPointerLeave={() => recording && holdToAsk(false)}
-          >
-            <Mic aria-hidden="true" />
-            {recording ? "Listening… release to send" : "Hold to ask a question"}
-          </button>
-          <button className="btn quiet" onClick={() => offerChoices(topN(e.context, 3), true)} disabled={!ready}>
-            <Hand aria-hidden="true" />
-            Let the patient choose by blinking
-          </button>
+          {askButton}
+          {blinkButton}
         </section>
 
+        <PairNurse />
+
         <section className="side-card">
-          <h3><ScanFace aria-hidden="true" />Lips and blinks</h3>
-          <div className="mini-cam">
-            <video ref={videoRef} muted playsInline />
-            {state !== "ready" && (
-              <div className="camera-empty">
-                {state === "loading" ? <ScanFace aria-hidden="true" /> : <CameraOff aria-hidden="true" />}
-                <span>{state === "loading" ? "Starting camera…" : "Camera unavailable. Whispering still works."}</span>
-                {state !== "loading" && <a href="#/permissions">How to allow the camera</a>}
-              </div>
-            )}
-          </div>
+          <h3>
+            <ScanFace aria-hidden="true" />Lips and blinks
+            <a className="link small stage-link" href="#/stage">Stage view</a>
+          </h3>
+          {cameraEl}
           <div className="mouth-view">
             <canvas ref={mouthView} width={64} height={32} aria-label="What the lip model sees" />
             <span>What the lip model sees</span>
           </div>
-          {!e.examples.length && !e.model && ready && (
+          {!e.examples.length && ready && (
             <p className="hint">
-              <CircleAlert aria-hidden="true" width={14} height={14} style={{ verticalAlign: "-2px" }} /> No lip examples yet.{" "}
-              <a href="#/record">Teach Ankahi</a> to turn on lip reading.
+              <CircleAlert aria-hidden="true" width={14} height={14} style={{ verticalAlign: "-2px" }} /> Teach a few phrases for this
+              patient (Teach screen, about a minute) to turn on personal lip reading.
             </p>
           )}
         </section>
@@ -700,4 +809,58 @@ function drawMouth(canvas: HTMLCanvasElement | null, crop: Uint8ClampedArray) {
     img.data[i * 4 + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
+}
+
+const BROW_UP = 0.55; // browInnerUp blendshape
+const BROW_HOLD_MS = 1000;
+
+type Insight = { rows: { id: string; lip: number; ctx: number; final: number }[]; at: number };
+
+function Bar({ label, value, soft, strong }: { label: string; value: number; soft?: boolean; strong?: boolean }) {
+  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
+  return (
+    <span className={`bar ${soft ? "soft" : ""} ${strong ? "strong" : ""}`} title={`${label}: ${pct}%`}>
+      <span className="bar-fill" style={{ width: `${pct}%` }} />
+      <span className="bar-label">{label}</span>
+    </span>
+  );
+}
+
+/** Draws the 43 tracked lip/chin points over the (mirrored, object-fit: cover) camera preview. */
+function drawLips(canvas: HTMLCanvasElement | null, video: HTMLVideoElement | null, pts: { x: number; y: number }[], active: boolean) {
+  if (!canvas || !video || !video.videoWidth) return;
+  const cw = canvas.clientWidth;
+  const ch = canvas.clientHeight;
+  if (canvas.width !== cw || canvas.height !== ch) {
+    canvas.width = cw;
+    canvas.height = ch;
+  }
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.clearRect(0, 0, cw, ch);
+  if (!pts.length) return;
+  const scale = Math.max(cw / video.videoWidth, ch / video.videoHeight);
+  const ox = (cw - video.videoWidth * scale) / 2;
+  const oy = (ch - video.videoHeight * scale) / 2;
+  const X = (p: { x: number }) => ox + p.x * video.videoWidth * scale;
+  const Y = (p: { y: number }) => oy + p.y * video.videoHeight * scale;
+  const ring = (from: number, to: number) => {
+    ctx.beginPath();
+    // outer/inner contours: lower lip points then upper lip points back to the start
+    const lower = pts.slice(from, from + 11);
+    const upper = pts.slice(from + 11, to);
+    [...lower, ...upper.reverse()].forEach((p, i) => (i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))));
+    ctx.closePath();
+    ctx.stroke();
+  };
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = active ? "rgba(233,178,74,0.95)" : "rgba(168,179,236,0.75)";
+  ring(0, 20);
+  ring(20, 40);
+  ctx.fillStyle = active ? "rgba(233,178,74,0.95)" : "rgba(168,179,236,0.8)";
+  for (const p of pts) {
+    ctx.beginPath();
+    ctx.arc(X(p), Y(p), 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }

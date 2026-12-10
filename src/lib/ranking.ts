@@ -80,6 +80,9 @@ const ITEM_WORDS: Record<string, string[]> = {
   turn: ["karvat", "turn", "position", "करवट"],
   suction: ["suction", "सक्शन"],
 };
+// "How bad is the pain?" asks for a level: answer with the pain scale, not yes/no.
+const PAIN_LEVEL_WORDS = ["kitna dard", "dard kitna", "how bad", "how much pain", "pain score", "कितना दर्द", "दर्द कितना", "எவ்வளவு வலி", "evvalavu vali"];
+const PAIN_LEVELS = ["pain_mild", "pain_moderate", "severe_pain"];
 const YES_NO = ["kya", "do you", "are you", "is it", "is there", "can you", "venuma", "vendumaa", "irukka", "क्या", "வேணுமா", "இருக்கா"];
 
 export function keywordRanking(question: string, phrases: Phrase[]): Scores {
@@ -89,6 +92,11 @@ export function keywordRanking(question: string, phrases: Phrase[]): Scores {
   // ("Thanni venuma?") makes it a yes/no question about that item.
   const wh = has(CATEGORY_WORDS.body!) || has(CATEGORY_WORDS.people!) || has(CATEGORY_WORDS.feelings!);
   const base = defaultRanking(phrases);
+  if (has(PAIN_LEVEL_WORDS)) {
+    const levels: Scores = {};
+    for (const p of phrases) levels[p.id] = base[p.id] * (PAIN_LEVELS.includes(p.id) ? 60 : 1);
+    return normalise(levels);
+  }
   const out: Scores = {};
   // A named item ("doctor", "paani") beats the general "need/want" category boost.
   const items = new Set(wh ? [] : phrases.filter((p) => ITEM_WORDS[p.id] && has(ITEM_WORDS[p.id])).map((p) => p.id));

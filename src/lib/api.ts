@@ -39,9 +39,21 @@ export const rank = (question: string, history: string[], phrases: Phrase[]) =>
 export const translate = (text: string, to: Lang) =>
   call<{ text: string }>("/api/translate", json({ text, to }), 5000);
 
-export async function ttsAudio(text: string, lang: Lang, gender: string): Promise<Blob> {
-  const res = await fetch("/api/tts", { ...json({ text, lang, gender }), signal: AbortSignal.timeout(15000) });
+export async function ttsAudio(text: string, lang: Lang, gender: string, voiceId?: string, verify = false): Promise<Blob> {
+  const res = await fetch("/api/tts", { ...json({ text, lang, gender, voiceId, verify }), signal: AbortSignal.timeout(voiceId ? (verify ? 120000 : 35000) : 15000) });
   if (res.status === 503) throw new KeyNotSetError("/api/tts");
   if (!res.ok) throw new Error(`tts failed: ${res.status}`);
   return res.blob();
 }
+
+/** Creates the patient's own voice from a 10-15 s recording. Consent is required. */
+export async function createVoice(audio: Blob, lang: Lang, name: string): Promise<{ voiceId: string; transcript: string }> {
+  const form = new FormData();
+  form.append("audio", audio, audio.type.includes("wav") ? "voice.wav" : "voice-note");
+  form.append("lang", lang);
+  form.append("name", name);
+  form.append("consent", "yes");
+  return call("/api/voice", { method: "POST", body: form }, 70000);
+}
+
+export const deleteVoice = (voiceId: string) => call<{ ok: boolean }>(`/api/voice/${voiceId}`, { method: "DELETE" }, 25000);

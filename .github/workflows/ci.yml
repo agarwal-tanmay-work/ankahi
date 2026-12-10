@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Type check, logic self-test, and proof that the browser models equal the trained PyTorch ones
+      - run: npm test
+      - run: npm run build
+      # The judges' start command: the app must come up and serve its main screen with no keys
+      - run: docker compose up --build -d
+      - run: |
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/api/health && break; sleep 2; done
+          curl -sf http://localhost:8080/ | grep -q "<title>"

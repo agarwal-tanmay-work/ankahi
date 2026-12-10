@@ -60,6 +60,8 @@ const questions: [string, string[]][] = [
   ["Kisko bulau?", ["call_nurse", "call_family", "call_doctor"]],
   ["Dawai chahiye?", ["yes", "no", "medicine"]],
   ["Do you need the doctor?", ["yes", "no", "call_doctor"]],
+  ["Dard kitna hai?", ["pain_mild", "pain_moderate", "severe_pain"]],
+  ["How bad is the pain?", ["pain_mild", "pain_moderate", "severe_pain"]],
 ];
 for (const [q, want] of questions) {
   const got = topN(keywordRanking(q, phrases), 3);
