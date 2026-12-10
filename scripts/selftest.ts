@@ -103,6 +103,16 @@ for (const [q, want] of questions) {
   for (const f of shape(1, 25)) out = seg.push(f, (t += 33)) ?? out; // mouth a word
   for (let i = 0; i < 25 && !out; i++) out = seg.push(still(), (t += 33)); // rest -> segment ends
   check("segmenter finds the mouthed word", !!out && out.length >= 20, `frames ${out?.length}`);
+  // 25 frames of movement + 2 still frames either side; the 550 ms of stillness that ends it is dropped
+  check("segment keeps only the movement", !!out && out.length <= 30, `frames ${out?.length}`);
+  // a twitch (about 100 ms of movement) before or instead of a word is not read as an answer
+  const twitch = new Segmenter();
+  let tw: number[][] | null = null;
+  let tt = 0;
+  for (let i = 0; i < 20; i++) twitch.push(still(), (tt += 33));
+  for (const f of shape(2, 25).slice(10, 13)) tw = twitch.push(f, (tt += 33)) ?? tw;
+  for (let i = 0; i < 30; i++) tw = twitch.push(still(), (tt += 33)) ?? tw;
+  check("a twitch is not read as a word", tw === null, `frames ${tw?.length}`);
   const examples = [1, 2, 3].flatMap((k) => [0, 1, 2].map(() => ({ phraseId: ["water", "yes", "pain"][k - 1], frames: shape(k, 22 + Math.round(Math.random() * 6)) })));
   const lip = classify(out ?? [], examples);
   check("DTW picks the right phrase", topN(lip, 1)[0] === "water", JSON.stringify(Object.fromEntries(Object.entries(lip).map(([k, v]) => [k, v.toFixed(2)]))));

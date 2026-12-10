@@ -1,9 +1,14 @@
-"""Download only the first N videos of a GRID speaker zip from Zenodo, using HTTP range requests.
+"""Download part of a GRID speaker zip from Zenodo, using HTTP range requests.
 
-Reads the zip's central directory remotely, then fetches the contiguous byte range that holds
-the first N entries, and writes them as a small local zip (sN.zip) that zipfile can open.
+Reads the zip's central directory remotely, then fetches the chosen entries and writes them as a
+small local zip (sN.zip) that zipfile can open.
 
-Usage: python ml/fetch_grid_partial.py <out dir> <videos per speaker> s1 s2 ...
+Default: the first N entries (one contiguous range, fast). The archives are alphabetical, so these
+are all "bin ..." sentences in blue or green.
+--mix: N entries spread evenly over the "lay", "place" and "set" sentences (all colours,
+prepositions, letters and digits), fetched one by one. Use it to complete the vocabulary.
+
+Usage: python ml/fetch_grid_partial.py [--mix] <out dir> <videos per speaker> s1 s2 ...
 """
 from __future__ import annotations
 
@@ -20,11 +25,11 @@ URL = "https://zenodo.org/api/records/3625687/files/{}.zip/content"
 CHUNK = 16 * 1024 * 1024
 
 
-def get_range(url: str, start: int, end: int, tries: int = 6) -> bytes:
+def get_range(url: str, start: int, end: int, tries: int = 6, timeout: int = 300) -> bytes:
     for k in range(tries):
         try:
             req = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end}", "User-Agent": "ankahi-research"})
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 data = r.read()
             if len(data) == end - start + 1:
                 return data
@@ -75,13 +80,58 @@ def central_directory(url: str, size: int):
 
 
 def main() -> None:
-    out_dir, per = sys.argv[1], int(sys.argv[2])
+    args = sys.argv[1:]
+    mix = "--mix" in args
+    args = [a for a in args if a != "--mix"]
+    out_dir, per = args[0], int(args[1])
     os.makedirs(out_dir, exist_ok=True)
-    for spk in sys.argv[3:]:
+    for spk in args[2:]:
         try:
-            fetch_speaker(out_dir, per, spk)
+            (fetch_mix if mix else fetch_speaker)(out_dir, per, spk)
         except Exception as err:  # skip this speaker, keep going
             print(spk, "FAILED", type(err).__name__, err, flush=True)
+
+
+def real_videos(url: str, size: int):
+    # Skip macOS resource-fork stubs (__MACOSX/._name.mpg): they are not videos.
+    return [e for e in central_directory(url, size) if e[0].lower().endswith(".mpg") and "__MACOSX" not in e[0] and not os.path.basename(e[0]).startswith("._")]
+
+
+def fetch_mix(out_dir: str, per: int, spk: str) -> None:
+    dest = os.path.join(out_dir, f"{spk}.zip")
+    if os.path.exists(dest):
+        print(spk, "already here", flush=True)
+        return
+    url = URL.format(spk)
+    size = total_size(url)
+    pool_ = sorted((e for e in real_videos(url, size) if os.path.basename(e[0])[0] in "lps"), key=lambda e: os.path.basename(e[0]))
+    step = len(pool_) / per
+    entries = [pool_[int(i * step)] for i in range(min(per, len(pool_)))]
+
+    done = [0]
+
+    def one(e):
+        name, off, csize, usize, method = e
+        # Small requests: a stalled connection is retried after 60 s instead of 5 minutes.
+        blob = get_range(url, off, min(size - 1, off + 30 + len(name.encode()) + 1024 + csize), tries=8, timeout=60)
+        done[0] += 1
+        if done[0] % 25 == 0:
+            print(f"  {spk}: {done[0]}/{len(entries)}", flush=True)
+        assert blob[:4] == b"PK\x03\x04", (spk, name)
+        nlen, xlen = struct.unpack("<HH", blob[26:30])
+        data = blob[30 + nlen + xlen:30 + nlen + xlen + csize]
+        return name, (data if method == 0 else zlib.decompress(data, -15))
+
+    t0 = time.time()
+    with ThreadPoolExecutor(6) as pool:
+        items = list(pool.map(one, entries))
+    tmp = dest + ".part"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as zf:
+        for name, raw in items:
+            zf.writestr(name, raw)
+    os.replace(tmp, dest)
+    mb = sum(len(r) for _, r in items) / 1e6
+    print(f"{spk}: {len(items)} mixed videos, {mb:.0f} MB in {time.time() - t0:.0f}s", flush=True)
 
 
 def fetch_speaker(out_dir: str, per: int, spk: str) -> None:
@@ -92,8 +142,7 @@ def fetch_speaker(out_dir: str, per: int, spk: str) -> None:
             return
         url = URL.format(spk)
         size = total_size(url)
-        # Skip macOS resource-fork stubs (__MACOSX/._name.mpg): they are not videos.
-        real = [e for e in central_directory(url, size) if e[0].lower().endswith(".mpg") and "__MACOSX" not in e[0] and not os.path.basename(e[0]).startswith("._")]
+        real = real_videos(url, size)
         entries = sorted(real, key=lambda e: e[1])[:per]
         start, last = entries[0][1], entries[-1]
         end = last[1] + 30 + len(last[0].encode()) + 512 + last[2]

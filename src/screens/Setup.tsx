@@ -111,7 +111,7 @@ export function Setup() {
             <ScanFace aria-hidden="true" />
             <div>
               <b>Lip reading engine</b>
-              <small>Pre-trained on full-face video of 100+ speakers; learns this patient from a few examples each</small>
+              <small>A lip encoder pre-trained on full-face video of 90 speakers, combined with template matching; learns this patient from a few examples each</small>
             </div>
             {encoderReady === null ? (
               <span className="pill">Checking…</span>

@@ -12,7 +12,10 @@ const base = process.argv[3] ?? "http://localhost:8080";
 const phrases = JSON.parse(readFileSync(join(dir, "phrases.json"), "utf8"));
 const examples = JSON.parse(readFileSync(join(dir, "examples.json"), "utf8"));
 const byText = Object.fromEntries(phrases.map((p) => [p.en, p.id]));
-const queries = readdirSync(dir).filter((f) => /^q_\w+\.y4m$/.test(f));
+const only = process.env.E2E_ONLY ? process.env.E2E_ONLY.split(",") : null; // e.g. E2E_ONLY=IEO,ITH
+const dump = process.env.E2E_DUMP; // file to save the segments the app read, for offline analysis
+const dumped = {};
+const queries = readdirSync(dir).filter((f) => /^q_\w+\.y4m$/.test(f) && (!only || only.includes(f.slice(2, -4))));
 
 let top1 = 0;
 let top3 = 0;
@@ -60,6 +63,7 @@ for (const q of queries) {
       .then((h) => h.jsonValue())
       .catch(() => null);
     const ids = (rows ?? []).map((t) => byText[t] ?? t);
+    if (dump) dumped[truth] = await page.evaluate(() => window.__ankahiSegs ?? []);
     if (ids.length) answered++;
     if (ids[0] === truth) top1++;
     if (ids.slice(0, 3).includes(truth)) top3++;
@@ -68,4 +72,5 @@ for (const q of queries) {
     await browser.close();
   }
 }
+if (dump) (await import("node:fs")).writeFileSync(dump, JSON.stringify(dumped));
 console.log(`\n${queries.length} queries · readings ${answered} · first guess ${top1}/${queries.length} · top three ${top3}/${queries.length}`);

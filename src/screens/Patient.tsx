@@ -94,6 +94,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     blinks: new BlinkDetector(),
     browSince: 0, // eyebrows held up since (patient-initiated call)
     lastCallAt: 0,
+    lastUrgentId: "", // urgent alert already sent in this answer window
   }).current;
   const recorder = useRef(new QuestionRecorder()).current;
   const whisperRec = useRef(new QuestionRecorder()).current;
@@ -135,6 +136,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   /** Opens the answer window: Ankahi reads the lips until an answer or the timeout. */
   const openWindow = useCallback(() => {
     e.answerUntil = performance.now() + ANSWER_WINDOW_MS;
+    e.lastUrgentId = "";
     e.segmenter.reset();
     setWindowOpen(true);
   }, [e]);
@@ -187,11 +189,12 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       setStatus(viaEyes ? "Hold a long blink when the right answer lights up." : "Not quite sure. Blink when the right one lights up, or tap it.");
       // An urgent phrase near the top alerts the nurse even before confirmation.
       const urgent = ids.map(byId).find((p) => p?.urgent);
-      if (urgent) {
+      if (urgent && urgent.id !== e.lastUrgentId) {
+        e.lastUrgentId = urgent.id;
         post({ type: "answer", text: urgent[P], nurseText: urgent[N], phraseId: urgent.id, urgent: true, confirmed: false, via: viaEyes ? "eyes" : "lips" });
       }
     },
-    [byId, P, N, setModeOpts, post],
+    [byId, e, P, N, setModeOpts, post],
   );
 
   /** A whispered (or Wispr Flow-typed) answer: phrase-bank match first, else translate and speak. */
@@ -372,7 +375,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       const reading = readLips(seg, e.examples);
       const own = reading.scores;
       // The encoder also says how close the segment is to any taught phrase; far from all = unsure.
-      const hasOwn = Object.keys(own).length > 0 && (reading.method !== "encoder" || reading.best >= UNSURE_BELOW);
+      const hasOwn = Object.keys(own).length > 0 && (reading.best < 0 || reading.best >= UNSURE_BELOW);
       if (Object.keys(own).length) return { scores: own, sure: hasOwn };
       // Examples exist but this segment couldn't be read (too short): ask again rather than guess.
       if (e.examples.length) return { scores: {}, sure: false };
@@ -450,7 +453,8 @@ export function Patient({ stage = false }: { stage?: boolean }) {
         selectOption(e.options[e.highlight]);
         return;
       }
-      if (e.mode !== "listening") return;
+      // Lips are read while listening, and also while unsure choices are shown: mouthing again can settle it.
+      if (e.mode !== "listening" && e.mode !== "confirm") return;
 
       // Outside the answer window, lip movement (talking, smiling) is ignored.
       if (!e.answerUntil) return;
@@ -462,6 +466,9 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       }
       const seg = f.feat.length ? e.segmenter.push(f.feat, f.t) : null;
       if (seg) {
+        // For the end-to-end tests: the last segments the bedside screen actually read, with their timing.
+        const w = window as unknown as { __ankahiSegs?: { frames: number[][]; ms: number }[] };
+        w.__ankahiSegs = [...(w.__ankahiSegs ?? []), { frames: seg, ms: f.t }].slice(-20);
         const lip = lipScores(seg);
         if (!Object.keys(lip.scores).length) {
           setStatus(
@@ -491,10 +498,11 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   useEffect(() => {
     if (!windowOpen) return;
     const id = setInterval(() => {
-      if (!e.answerUntil || e.mode !== "listening" || e.segmenter.isActive) return;
+      if (!e.answerUntil || (e.mode !== "listening" && e.mode !== "confirm") || e.segmenter.isActive) return;
       if (performance.now() > e.answerUntil) {
+        const choosing = e.mode === "confirm"; // the cards stay up for a blink or tap
         closeWindow();
-        setStatus("No answer seen. Ask again, or press “Patient wants to say something”.");
+        if (!choosing) setStatus("No answer seen. Ask again, or press “Patient wants to say something”.");
       }
     }, 500);
     return () => clearInterval(id);

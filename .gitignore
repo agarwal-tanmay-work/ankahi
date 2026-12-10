@@ -10,3 +10,6 @@ public/mediapipe/wasm/
 .vercel
 __pycache__/
 *.pyc
+
+# local tool settings
+.claude/

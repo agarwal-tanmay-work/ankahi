@@ -1,34 +1,53 @@
 # Ankahi's lip models
 
-Two models run in the browser in plain TypeScript, offline, with no ML runtime:
+Everything runs in the browser in plain TypeScript, offline, with no ML runtime:
 
-| Model | Files | Role |
+| Part | Files | Role |
 |---|---|---|
-| **Lip-signature encoder (v2)** | `public/model/lipenc.{json,bin}`, `src/lib/lipencoder.ts` | The main reader: few-shot recognition of any phrase against the patient's own examples |
+| **Fused lip reader (v2)** | `src/lib/lipreader.ts` | The main reader: encoder + template matching against the patient's own examples, probabilities averaged |
+| Lip-signature encoder | `public/model/lipenc.{json,bin}`, `src/lib/lipencoder.ts` | Learned 128-number signature of a mouthed segment |
+| Template matching (DTW) | `src/lib/lips.ts` (`dtw`), `src/lib/lipreader.ts` | Frame-by-frame alignment with each taught example |
 | SLRD word model (v1) | `public/model/lipword.{json,bin}`, `src/lib/lipword.ts` | Cold start only: 12 words before anything has been taught |
 
-## Lip-signature encoder (v2)
-
-### Features (identical in Python and the browser)
+## Features (identical in Python and the browser)
 `ml/lipfeat.py` and `src/lib/lipfeat.ts` compute the same 110 numbers per frame. `npm run check:feat` compares them on a fixture written by `ml/make_feat_fixture.py`.
 - **Landmarks:** 43 MediaPipe Face Landmarker lip/chin landmarks (20 outer lip, 20 inner lip, 3 chin), in pixel units, re-expressed in an eye-aligned frame.
   - **Origin:** between the outer eye corners (landmarks 33 and 263).
   - **Axes:** x along the eye line, unit = eye distance.
 - **Blendshapes:** the 24 mouth blendshapes (jawOpen + mouth*).
-- **Per segment:**
-  - linear resample to 24 frames;
-  - subtract the segment's mean lip shape (removes the speaker's resting shape);
-  - standardise with the training mean/std;
-  - append frame-to-frame differences.
+- **Segments:** the movement plus 2 still frames on each side, both live (`Segmenter` in `src/lib/lips.ts`) and when teaching (`trim` in `src/screens/Record.tsx`), as in training (`trim_still`).
 
-  That gives 24 × 220 inputs.
+## Encoder
+- **Input:** a segment linearly resampled to 24 frames, the segment's mean lip shape subtracted (removes the speaker's resting shape), standardised with the training mean/std, frame-to-frame differences appended: 24 × 220.
+- **Architecture:** 3 temporal convolutions (kernel 5, 5, 3; 128 channels; BatchNorm folded at export), then mean+max pooling, then a 128-number L2-normalised signature. `npm run check:enc` proves the browser equals PyTorch.
+- **Loss:** cosine-margin (CosFace, s = 20, m = 0.3), with class-balanced batches over GRID words, GRID word pairs and CREMA-D sentences.
+- **Augmentation:** random segment boundaries (up to 15% each end), rotation ±4°, scale ±6%, blendshape gain, Gaussian noise.
+- **In the app:** a phrase's prototype is the normalised mean signature of its examples (the patient's own count double); probabilities are softmax(cosine / 0.06).
 
-### Data (full-face, multi-speaker, licensed)
+## Template matching and fusion
+- **DTW:** the segment's centred frames, standardised with the encoder's mean/std, are aligned with each taught example (Sakoe-Chiba band of 10 frames, length-normalised). A phrase's distance is the mean of its 3 closest examples; probabilities are softmax(−d / (0.1 × median d)).
+- **Fusion:** p = 0.5 × encoder + 0.5 × DTW. This was fixed before testing.
+  - On the first model, a sweep of 90 alternatives (weights, temperatures, product instead of average) found none more than 0.5 points better on average across 16 test conditions.
+  - Fusing by z-scores instead collapsed where DTW is weak (CREMA-D), which averaging probabilities avoids.
+- **Why it helps:** the encoder generalises across sessions, moods and speakers; DTW is precise for a person's own consistent repetitions. They make different mistakes.
+- **Check:** `npm run check:fused` compares the browser's fused probabilities with Python's on real held-out clips (`ml/make_fused_fixture.py`).
+- **"Unsure":** if the best cosine to any prototype is below 0.55 the answer is offered for confirmation instead of spoken. The threshold is calibrated on MIRACL taught vs untaught items: `open_set_calibration_miracl` in the metrics.
+
+## Data (full-face, multi-speaker, licensed)
 | Dataset | Licence | Used for | What we took |
 |---|---|---|---|
-| GRID audio-visual corpus (Cooke et al. 2006) | CC BY 4.0 | training (19 speakers) + test (s22–s25) | 100–125 videos per speaker, cut into words and word pairs with the official alignments |
+| GRID audio-visual corpus (Cooke et al. 2006) | CC BY 4.0 | training (20 speakers) + test (s22–s25) | 200 videos per speaker, cut into words and word pairs with the official alignments |
 | CREMA-D (Cao et al. 2014) | ODbL 1.0 + DbCL 1.0 | training (actors 1001–1070) + test (1071–1091) | 12 fixed sentences, 3 emotions per sentence for training actors, 6 for test actors |
 | MIRACL-VC1 (Rekik et al. 2014) | research use | **benchmark only** (never trained on) | 15 speakers × (10 words + 10 phrases) × 10 repetitions |
+
+**GRID, two things to know:**
+- **Sampling.** Each speaker's archive is alphabetical, so its first 100 videos are all "bin …" sentences in blue or green, covering 46 of the 51 words. We add 100 videos spread evenly over the "lay / place / set …" sentences (`fetch_grid_partial.py --mix`), so all 51 words and all colours appear.
+- **Labels.** In the Zenodo copy, 13 of these 24 speakers' video archives and alignment folders carry different speaker numbers:
+  - s5/s6, s14/s15, s18/s19 and s22/s23 are swapped;
+  - s10–s13 are rotated;
+  - the s20 videos match alignments/s21.
+
+  Every speaker has their own random set of 1,000 sentences, so `grid_segments` pairs each archive with the alignment folder whose sentence ids match (`grid_alignment_owner` in `ml/lipdata.py`). Before this fix, those speakers' videos produced no training segments at all.
 
 **Fetching:**
 - **GRID:** fetched with HTTP range requests (`ml/fetch_grid_partial.py`), which reads each Zenodo zip's index remotely and skips macOS `__MACOSX/._*` stubs.
@@ -36,31 +55,29 @@ Two models run in the browser in plain TypeScript, offline, with no ML runtime:
 
 **Features:** extracted with the same `face_landmarker.task` the browser uses (`ml/extract_grid.py`, `ml/extract_dir.py`, `ml/extract_miracl.py`).
 
-### Model and training (`ml/train_encoder.py`)
-- **Architecture:** 3 temporal convolutions (kernel 5, 5, 3; 128 channels; BatchNorm folded at export), then mean+max pooling, then a 128-number L2-normalised signature.
-- **Loss:** cosine-margin (CosFace, s = 20, m = 0.3), with class-balanced batches over GRID words, GRID word pairs and CREMA-D sentences.
-- **Augmentation:** random segment boundaries (up to 15% each end), rotation ±4°, scale ±6%, blendshape gain, Gaussian noise.
-- **Few-shot classification in the app:** the prototype of a phrase is the normalised mean signature of its examples (the patient's own count double), and probabilities are softmax(cosine / 0.06).
-- **"Unsure" threshold:** calibrated on MIRACL. The best cosine is compared for repetitions of taught phrases against untaught words (`open_set_calibration_miracl` in the metrics).
+## Evaluation
+`ml/encoder_metrics.json`: every number is measured on speakers never used in training.
+- **Same tasks for every method.** The encoder, DTW and the fused reader are scored on identical query tasks (up to 400 per condition).
+- **Vocabulary.** CREMA-D sentences and GRID words also occur in training (spoken by other people), so those conditions test new speakers. MIRACL-VC1 tests new speakers and new phrases.
+- **Live check:** `ml/make_e2e.py` builds a test for one held-out CREMA-D actor, and `scripts/e2e-lips.mjs` plays it through a fake camera in Microsoft Edge. The app's own code runs everything.
 
-### Evaluation
-`ml/encoder_metrics.json`: every number is measured on speakers never used in training, against DTW on the same features (Ankahi's previous method). The summary table is in the main README.
-
-**Live check:** `ml/make_e2e.py` builds a test for one held-out CREMA-D actor, and `scripts/e2e-lips.mjs` plays it through a fake camera in Microsoft Edge. The app's own code runs everything.
-
-### Reproduce
+## Reproduce
 ```bash
 # Python 3.12 with mediapipe, opencv-python-headless, numpy, torch (CPU)
-python ml/fetch_grid_partial.py grid 100 s1 s2 … s25          # ~45 MB per speaker
-python ml/fetch_cremad.py cremad                              # ~1 GB
-gdown 1TcPVwcGcFFi98_oNZJBJNUnRii4qCRwx -O miracl/miracl.zip  # MIRACL-VC1, 5.4 GB (benchmark)
+python ml/fetch_grid_partial.py grid 100 s1 s2 … s25                 # first 100 per speaker (~45 MB each)
+python ml/fetch_grid_partial.py --mix grid_mix 100 s1 s2 … s25       # 100 more, all sentence types
+python ml/fetch_cremad.py cremad                                     # ~1 GB
+gdown 1TcPVwcGcFFi98_oNZJBJNUnRii4qCRwx -O miracl/miracl.zip         # MIRACL-VC1, 5.4 GB (benchmark)
 python ml/extract_grid.py grid feats/grid public/mediapipe/face_landmarker.task 100 s1 …
+python ml/extract_grid.py grid_mix feats/grid_mix public/mediapipe/face_landmarker.task 100 s1 …
+python ml/merge_feats.py feats/grid_all feats/grid feats/grid_mix
 python ml/extract_dir.py cremad feats/cremad public/mediapipe/face_landmarker.task 1001 … 1091
 python ml/extract_miracl.py miracl/miracl.zip feats/miracl public/mediapipe/face_landmarker.task
-python ml/train_encoder.py --grid-dir feats/grid --align grid/alignments.zip --crema-dir feats/cremad --miracl-dir feats/miracl --out out --steps 3000
-cp out/lipenc.json out/lipenc.bin public/model/ && npm run check:enc
+python ml/train_encoder.py --grid-dir feats/grid_all --align grid/alignments.zip --crema-dir feats/cremad --miracl-dir feats/miracl --out out --steps 4000
+cp out/lipenc.json out/lipenc.bin public/model/ && cp out/encoder_metrics.json ml/ && npm run check:enc
+python ml/make_fused_fixture.py out feats/grid_all grid/alignments.zip && npm run check:fused
 ```
-On a 4-core laptop CPU: MediaPipe runs at about 26 ms per frame; training takes 20–40 minutes.
+On a 4-core laptop CPU: MediaPipe runs at about 26 ms per frame; training takes 15–25 minutes; the full evaluation (with DTW) about 15 minutes. `--eval-only` re-scores a saved model.
 
 ## SLRD word model (v1, cold start)
 

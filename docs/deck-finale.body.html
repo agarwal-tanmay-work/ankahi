@@ -96,7 +96,7 @@
     <div class="cols">
       <table>
         <tr><th style="width:34%">Patient can…</th><th>Ankahi uses</th></tr>
-        <tr><td>move the lips, no sound</td><td>on-device lip reading: a pre-trained lip encoder that learns this patient from 3 examples per phrase</td></tr>
+        <tr><td>move the lips, no sound</td><td>on-device lip reading: a pre-trained lip encoder fused with template matching, learning this patient from 3 examples per phrase</td></tr>
         <tr><td>whisper</td><td>hands-free whisper detection or Wispr Flow's whisper mode; Sarvam speech-to-text</td></tr>
         <tr><td>only move the eyes</td><td>answers light up; a half-second blink picks; raised eyebrows = "I want to say something"</td></tr>
       </table>
@@ -136,18 +136,18 @@
 <section class="slide">
   <div class="eyebrow">05  |  TECHNOLOGY</div>
   <h2>How it works</h2>
-  <p class="lead">A lip encoder pre-trained on 100+ real speakers learns each patient in a minute, and the nurse's question does half the work.</p>
+  <p class="lead">Two lip readers, fused, learn each patient in a minute, and the nurse's question does half the work.</p>
   <div class="body">
     <table>
       <tr><th style="width:23%">Step</th><th>How</th><th style="width:20%">Runs</th></tr>
       <tr><td>Face and lips</td><td>Google MediaPipe Face Landmarker: 43 lip/chin landmarks aligned to the eyes + 24 mouth blendshapes, every frame</td><td>Browser, offline</td></tr>
-      <tr><td>Lip encoder</td><td>Our temporal CNN, pre-trained with a cosine-margin loss on full-face video of {{TRAIN_SPEAKERS}} speakers (GRID, CC BY 4.0; CREMA-D, ODbL), using features identical to the browser's</td><td>Browser, plain TypeScript</td></tr>
-      <tr><td>Few-shot per patient</td><td>3 silent examples per phrase become prototypes; a new segment is matched by cosine similarity; far from all = "unsure"</td><td>Browser</td></tr>
+      <tr><td>Lip reader</td><td>Our temporal CNN encoder, pre-trained on full-face video of {{TRAIN_SPEAKERS}} speakers (GRID, CC BY 4.0; CREMA-D, ODbL), fused with template matching (DTW)</td><td>Browser, plain TypeScript</td></tr>
+      <tr><td>Few-shot per patient</td><td>3 silent examples per phrase; both readers compare a new segment with them, probabilities averaged; far from all = "unsure"</td><td>Browser</td></tr>
       <tr><td>Question-aware fusion</td><td>lip probability × how well each answer fits the nurse's question (Claude, or an offline ranker)</td><td>Browser / cloud</td></tr>
       <tr><td>Voice</td><td>Sarvam speech-to-text and voices; the patient's own voice by Sarvam voice cloning, each phrase checked by speech recognition</td><td>Cloud, cached on device</td></tr>
       <tr><td>Nurse's phone</td><td>AES-GCM end-to-end encrypted messages through an open-source relay (ntfy); the key lives only in the pairing QR code</td><td>Phone + relay</td></tr>
     </table>
-    <p class="small">Built by voice with Wispr Flow. Every model is checked equal between Python training and the browser; CI runs 146 checks on each push.</p>
+    <p class="small">Built by voice with Wispr Flow. Every model, and the fused lip reader, is checked equal between Python and the browser; CI runs 148 logic checks on each push.</p>
   </div>
   <div class="foot"><span>Ankahi · अनकही</span><span>06</span></div>
 </section>
@@ -156,13 +156,13 @@
 <section class="slide">
   <div class="eyebrow">06  |  EVIDENCE</div>
   <h2>Tested honestly</h2>
-  <p class="lead">On people and phrases it never saw in training, Ankahi's new lip encoder is far more accurate than our previous method.</p>
+  <p class="lead">On people and phrases it never saw in training, Ankahi's fused lip reader beats each of its two methods on its own.</p>
   <div class="body">
     <div class="cols" style="grid-template-columns: 1.25fr 1fr">
       <div class="card accent" style="justify-content:flex-start">
-        <div class="label">Unseen speakers, unseen phrases (MIRACL-VC1) · 3 silent-style examples per phrase</div>
+        <div class="label">People and phrases never seen in training (MIRACL-VC1) · 3 examples per phrase from the same person</div>
         <div style="flex:1;min-height:0">{{CHART}}</div>
-        <p class="small">Benchmark: MIRACL-VC1, 15 speakers, 10 phrases + 10 words (research use). Previous method = dynamic time warping, what Ankahi used before.</p>
+        <p class="small">Benchmark: MIRACL-VC1, 15 speakers, 10 phrases + 10 words (research use). Template matching = dynamic time warping, Ankahi's previous method; fused = both, probabilities averaged.</p>
       </div>
       <div style="display:grid;grid-template-rows:repeat(3,1fr);gap:0.18in">
         <div class="card"><div class="label">Live, in a real browser</div><p><b>{{E2E}}</b> held-out sentences recognised first try: real faces through a fake camera, the app's own code end to end.</p></div>
@@ -231,7 +231,7 @@
         <ul>
           <li><b>Revenue:</b> private hospitals pay per bed (managed voices, dashboards); CSR funds government wards.</li>
           <li><b>Home use:</b> the same app on the family's phone after discharge.</li>
-          <li><b>Data flywheel:</b> consented examples from every ward improve the encoder for the next patient.</li>
+          <li><b>Data flywheel:</b> consented examples from every ward improve the lip reader for the next patient.</li>
           <li><b>More languages</b> through Sarvam's Indian languages.</li>
         </ul>
       </div>

@@ -27,25 +27,28 @@ def pct(x):
 ph = res["miracl_unseen_speakers_unseen_phrases"]
 wd = res["miracl_unseen_speakers_unseen_words"]
 groups = [
-    ("Phrases", "first guess", ph["personal_3shot_encoder"]["top1"], ph["personal_3shot_dtw"]["top1"]),
-    ("Phrases", "top three", ph["personal_3shot_encoder"]["top3"], ph["personal_3shot_dtw"]["top3"]),
-    ("Words", "first guess", wd["personal_3shot_encoder"]["top1"], wd["personal_3shot_dtw"]["top1"]),
-    ("Words", "top three", wd["personal_3shot_encoder"]["top3"], wd["personal_3shot_dtw"]["top3"]),
+    ("Phrases", "first guess", "top1", ph),
+    ("Phrases", "top three", "top3", ph),
+    ("Words", "first guess", "top1", wd),
+    ("Words", "top three", "top3", wd),
 ]
-H, y0, bw = 190, 225, 46
+SERIES = (("fused", "#2F5D46", "Ankahi (fused)"), ("encoder", "#7FA58C", "encoder only"), ("dtw", "#C9D9CC", "template matching only"))
+H, y0, bw = 185, 228, 34
 parts = ['<svg viewBox="0 0 560 300" style="width:100%;height:100%" font-family="Georgia">',
-         f'<line x1="20" y1="{y0}" x2="550" y2="{y0}" stroke="#E2DBCF" stroke-width="2"/>']
-for i, (kind, label, enc, dtw) in enumerate(groups):
-    gx = 30 + i * 130
-    for j, (v, color) in enumerate(((enc, "#3F7058"), (dtw, "#A9C1AE"))):
+         f'<line x1="14" y1="{y0}" x2="552" y2="{y0}" stroke="#E2DBCF" stroke-width="2"/>']
+for i, (kind, label, metric, d) in enumerate(groups):
+    gx = 22 + i * 134
+    for j, (method, color, _) in enumerate(SERIES):
+        v = d[f"personal_3shot_{method}"][metric]
         h = H * v
-        x = gx + j * (bw + 6)
+        x = gx + j * (bw + 4)
         parts.append(f'<rect x="{x}" y="{y0 - h:.1f}" width="{bw}" height="{h:.1f}" rx="4" fill="{color}"/>')
-        parts.append(f'<text x="{x + bw / 2}" y="{y0 - h - 7:.1f}" text-anchor="middle" font-family="Consolas" font-size="15" fill="#1E293B">{pct(v)}%</text>')
-    parts.append(f'<text x="{gx + bw + 3}" y="{y0 + 20}" text-anchor="middle" font-size="13" fill="#1E293B">{kind}</text>')
-    parts.append(f'<text x="{gx + bw + 3}" y="{y0 + 37}" text-anchor="middle" font-size="12" fill="#64748B">{label}</text>')
-parts.append('<rect x="330" y="10" width="14" height="14" fill="#3F7058"/><text x="350" y="22" font-size="13" fill="#1E293B">Ankahi lip encoder</text>')
-parts.append('<rect x="330" y="32" width="14" height="14" fill="#A9C1AE"/><text x="350" y="44" font-size="13" fill="#1E293B">previous method (DTW)</text>')
+        parts.append(f'<text x="{x + bw / 2}" y="{y0 - h - 6:.1f}" text-anchor="middle" font-family="Consolas" font-size="12.5" fill="#1E293B">{pct(v)}%</text>')
+    mid = gx + 1.5 * bw + 4
+    parts.append(f'<text x="{mid}" y="{y0 + 19}" text-anchor="middle" font-size="13" fill="#1E293B">{kind}</text>')
+    parts.append(f'<text x="{mid}" y="{y0 + 36}" text-anchor="middle" font-size="12" fill="#64748B">{label}</text>')
+for j, (_, color, name) in enumerate(SERIES):
+    parts.append(f'<rect x="{18 + j * 178}" y="4" width="13" height="13" fill="{color}"/><text x="{36 + j * 178}" y="15" font-size="12.5" fill="#1E293B">{name}</text>')
 parts.append("</svg>")
 chart = "".join(parts)
 
@@ -58,4 +61,4 @@ html = html.replace("{{TRAIN_SPEAKERS}}", str(speakers)).replace("{{E2E}}", e2e)
 left = re.findall(r"\{\{\w+\}\}", html)
 assert not left, left
 open("docs/deck-finale.html", "w", encoding="utf8", newline="\n").write(html)
-print("deck written;", speakers, "training speakers;", [(g[0], g[1], pct(g[2]), pct(g[3])) for g in groups])
+print("deck written;", speakers, "training speakers;", [(g[0], g[1], [pct(g[3][f"personal_3shot_{m}"][g[2]]) for m, _, _ in SERIES]) for g in groups])

@@ -30,8 +30,8 @@ Shortlisted teams "build and demo in person, in front of Wispr leadership, AI fo
 **2:25 Why it works, and how we know.**
 - "Lip reading alone is hard. We do two things nobody else does:
   - the nurse's question narrows the possible answers;
-  - a lip encoder pre-trained on more than 100 speakers learns each patient in a minute."
-- "On people and phrases it had never seen, with three examples per phrase, it picks the right phrase **[MIRACL personal 3-shot top-1]%** of the time first try and **[top-3]%** in the top three. Our old method managed **[DTW]%**."
+  - two lip readers, fused: an encoder pre-trained on {{extra:SPEAKERS}} speakers, plus template matching against the patient's own examples. It learns each patient in a minute."
+- "On people and phrases it had never seen, with three examples per phrase, it picks the right phrase **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top1}}** of the time first try and **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top3}}** in the top three. Either reader on its own: {{miracl_unseen_speakers_unseen_phrases.personal_3shot_encoder.top1}} and {{miracl_unseen_speakers_unseen_phrases.personal_3shot_dtw.top1}}."
 - "Everything that touches the face runs on the phone or laptop, offline. Alerts to the nurse's phone are end-to-end encrypted."
 
 **2:45 Business and ask.**
@@ -79,7 +79,7 @@ Rules for the presenter:
 | 6 | Presenter | Clicks **Let the patient choose by blinking**; the Patient holds a long blink on a card | "And if even the lips can't move, he answers with a blink." |
 
 ### If something goes wrong (stay calm, it's designed for this)
-- **Ankahi shows three cards instead of speaking:** that's the design. Say "when it isn't sure, it asks the patient to confirm with a blink", then blink or tap.
+- **Ankahi shows three cards instead of speaking:** that's the design. Say "when it isn't sure, it asks the patient to confirm with a blink", then blink or tap, or mouth it again slowly: Ankahi keeps reading the lips while the cards are up.
 - **It doesn't react to the mouthing:** the answer window may have closed. Press **Patient wants to say something**, then mouth again more slowly.
 - **The phone doesn't buzz:** the relay may be blocked by venue Wi-Fi. Open the **Nurse** tab on the laptop instead (same-device mode always works) and use a phone hotspot next time.
 - **No internet at all:** lip reading, blinks, phrases and the browser voice still work offline; just skip the own-voice line.
@@ -90,10 +90,15 @@ Rules for the presenter:
 ## 3. Questions judges will ask, with straight answers
 
 **How accurate is it?**
-- On a public benchmark of people and phrases our model never saw (MIRACL-VC1), with 3 examples per phrase: **[x]%** first guess, **[y]%** in the top three.
-- The previous method (DTW, which is what Ankahi used before): **[z]%**.
+- On a public benchmark of people and phrases our model never saw (MIRACL-VC1), with 3 examples per phrase: **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top1}}** first guess, **{{miracl_unseen_speakers_unseen_phrases.personal_3shot_fused.top3}}** in the top three.
+- The two readers on their own: the encoder {{miracl_unseen_speakers_unseen_phrases.personal_3shot_encoder.top1}}, template matching (Ankahi's previous method) {{miracl_unseen_speakers_unseen_phrases.personal_3shot_dtw.top1}}. Fusing them is the gain: they make different mistakes.
+- On sentences seen in training but spoken by 21 new actors, in a different emotion from the examples (CREMA-D): {{crema_d_unseen_speakers_12_sentences.personal_3shot_fused.top1}} first guess.
 - The UK's SRAVI reported 75% / 86% with 14 ICU patients (Critical Care 2023).
 - And Ankahi never has to be right alone: the nurse's question narrows the options, and unsure answers are confirmed with a blink.
+
+**What did you train on?**
+- {{info.segments}} labelled clips of full-face video from {{extra:SPEAKERS}} speakers in two licensed datasets: GRID (CC BY 4.0) and CREMA-D (ODbL). MIRACL-VC1 is used only for testing.
+- The public GRID copy has 13 speakers whose videos and word timings carry different speaker numbers; we found it and pair them by sentence id.
 
 **Is this tested on real patients?**
 - Not yet. Our tests use public datasets of real people, run through the real app in a browser, plus a laryngectomy patient's clips from the SLRD dataset.

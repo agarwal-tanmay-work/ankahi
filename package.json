@@ -21,7 +21,8 @@
     "check:model": "tsx scripts/check-lipword.ts",
     "check:enc": "tsx scripts/check-lipenc.ts",
     "check:feat": "tsx scripts/check-lipfeat.ts",
-    "test": "npm run typecheck && npm run selftest && npm run check:model && npm run check:enc && npm run check:feat",
+    "check:fused": "tsx scripts/check-fused.ts",
+    "test": "npm run typecheck && npm run selftest && npm run check:model && npm run check:enc && npm run check:feat && npm run check:fused",
     "e2e": "node scripts/e2e-lips.mjs"
   },
   "dependencies": {

@@ -12,7 +12,7 @@ export const TUNING = {
   stillBeforeMs: 300, // stillness required before a new segment can start
   stillEndMs: 550, // stillness that ends a segment (long enough to bridge a pause inside a phrase)
   minFrames: 6, // shorter segments are twitches or dropped frames, not phrases
-  minSegmentMs: 300,
+  minMotionMs: 200, // lip movement shorter than this is a twitch: deliberate single words move the lips >= 267 ms in 99% of MIRACL-VC1 takes
   maxSegmentMs: 4000,
   k: 3, // nearest examples averaged per phrase
   band: 10, // DTW window in frames
@@ -49,10 +49,20 @@ export function motion(a: number[], b: number[]): number {
   return s;
 }
 
-/** Feed one frame at a time; returns a finished segment (frames) when one ends. */
+/** Still frames kept on each side of the movement, matching Teach (Record.tsx trim) and training (ml/lipdata.py trim_still). */
+const PAD = 2;
+
+/** Feed one frame at a time; returns a finished segment (frames) when one ends.
+ *  The segment is the movement plus PAD frames either side: the stillness that ends a
+ *  segment is not part of the phrase, and keeping it would make live readings look
+ *  different from the taught examples. */
 export class Segmenter {
   private prev: number[] | null = null;
   private frames: number[][] = [];
+  private pre: number[][] = []; // the last few frames before movement starts
+  private lastMovingIdx = -1;
+  private firstMovingAt = 0; // time of the segment's first and last moving frames
+  private lastMovingAt = 0;
   private active = false;
   private movingCount = 0;
   private stillSince = 0;
@@ -75,13 +85,21 @@ export class Segmenter {
         this.movingCount = 0;
         this.frames = [];
         if (this.stillSince === 0) this.stillSince = t;
+        this.keepPre(vec);
         return null;
       }
-      // Moving: remember when stillness ended, collect a few lead-in frames.
-      if (this.movingCount === 0) this.leadStillMs = this.stillSince ? t - this.stillSince : 0;
+      // Moving: remember when stillness ended, start from a little stillness before it.
+      if (this.movingCount === 0) {
+        this.leadStillMs = this.stillSince ? t - this.stillSince : 0;
+        this.frames = [...this.pre];
+        this.firstMovingAt = t;
+      }
+      this.lastMovingAt = t;
       this.movingCount++;
       this.stillSince = 0;
       this.frames.push(vec);
+      this.lastMovingIdx = this.frames.length - 1;
+      this.keepPre(vec);
       if (this.movingCount >= TUNING.startFrames && this.leadStillMs >= TUNING.stillBeforeMs) {
         this.active = true;
         this.startedAt = t;
@@ -90,23 +108,34 @@ export class Segmenter {
     }
 
     this.frames.push(vec);
-    if (moving) this.stillSince = 0;
-    else if (this.stillSince === 0) this.stillSince = t;
+    if (moving) {
+      this.stillSince = 0;
+      this.lastMovingIdx = this.frames.length - 1;
+      this.lastMovingAt = t;
+    } else if (this.stillSince === 0) this.stillSince = t;
 
     const duration = t - this.startedAt;
     const ended =
       (this.stillSince !== 0 && t - this.stillSince >= TUNING.stillEndMs) || duration >= TUNING.maxSegmentMs;
     if (!ended) return null;
 
-    const seg = this.frames;
+    const seg = this.frames.slice(0, Math.min(this.frames.length, this.lastMovingIdx + 1 + PAD));
+    const motionMs = this.lastMovingAt - this.firstMovingAt;
     this.reset(t);
-    return duration >= TUNING.minSegmentMs && seg.length >= TUNING.minFrames ? seg : null;
+    return motionMs >= TUNING.minMotionMs && seg.length >= TUNING.minFrames ? seg : null;
   }
 
   private leadStillMs = 0;
 
+  private keepPre(vec: number[]) {
+    this.pre.push(vec);
+    if (this.pre.length > PAD) this.pre.shift();
+  }
+
   reset(t = performance.now()) {
     this.frames = [];
+    this.pre = [];
+    this.lastMovingIdx = -1;
     this.active = false;
     this.movingCount = 0;
     this.stillSince = t;

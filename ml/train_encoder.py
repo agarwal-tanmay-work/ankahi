@@ -121,15 +121,32 @@ def rank_metrics(scores: np.ndarray, truth: list[int]) -> tuple[float, float]:
     return top1, top3
 
 
+TEMP = 0.06  # encoder softmax temperature (src/lib/lipencoder.ts TEMP)
+ENC_W = 0.5  # encoder share of the fused probabilities (src/lib/lipreader.ts ENCODER_WEIGHT)
+
+
+def softmax_rows(R: np.ndarray, temp) -> np.ndarray:
+    X = np.where(np.isnan(R), -np.inf, R / temp)
+    X = X - X.max(axis=1, keepdims=True)
+    P = np.exp(X)
+    return P / P.sum(axis=1, keepdims=True)
+
+
+def dtw_probs(R: np.ndarray) -> np.ndarray:
+    """R = -distance. As the app: softmax(-d / (0.1 x median d)) over the phrases with examples."""
+    med = np.nanmedian(-R, axis=1, keepdims=True)
+    return softmax_rows(R, np.maximum(0.1 * med, 1e-6))
+
+
 def few_shot(segs, enc, mean, std, k: int, personal: bool, use_dtw: bool, max_queries: int = 400):
-    """segs: list of (seq, label, speaker, ...). Prototype classification over the labels present."""
+    """segs: list of (seq, label, speaker, ...). Prototype classification over the labels present.
+    Scores the encoder, DTW and their fusion (as in the app) on the SAME query tasks."""
     labels = sorted({s[1] for s in segs})
     li = {l: i for i, l in enumerate(labels)}
     by_spk = defaultdict(lambda: defaultdict(list))
     for s in segs:
         by_spk[s[2]][s[1]].append(s)
     rng = random.Random(1)
-    q_scores, q_truth = [], []
     for spk, per_label in by_spk.items():
         for lab, items in per_label.items():
             rng.shuffle(items)
@@ -170,21 +187,32 @@ def few_shot(segs, enc, mean, std, k: int, personal: bool, use_dtw: bool, max_qu
             feat_cache[id(s)] = dtw_feats(s[0], mean, std)
         return feat_cache[id(s)]
 
+    R_e, R_d, truth = [], [], []
     for support, it, lab in tasks:
-        row = np.full(len(labels), -1e9)
+        re = np.full(len(labels), np.nan)
+        rd = np.full(len(labels), np.nan)
         for slab, items in support.items():
             if not items:
                 continue
+            proto = np.mean([emb(s) for s in items], axis=0)
+            re[li[slab]] = float(emb(it) @ (proto / (np.linalg.norm(proto) + 1e-8)))
             if use_dtw:
                 ds = sorted(dtw(dfeat(it), dfeat(s)) for s in items)
-                row[li[slab]] = -np.mean(ds[:3])
-            else:
-                proto = np.mean([emb(s) for s in items], axis=0)
-                row[li[slab]] = float(emb(it) @ (proto / (np.linalg.norm(proto) + 1e-8)))
-        q_scores.append(row)
-        q_truth.append(li[lab])
-    t1, t3 = rank_metrics(np.array(q_scores), q_truth)
-    return {"top1": round(t1, 3), "top3": round(t3, 3), "queries": len(q_truth), "classes": len(labels)}
+                rd[li[slab]] = -np.mean(ds[:3])
+        R_e.append(re)
+        R_d.append(rd)
+        truth.append(li[lab])
+    R_e, R_d = np.array(R_e), np.array(R_d)
+
+    def pack(S):
+        t1, t3 = rank_metrics(np.where(np.isnan(S), -1e9, S), truth)
+        return {"top1": round(t1, 3), "top3": round(t3, 3), "queries": len(truth), "classes": len(labels)}
+
+    out = {"encoder": pack(R_e)}
+    if use_dtw:
+        out["dtw"] = pack(R_d)
+        out["fused"] = pack(ENC_W * softmax_rows(R_e, TEMP) + (1 - ENC_W) * dtw_probs(R_d))
+    return out
 
 
 def open_set_calibration(enrolled_segs, unknown_segs, enc, mean, std, k: int = 3):
@@ -257,6 +285,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--still", type=float, default=0.004, help="motion threshold for trimming still frames")
+    ap.add_argument("--eval-only", action="store_true", help="re-evaluate <out>/lipenc.pt without training")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
@@ -267,6 +296,16 @@ def main():
     crema_train = [a for a in crema_files if int(a) <= 1070]
     crema_test = [a for a in crema_files if int(a) > 1070]
     print(f"GRID train {len(grid_train)} test {len(grid_test)} | CREMA-D train {len(crema_train)} test {len(crema_test)}", flush=True)
+
+    if args.eval_only:
+        ck = torch.load(os.path.join(args.out, "lipenc.pt"), weights_only=False)
+        enc = LipEncoder()
+        enc.load_state_dict(ck["enc"])
+        mean, std = ck["mean"], ck["std"]
+        old = os.path.join(args.out, "encoder_metrics.json")
+        info = json.load(open(old))["info"] if os.path.exists(old) else {"classes": len(ck["labels"])}
+        evaluate(args, enc, mean, std, crema_test, grid_test, info)
+        return
 
     train = []
     if grid_train:
@@ -308,8 +347,15 @@ def main():
         sched.step()
         if step % 250 == 0 or step == args.steps - 1:
             print(f"step {step} loss {loss.item():.3f} ({time.time() - t0:.0f}s)", flush=True)
-    enc.eval()
+    info = {"trained_on": {"grid_speakers": grid_train, "crema_actors": len(crema_train)}, "classes": len(labels),
+            "segments": len(train), "steps": args.steps}
+    torch.save({"enc": enc.state_dict(), "mean": mean, "std": std, "labels": labels}, os.path.join(args.out, "lipenc.pt"))
+    export(enc, mean, std, args.out, info)
+    evaluate(args, enc, mean, std, crema_test, grid_test, info)
 
+
+def evaluate(args, enc, mean, std, crema_test, grid_test, info):
+    enc.eval()
     results = {}
     crema_eval = cremad_segments(args.crema_dir, crema_test, args.still) if crema_test else []
     grid_eval = [s for s in grid_segments(args.grid_dir, args.align, grid_test, pairs=False)] if grid_test else []
@@ -322,20 +368,15 @@ def main():
         r = {}
         for mode, personal in (("personal", True), ("cross_speaker", False)):
             for k in ((1, 3, 5) if personal else (1, 3)):
-                r[f"{mode}_{k}shot_encoder"] = few_shot(segs, enc, mean, std, k, personal, use_dtw=False)
-                if not args.skip_dtw:
-                    r[f"{mode}_{k}shot_dtw"] = few_shot(segs, enc, mean, std, k, personal, use_dtw=True, max_queries=250)
-                print(name, mode, k, "encoder", r[f"{mode}_{k}shot_encoder"], "dtw", r.get(f"{mode}_{k}shot_dtw"), flush=True)
+                for method, v in few_shot(segs, enc, mean, std, k, personal, use_dtw=not args.skip_dtw).items():
+                    r[f"{mode}_{k}shot_{method}"] = v
+                print(name, mode, k, {m: (v["top1"], v["top3"]) for m, v in r.items() if m.startswith(f"{mode}_{k}shot")}, flush=True)
         results[name] = r
 
     if miracl_phrases and miracl_words:
         results["open_set_calibration_miracl"] = open_set_calibration(miracl_phrases, miracl_words, enc, mean, std)
         print("open-set calibration", json.dumps(results["open_set_calibration_miracl"]), flush=True)
 
-    info = {"trained_on": {"grid_speakers": grid_train, "crema_actors": len(crema_train)}, "classes": len(labels),
-            "segments": len(train), "steps": args.steps}
-    torch.save({"enc": enc.state_dict(), "mean": mean, "std": std, "labels": labels}, os.path.join(args.out, "lipenc.pt"))
-    export(enc, mean, std, args.out, info)
     json.dump({"info": info, "results": results}, open(os.path.join(args.out, "encoder_metrics.json"), "w"), indent=1)
     print("saved", args.out, flush=True)
 

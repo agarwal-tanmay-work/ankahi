@@ -67,6 +67,23 @@ def grid_alignments(path: str) -> dict[tuple[str, str], list[tuple[int, int, str
     return out
 
 
+def grid_alignment_owner(align: dict, videos: list[str], spk: str) -> str:
+    """The alignment folder that belongs to these videos.
+
+    In the Zenodo copy of GRID, several video archives and alignment folders carry different
+    speaker numbers (e.g. the videos in s22.zip are aligned by alignments/s23, and vice versa;
+    s5/s6, s14/s15, s18/s19 swap; s10-s13 rotate; s20.zip matches alignments/s21). Every speaker
+    has their own random set of 1,000 sentences, so the folder whose sentence ids match the videos
+    is the right one; fall back to the same number if nothing matches well."""
+    ids = set(videos)
+    best, hits = spk, 0
+    for owner in {k[0] for k in align}:
+        n = sum(1 for v in ids if (owner, v) in align)
+        if n > hits:
+            best, hits = owner, n
+    return best if hits >= 0.8 * len(ids) else spk
+
+
 def grid_segments(feat_dir: str, align_zip: str, speakers: list[str], pairs: bool = True):
     align = grid_alignments(align_zip)
     segs = []
@@ -75,9 +92,10 @@ def grid_segments(feat_dir: str, align_zip: str, speakers: list[str], pairs: boo
         if not os.path.exists(path):
             continue
         data = np.load(path)
+        owner = grid_alignment_owner(align, list(data.files), spk)
         for vid in data.files:
             seq = fill_missing(data[vid])
-            rows = [r for r in align.get((spk, vid), []) if r[2] not in ("sil", "sp")]
+            rows = [r for r in align.get((owner, vid), []) if r[2] not in ("sil", "sp")]
             if seq is None or not rows:
                 continue
             for i, (a, b, w) in enumerate(rows):
