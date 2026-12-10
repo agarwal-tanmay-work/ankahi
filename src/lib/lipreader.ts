@@ -32,7 +32,7 @@ function dtwFeatures(seq: number[][]): number[][] {
   return center(seq).map((f) => f.map((v, j) => (j < N_COORD ? v * 8 : v)));
 }
 
-function readWithDtw(segment: number[][], examples: Example[]): Scores {
+export function readWithDtw(segment: number[][], examples: Example[]): Scores {
   const q = dtwFeatures(segment);
   const byPhrase = new Map<string, number[]>();
   for (const ex of examples) {

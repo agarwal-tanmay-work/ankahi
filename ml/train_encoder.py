@@ -253,6 +253,7 @@ def main():
     ap.add_argument("--align")
     ap.add_argument("--crema-dir")
     ap.add_argument("--miracl-dir")
+    ap.add_argument("--skip-dtw", action="store_true", help="skip the slow DTW baseline (quick runs)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--still", type=float, default=0.004, help="motion threshold for trimming still frames")
@@ -322,8 +323,9 @@ def main():
         for mode, personal in (("personal", True), ("cross_speaker", False)):
             for k in ((1, 3, 5) if personal else (1, 3)):
                 r[f"{mode}_{k}shot_encoder"] = few_shot(segs, enc, mean, std, k, personal, use_dtw=False)
-                r[f"{mode}_{k}shot_dtw"] = few_shot(segs, enc, mean, std, k, personal, use_dtw=True, max_queries=250)
-                print(name, mode, k, "encoder", r[f"{mode}_{k}shot_encoder"], "dtw", r[f"{mode}_{k}shot_dtw"], flush=True)
+                if not args.skip_dtw:
+                    r[f"{mode}_{k}shot_dtw"] = few_shot(segs, enc, mean, std, k, personal, use_dtw=True, max_queries=250)
+                print(name, mode, k, "encoder", r[f"{mode}_{k}shot_encoder"], "dtw", r.get(f"{mode}_{k}shot_dtw"), flush=True)
         results[name] = r
 
     if miracl_phrases and miracl_words:

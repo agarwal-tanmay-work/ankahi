@@ -69,7 +69,7 @@ def main() -> None:
             print(spk, "done already", flush=True)
             continue
         z = zipfile.ZipFile(os.path.join(grid_dir, f"{spk}.zip"))
-        names = sorted(n for n in z.namelist() if n.lower().endswith(".mpg"))[:per]
+        names = sorted(n for n in z.namelist() if n.lower().endswith(".mpg") and "__MACOSX" not in n and not os.path.basename(n).startswith("._"))[:per]
         feats, started, lost = {}, time.time(), 0
         for i, name in enumerate(names):
             vid = os.path.splitext(os.path.basename(name))[0]

@@ -13,7 +13,8 @@ for (const f of files) {
   const items = JSON.parse(readFileSync(join(dir, f), "utf8"));
   const fallbackBy = f.replace(/\.json$/, "");
   for (const x of items) {
-    if (!x?.phraseId || !Array.isArray(x.frames) || x.frames.length < 8) continue;
+    // Only v2 recordings (110 numbers per frame) work with the current lip engine.
+    if (!x?.phraseId || !Array.isArray(x.frames) || x.frames.length < 6 || x.frames[0]?.length !== 110) continue;
     all.push({ phraseId: x.phraseId, frames: x.frames, by: x.by || fallbackBy });
   }
 }

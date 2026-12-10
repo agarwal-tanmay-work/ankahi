@@ -24,7 +24,8 @@ let starter: Example[] | null = null;
 export async function getStarterExamples(): Promise<Example[]> {
   if (!starter) {
     try {
-      starter = (await (await fetch("/starter-examples.json")).json()) as Example[];
+      // Other people's examples: marked so the patient's own examples count double.
+      starter = ((await (await fetch("/starter-examples.json")).json()) as Example[]).map((e) => ({ ...e, by: "starter" }));
     } catch {
       starter = [];
     }

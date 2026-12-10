@@ -1,35 +1,55 @@
-# HeisenHertz · Round 2: what to do today (deadline 30 Nov, 11:59 pm IST)
+# HeisenHertz · Finale checklist (13 Dec, Scaler campus, Bengaluru)
 
-The code, lip model, deck and docs are done and pushed. Four things are left, and only people can do them.
+The full pitch, demo runbook and judge Q&A are in [`FINALE.md`](FINALE.md). This is the to-do list, in order.
 
-## 1. Sarvam key (done on Tanmay's laptop: it is in `ankahi/.env`)
-- Get a key at dashboard.sarvam.ai.
-- In the `ankahi` folder, copy `.env.example` to `.env`, open `.env` in Notepad, paste the key after `SARVAM_API_KEY=`, and save.
-- **Never** paste the key into chat, GitHub or the video. `.env` is ignored by git.
-- Optional: `ANTHROPIC_API_KEY` for smarter answer ranking. Without it, the built-in keyword ranking works.
+## 1. Get the latest version (everyone, 5 minutes)
+- Live: https://ankahi-voice.vercel.app (use Chrome).
+- Or locally: `git pull`, then `docker compose up --build` and open http://localhost:8080 (or `$env:ANKAHI_PORT=8090; docker compose up --build` on Tanmay's laptop).
 
-## 2. Run it and try it (10 minutes)
-- On Tanmay's laptop port 8080 is used by another project, so run `$env:ANKAHI_PORT=8090; docker compose up --build` and open http://localhost:8090 in Chrome. (On other machines plain `docker compose up --build` and http://localhost:8080.)
-- Setup should say "Face found", "12 words ready" and, with the key, "Ready" for Indian voices.
-- Start → Ankahi is quiet. Ask a question on the nurse panel (second window) → the yellow "Watching the lips" bar appears → mouth **Paani** slowly with no sound → it speaks.
-- If it misses: sit closer, light your face from the front, mouth more slowly and bigger. The small grey picture under the camera should show your lips filling it.
+## 2. Try it with your own face (Patient teammate, 10 minutes, the most important step)
+1. **Setup:** Hindi → Tamil. Check that the camera says "Face found" and that "Lip reading engine" shows **Ready**.
+2. **Teach:** type your name → **Teach in 60 seconds**. Mouth silently, slowly, the same way each time, and keep still for a moment before and after.
+3. **Test accuracy:** note the result (for example "first guess 9/10"). If a phrase misses, record it 2 more times with **Record** in the table.
+4. **Patient** screen → **Patient wants to say something** → mouth "Paani". It should say the Tamil sentence.
 
-## 3. Record the video (60–90 minutes)
-- Follow `docs/video-script.md`. Keep it under 3:00 and upload to YouTube as **unlisted**.
-- Real interactions only. If a take fails, record it again.
+**If accuracy is poor:** add light in front of the face, sit 50–70 cm away, mouth bigger and slower, and record 2 more takes of the confused phrases.
 
-## 4. Submit (lead: Tanmay, 10 minutes, before 11 pm to be safe)
-- Dashboard → Round 2 → extension of my Round 1 idea → name "Ankahi" → theme Healthcare access → state.
-- Fill in the GitHub link https://github.com/agarwal-tanmay-work/ankahi, the YouTube link and the deck `docs/Ankahi-pitch-deck.pdf`.
-- Tick the boxes → Submit.
-- Watch your email for a minute. If a link check fails, the submission returns to draft: fix it and submit again.
+## 3. The patient's own voice (Patient teammate, 5 minutes)
+**Setup → The patient's own voice:**
+1. **Record 15 seconds:** read the paragraph aloud.
+2. **Consent:** tick the box.
+3. **Create the voice.**
+4. **Prepare all answers in this voice:** about 3–5 minutes; every answer is checked automatically.
+5. **Check:** the patient screen now answers in your own voice.
 
-## Optional
-- Live link (small bonus): deploy the Docker image to Render or Railway (HTTPS is needed for the camera). Skip it if time is short.
+## 4. The nurse's phone (Nurse teammate, 5 minutes)
+1. On the patient screen, **Pair the nurse's phone** → scan the QR code with your phone camera → the nurse panel opens and says "Paired".
+2. Turn the ringer and vibration on. **Hold to ask out loud** on the phone: the question appears on the laptop.
+3. Mouth "Saans" on the laptop: the phone buzzes with the urgent alert.
+4. Test on a **phone hotspot** too; venue Wi-Fi sometimes blocks things.
 
-## Saved for the finale (13 Dec)
-- Hindi and Tamil lip data from volunteers.
-- Muscle-sensor necklace (Upside Down Labs BioAmp).
-- The patient's own voice from old voice notes.
-- Android app.
-- A real-patient test with a speech therapist.
+## 5. Rehearse (everyone, twice a day)
+- Follow `FINALE.md`: a 3-minute pitch with the live demo in the middle. Time it.
+- Practise the failure moves: three cards appear → blink or tap; the phone is silent → Nurse tab on the laptop.
+- Read the judge Q&A aloud and answer each question in two sentences.
+
+## 6. Real voices from the field (optional, very valuable)
+- If anyone knows a nurse, ENT doctor, speech therapist or someone who has cared for a laryngectomy or ICU patient, call them today. Show the live link and ask:
+  - how do voiceless patients communicate on your ward;
+  - what goes wrong;
+  - would you use this?
+- With their permission, quote them in the pitch: "Sister X, ICU nurse at Y: …". **Only real quotes.**
+
+## 7. Hindi lip data (optional, if time)
+1. Ask 5–10 friends to Teach (**Record all phrases × 5**, about 15 minutes each, silent).
+2. Each person presses **Export my examples**.
+3. Put the files in `data/raw/` and run `npm run merge-examples`, then `npm run evaluate`.
+4. The numbers it prints are real Hindi results: "after practice" and "new patient". Add them to the pitch.
+
+## Packing list
+- Laptop and charger.
+- Phone and charger.
+- HDMI / USB-C adapter.
+- Small speaker.
+- A printed copy of FINALE.md.
+- Open the live link once on the laptop beforehand so it is cached for offline use.

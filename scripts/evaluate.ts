@@ -1,38 +1,51 @@
-// Honest accuracy numbers for the deck and video.
-//   npm run evaluate
-// Leave-one-person-out: every example is classified using ONLY other people's
-// examples, which is what a brand-new patient experiences on first use.
-// Personal: every example is classified using the same person's other
-// examples, which is what a patient sees after a short practice.
+// Honest accuracy numbers on your own recordings (Teach -> Export, then npm run merge-examples).
+//   npm run evaluate [-- path/to/examples.json]
+// For every example, Ankahi tries to recognise it from:
+//   - "After a minute of practice": the same person's other examples (personal, few-shot)
+//   - "New patient": only other people's examples
+// using the pre-trained lip encoder (public/model/lipenc.*), with the older DTW method alongside.
 import { readFileSync } from "node:fs";
-import { classify } from "../src/lib/lips";
+import { buildEncoder, classifyWithEncoder, isV2 } from "../src/lib/lipencoder";
+import { readWithDtw } from "../src/lib/lipreader";
 import { topN } from "../src/lib/ranking";
 import type { Example } from "../src/lib/types";
 
-const data = JSON.parse(readFileSync("public/starter-examples.json", "utf8")) as Example[];
+const file = process.argv[2] ?? "public/starter-examples.json";
+const data = (JSON.parse(readFileSync(file, "utf8")) as Example[]).filter(isV2);
 if (data.length < 20) {
-  console.log(`Only ${data.length} examples. Record more with the Teach screen, then npm run merge-examples.`);
+  console.log(`Only ${data.length} v2 examples in ${file}. Record more with the Teach screen (Export), then npm run merge-examples.`);
   process.exit(0);
 }
-const people = [...new Set(data.map((x) => x.by ?? "unknown"))];
+const meta = JSON.parse(readFileSync("public/model/lipenc.json", "utf8"));
+const bin = readFileSync("public/model/lipenc.bin");
+const enc = buildEncoder(meta, new Float32Array(bin.buffer, bin.byteOffset, bin.byteLength / 4));
+const who = (x: Example) => x.by ?? "unknown";
+const people = [...new Set(data.map(who))];
 
-function score(pool: (x: Example, i: number) => Example[]) {
-  let n = 0, top1 = 0, top3 = 0;
+function score(pool: (x: Example, i: number) => Example[], method: "encoder" | "dtw") {
+  let n = 0;
+  let top1 = 0;
+  let top3 = 0;
   data.forEach((x, i) => {
     const others = pool(x, i);
     if (!others.some((o) => o.phraseId === x.phraseId)) return;
-    const guess = topN(classify(x.frames, others), 3);
+    const scores = method === "encoder" ? classifyWithEncoder(enc, x.frames, others).scores : readWithDtw(x.frames, others);
+    const guess = topN(scores, 3);
     n++;
     if (guess[0] === x.phraseId) top1++;
     if (guess.includes(x.phraseId)) top3++;
   });
-  return { tested: n, top1: n ? `${((100 * top1) / n).toFixed(1)}%` : "-", top3: n ? `${((100 * top3) / n).toFixed(1)}%` : "-" };
+  const p = (k: number) => (n ? `${((100 * k) / n).toFixed(1)}%` : "-");
+  return { tested: n, "first guess": p(top1), "top three": p(top3) };
 }
 
-const phrasesCovered = new Set(data.map((x) => x.phraseId)).size;
-console.log(`${data.length} examples, ${people.length} people, ${phrasesCovered} phrases (chance = ${(100 / phrasesCovered).toFixed(1)}%)`);
+const phrases = new Set(data.map((x) => x.phraseId)).size;
+console.log(`${data.length} examples, ${people.length} people, ${phrases} phrases (chance = ${(100 / phrases).toFixed(1)}%)`);
+const personal = (x: Example, i: number) => data.filter((o, j) => j !== i && who(o) === who(x));
+const newPatient = (x: Example) => data.filter((o) => who(o) !== who(x));
 console.table({
-  "New patient (other people's examples only)": score((x) => data.filter((o) => (o.by ?? "unknown") !== (x.by ?? "unknown"))),
-  "After practice (own other examples only)": score((x, i) => data.filter((o, j) => j !== i && (o.by ?? "unknown") === (x.by ?? "unknown"))),
-  "Everything except this example": score((_, i) => data.filter((_, j) => j !== i)),
+  "After practice, encoder": score(personal, "encoder"),
+  "After practice, DTW (old)": score(personal, "dtw"),
+  "New patient, encoder": score(newPatient, "encoder"),
+  "New patient, DTW (old)": score(newPatient, "dtw"),
 });

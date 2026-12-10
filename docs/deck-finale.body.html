@@ -1,0 +1,269 @@
+
+<!-- 1 · Title -->
+<section class="slide">
+  <div class="eyebrow">00  |  ANKAHI · FINALE</div>
+  <div style="position:absolute;left:0.6in;top:1.05in;width:7.1in">
+    <h1>Ankahi <span lang="hi" style="color:var(--forest)">अनकही</span></h1>
+    <p style="font-size:17pt;line-height:1.35;margin-top:14px">A voice for hospital patients who cannot make a sound. The nurse asks out loud; the patient silently mouths, whispers or blinks; Ankahi answers aloud in the nurse's language, in the patient's own voice.</p>
+  </div>
+  <svg viewBox="0 0 420 300" style="position:absolute;right:0.6in;top:0.95in;width:4.6in" font-family="Georgia">
+    <rect x="0" y="0" width="420" height="300" rx="16" fill="#1E293B"/>
+    <g fill="none" stroke="#E0A030" stroke-width="3">
+      <path d="M70 150 Q120 110 165 132 Q190 126 210 132 Q255 110 300 150 Q255 200 185 206 Q115 200 70 150 Z"/>
+      <path d="M100 150 Q150 140 185 148 Q220 140 270 150 Q220 168 185 170 Q150 168 100 150 Z"/>
+    </g>
+    <g fill="#E0A030">
+      <circle cx="70" cy="150" r="4"/><circle cx="300" cy="150" r="4"/><circle cx="120" cy="122" r="4"/><circle cx="165" cy="132" r="4"/><circle cx="210" cy="132" r="4"/>
+      <circle cx="255" cy="122" r="4"/><circle cx="120" cy="190" r="4"/><circle cx="185" cy="206" r="4"/><circle cx="250" cy="190" r="4"/><circle cx="185" cy="148" r="3"/><circle cx="185" cy="170" r="3"/>
+    </g>
+    <text x="30" y="46" font-size="16" fill="#A9C1AE">silent lips: "Paani"</text>
+    <text x="30" y="262" font-size="21" fill="#FFFFFF" lang="ta">எனக்கு தண்ணீர் வேண்டும்</text>
+    <text x="30" y="284" font-size="13" fill="#A9C1AE">spoken to the Tamil nurse, in the patient's own voice</text>
+  </svg>
+  <div class="cols3" style="position:absolute;left:0.6in;right:0.6in;top:4.45in;bottom:0.75in">
+    <div class="card accent"><div class="label">Throat cancers, India</div><div class="stat" style="font-size:44pt">~70,000</div><p class="small">new larynx + hypopharynx cancers a year (GLOBOCAN 2024)</p></div>
+    <div class="card"><div class="label">Voiceless ICU patients</div><div class="stat" style="font-size:44pt">2–5 lakh</div><p class="small">alert on a breathing tube, every year (our estimate)</p></div>
+    <div class="card warn"><div class="label">Lip-reading products in Indian languages</div><div class="stat" style="font-size:44pt">0</div><p class="small">the UK's English-only SRAVI closed in 2024</p></div>
+  </div>
+  <div class="foot"><span>Team HeisenHertz · Scaler × Wispr Flow "India Runs on Voice" · Healthcare access</span><span>ankahi-voice.vercel.app</span></div>
+</section>
+
+<!-- 2 · Problem -->
+<section class="slide">
+  <div class="eyebrow">01  |  PROBLEM</div>
+  <h2>Awake, alert, unheard</h2>
+  <p class="lead">Patients who think clearly cannot say "it hurts", and in Indian hospitals the nurse often speaks a different language.</p>
+  <div class="body">
+    <div class="cols3">
+      <div class="card accent">
+        <div class="label">Who</div>
+        <ul>
+          <li><b>After a laryngectomy:</b> lips and jaw move, no voice, for life.</li>
+          <li><b>In the ICU on a breathing tube:</b> alert but voiceless for days or weeks.</li>
+          <li><b>After surgery or stroke:</b> only a whisper.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="label">How they communicate today</div>
+        <ul>
+          <li>Paper and picture boards: slow; many are too weak, or cannot read.</li>
+          <li>Electrolarynx: robotic, needs a hand, ₹10–50k.</li>
+          <li class="warn-text">Nurses guess. Pain goes unreported.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="label">Why India is harder</div>
+        <ul>
+          <li>Four southern states supply about <b>46%</b> of India's nurses (Rajya Sabha reply, Jul 2026): the patient and nurse often share no language.</li>
+          <li>Only <b>9.7%</b> of Indian ICUs keep one nurse per patient (ININ-2018 survey): no time to decode a chart.</li>
+        </ul>
+      </div>
+    </div>
+    <p>Voicelessness ranks among the most distressing ICU experiences, alongside thirst, breathlessness and pain (Brambilla et al., <i>Nursing in Critical Care</i>, 2025).</p>
+  </div>
+  <div class="foot"><span>Ankahi · अनकही</span><span>02</span></div>
+</section>
+
+<!-- 3 · Who it is for -->
+<section class="slide">
+  <div class="eyebrow">02  |  WHO IT IS FOR</div>
+  <h2>Market size</h2>
+  <p class="lead">Lakhs of patients a year in India's ICUs and head-and-neck cancer wards need to be understood many times a day.</p>
+  <div class="body">
+    <div class="cols" style="grid-template-columns: 1.35fr 1fr">
+      <div class="card accent" style="justify-content:flex-start">
+        <div class="label">Alert, voiceless ICU patients a year in India · our estimate</div>
+        <div style="flex:1;min-height:0;margin-top:6px">{{FUNNEL}}</div>
+        <p class="small">Sources: ICU beds, Kapoor et al. 2020; INDICAPS-II (132 Indian ICUs, 2021); Happ et al., Heart &amp; Lung 2015.</p>
+      </div>
+      <div style="display:grid;grid-template-rows:1fr 1fr;gap:0.2in">
+        <div class="card"><div class="label">Throat cancers · India</div><div class="stat">~70,000</div><p class="small">a year: larynx 35,169 + hypopharynx 35,489 (GLOBOCAN 2024, IARC). Head and neck is 25.7% of cancers in Indian men (Bagal et al. 2023)</p></div>
+        <div class="card"><div class="label">Beyond cancer</div><div class="stat">12 million</div><p class="small">strokes a year worldwide (WSO 2025); slurred speech in 20–42% of survivors (BMC Neurology 2022)</p></div>
+      </div>
+    </div>
+    <p><b>First users:</b> ICUs and head-and-neck cancer wards in India; then home use after discharge.</p>
+  </div>
+  <div class="foot"><span>Ankahi · अनकही</span><span>03</span></div>
+</section>
+
+<!-- 4 · Solution -->
+<section class="slide">
+  <div class="eyebrow">03  |  SOLUTION</div>
+  <h2>One voice, every way in</h2>
+  <p class="lead">Ankahi works with whatever voice a patient has left and always answers out loud, in the nurse's language and the patient's own voice.</p>
+  <div class="body">
+    {{FLOW}}
+    <div class="cols">
+      <table>
+        <tr><th style="width:34%">Patient can…</th><th>Ankahi uses</th></tr>
+        <tr><td>move the lips, no sound</td><td>on-device lip reading: a pre-trained lip encoder that learns this patient from 3 examples per phrase</td></tr>
+        <tr><td>whisper</td><td>hands-free whisper detection or Wispr Flow's whisper mode; Sarvam speech-to-text</td></tr>
+        <tr><td>only move the eyes</td><td>answers light up; a half-second blink picks; raised eyebrows = "I want to say something"</td></tr>
+      </table>
+      <div class="card accent">
+        <div class="label">New for the finale</div>
+        <ul>
+          <li><b>The patient's own voice</b>, cloned from 15 seconds (Sarvam), every answer checked by speech recognition.</li>
+          <li><b>The nurse's phone:</b> scan a QR code; urgent alerts buzz, end-to-end encrypted.</li>
+          <li><b>Pain level</b> answers and patient-initiated calls.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Ankahi · अनकही</span><span>04</span></div>
+</section>
+
+<!-- 5 · Live demo -->
+<section class="slide">
+  <div class="eyebrow">04  |  LIVE DEMO</div>
+  <h2>Watch it, live</h2>
+  <p class="lead">A teammate plays a patient with no voice; another plays the nurse with her phone. Nothing is pre-recorded.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:6%">#</th><th style="width:44%">What happens</th><th>What it shows</th></tr>
+      <tr><td class="num">1</td><td>The nurse asks out loud from her phone: "Aapko kya chahiye?"</td><td>Voice-first: no forms; the question narrows the likely answers</td></tr>
+      <tr><td class="num">2</td><td>The patient silently mouths "Paani"</td><td>Live lip contour; "how Ankahi decided": lips × question</td></tr>
+      <tr><td class="num">3</td><td>Ankahi says "எனக்கு தண்ணீர் வேண்டும்" in the patient's own voice</td><td>Mouthed in Hindi, heard in Tamil, in his voice</td></tr>
+      <tr><td class="num">4</td><td>The patient raises his eyebrows, then mouths "Saans"</td><td>Patient-initiated; urgent alert buzzes on the nurse's phone (encrypted)</td></tr>
+      <tr><td class="num">5</td><td>"Choose by blinking": a long blink picks a card</td><td>Works even when the lips can't move</td></tr>
+    </table>
+    <p>Try it: <b>ankahi-voice.vercel.app</b> · Code: github.com/agarwal-tanmay-work/ankahi · Starts with one command, no keys: <code>docker compose up</code></p>
+  </div>
+  <div class="foot"><span>Ankahi · अनकही</span><span>05</span></div>
+</section>
+
+<!-- 6 · Technology -->
+<section class="slide">
+  <div class="eyebrow">05  |  TECHNOLOGY</div>
+  <h2>How it works</h2>
+  <p class="lead">A lip encoder pre-trained on 100+ real speakers learns each patient in a minute, and the nurse's question does half the work.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:23%">Step</th><th>How</th><th style="width:20%">Runs</th></tr>
+      <tr><td>Face and lips</td><td>Google MediaPipe Face Landmarker: 43 lip/chin landmarks aligned to the eyes + 24 mouth blendshapes, every frame</td><td>Browser, offline</td></tr>
+      <tr><td>Lip encoder</td><td>Our temporal CNN, pre-trained with a cosine-margin loss on full-face video of {{TRAIN_SPEAKERS}} speakers (GRID, CC BY 4.0; CREMA-D, ODbL), using features identical to the browser's</td><td>Browser, plain TypeScript</td></tr>
+      <tr><td>Few-shot per patient</td><td>3 silent examples per phrase become prototypes; a new segment is matched by cosine similarity; far from all = "unsure"</td><td>Browser</td></tr>
+      <tr><td>Question-aware fusion</td><td>lip probability × how well each answer fits the nurse's question (Claude, or an offline ranker)</td><td>Browser / cloud</td></tr>
+      <tr><td>Voice</td><td>Sarvam speech-to-text and voices; the patient's own voice by Sarvam voice cloning, each phrase checked by speech recognition</td><td>Cloud, cached on device</td></tr>
+      <tr><td>Nurse's phone</td><td>AES-GCM end-to-end encrypted messages through an open-source relay (ntfy); the key lives only in the pairing QR code</td><td>Phone + relay</td></tr>
+    </table>
+    <p class="small">Built by voice with Wispr Flow. Every model is checked equal between Python training and the browser; CI runs 146 checks on each push.</p>
+  </div>
+  <div class="foot"><span>Ankahi · अनकही</span><span>06</span></div>
+</section>
+
+<!-- 7 · Evidence -->
+<section class="slide">
+  <div class="eyebrow">06  |  EVIDENCE</div>
+  <h2>Tested honestly</h2>
+  <p class="lead">On people and phrases it never saw in training, Ankahi's new lip encoder is far more accurate than our previous method.</p>
+  <div class="body">
+    <div class="cols" style="grid-template-columns: 1.25fr 1fr">
+      <div class="card accent" style="justify-content:flex-start">
+        <div class="label">Unseen speakers, unseen phrases (MIRACL-VC1) · 3 silent-style examples per phrase</div>
+        <div style="flex:1;min-height:0">{{CHART}}</div>
+        <p class="small">Benchmark: MIRACL-VC1, 15 speakers, 10 phrases + 10 words (research use). Previous method = dynamic time warping, what Ankahi used before.</p>
+      </div>
+      <div style="display:grid;grid-template-rows:repeat(3,1fr);gap:0.18in">
+        <div class="card"><div class="label">Live, in a real browser</div><p><b>{{E2E}}</b> held-out sentences recognised first try: real faces through a fake camera, the app's own code end to end.</p></div>
+        <div class="card"><div class="label">Own voice, verified</div><p><b>36 of 36</b> answers rendered in a cloned voice passed a speech-recognition check before saving.</p></div>
+        <div class="card"><div class="label">Reference</div><p>SRAVI (UK, 14 ICU patients): 75% first guess, 86% top three (Critical Care 2023). Ankahi adds the nurse's question and a blink to confirm.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Ankahi · अनकही</span><span>07</span></div>
+</section>
+
+<!-- 8 · Landscape -->
+<section class="slide">
+  <div class="eyebrow">07  |  LANDSCAPE</div>
+  <h2>Who else, and the gap</h2>
+  <p class="lead">No product reads silent lips in Indian languages, answers in the nurse's language, or uses the patient's own voice.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:22%">Product</th><th>What it does</th><th style="width:18%">Languages</th><th style="width:20%">Status / price</th></tr>
+      <tr><td>SRAVI (Liopa, UK)</td><td>Hospital lip reading of fixed phrases</td><td>English</td><td class="warn-text">Maker in liquidation, 2024</td></tr>
+      <tr><td>Voiceitt</td><td>Recognises atypical speech (needs sound)</td><td>English</td><td>$499.99/yr</td></tr>
+      <tr><td>Whispp</td><td>Whisper → natural voice (needs a whisper)</td><td>European</td><td>Pivoting to phone makers</td></tr>
+      <tr><td>Avaz, Jellow</td><td>Tap-based picture/phrase boards</td><td>Indian languages</td><td>₹2,999/yr; free tier</td></tr>
+      <tr><td>Electrolarynx; eye-gaze devices</td><td>Robotic voice; gaze typing hardware</td><td>Any / many</td><td>₹10–50k; ₹6–12 lakh</td></tr>
+      <tr><td><b>Ankahi</b></td><td><b>Silent lips, whisper or blinks → spoken answer, question-aware, own voice, nurse's phone</b></td><td><b>Hindi, Tamil, English</b></td><td><b>Browser on any phone; free for government hospitals</b></td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Ankahi · अनकही</span><span>08</span></div>
+</section>
+
+<!-- 9 · Dependencies -->
+<section class="slide">
+  <div class="eyebrow">08  |  DEPENDENCIES</div>
+  <h2>Dependencies and fallbacks</h2>
+  <p class="lead">Paid services only make Ankahi better; lip reading, blinks and the phrase bank keep working when any of them stops.</p>
+  <div class="body">
+    <table>
+      <tr><th style="width:16%">Dependency</th><th style="width:22%">Used for</th><th style="width:26%">Cost / risk</th><th>If it gets costly or stops</th></tr>
+      <tr><td>Sarvam AI</td><td>Speech-to-text, voices, translation, voice cloning</td><td>~₹2–3 per 1,000 characters; models get retired</td><td>Auto-fallback to a newer voice model; cached phrase audio; browser voice; open models (AI4Bharat IndicF5)</td></tr>
+      <tr><td>Google MediaPipe</td><td>Face and lip tracking</td><td>Free, Apache 2.0</td><td>Ships inside the app; offline</td></tr>
+      <tr><td>ntfy relay</td><td>Nurse's phone alerts</td><td>Free, open source; public server rate limits</td><td>Hospital runs its own ntfy; same-device mode always works</td></tr>
+      <tr><td>Claude (optional)</td><td>Ranking answers to free-form questions</td><td>Per token</td><td>Offline keyword ranker (Hindi, Tamil, English)</td></tr>
+      <tr><td>Wispr Flow</td><td>Whisper typing; how we build</td><td>Patient needs Flow installed</td><td>Built-in whisper detection</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Ankahi · अनकही</span><span>09</span></div>
+</section>
+
+<!-- 10 · Launch plan -->
+<section class="slide">
+  <div class="eyebrow">09  |  LAUNCH PLAN</div>
+  <h2>Go-to-market</h2>
+  <p class="lead">Start with one cancer ward and one ICU, prove it with nurses and speech therapists, then grow into homes and more languages.</p>
+  <div class="body">
+    <div class="cols">
+      <div class="card accent">
+        <div class="label">First 90 days</div>
+        <ul>
+          <li><b>Pilot:</b> one head-and-neck cancer ward + one ICU, 30 voiceless patients, 4 weeks, against paper boards. Targets: a need understood in under 10 s; 80% right first time or after one confirmation.</li>
+          <li><b>Voice banking before surgery:</b> speech therapists record the patient's voice in the pre-op visit (the practice RCSLT recommends).</li>
+          <li><b>Free for government hospitals</b> on any Android phone in Chrome.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="label">How it grows</div>
+        <ul>
+          <li><b>Revenue:</b> private hospitals pay per bed (managed voices, dashboards); CSR funds government wards.</li>
+          <li><b>Home use:</b> the same app on the family's phone after discharge.</li>
+          <li><b>Data flywheel:</b> consented examples from every ward improve the encoder for the next patient.</li>
+          <li><b>More languages</b> through Sarvam's Indian languages.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Ankahi · अनकही</span><span>10</span></div>
+</section>
+
+<!-- 11 · Roadmap and ask -->
+<section class="slide">
+  <div class="eyebrow">10  |  ROADMAP</div>
+  <h2>What's next, and our ask</h2>
+  <p class="lead">Next we gather Hindi and Tamil lip data with consent, run a clinical pilot, and add a muscle-sensor necklace for patients on oxygen masks.</p>
+  <div class="body">
+    <div class="cols">
+      <div class="card">
+        <ul>
+          <li><b>Hindi and Tamil lip data</b> from consented volunteers through the Teach screen.</li>
+          <li><b>Clinical pilot</b> with a speech therapist present.</li>
+          <li><b>Muscle-sensor necklace:</b> open-source BioAmp sensors read jaw and throat muscles, under a mask and in the dark.</li>
+          <li><b>Android app</b> and more Indian languages.</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <p class="quote">"Wispr Flow turns speech into text for people who can talk. Ankahi gives a voice to people who cannot make a sound."</p>
+        <p style="margin-top:14px"><span class="label">We're looking for</span><br>hospital and speech-therapy partners for a pilot.</p>
+        <p style="margin-top:8px"><span class="label">Try it</span><br><code>ankahi-voice.vercel.app</code></p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Team HeisenHertz</span><span>11</span></div>
+</section>
+
+</body>
+</html>

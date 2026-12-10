@@ -92,7 +92,9 @@ def fetch_speaker(out_dir: str, per: int, spk: str) -> None:
             return
         url = URL.format(spk)
         size = total_size(url)
-        entries = sorted((e for e in central_directory(url, size) if e[0].lower().endswith(".mpg")), key=lambda e: e[1])[:per]
+        # Skip macOS resource-fork stubs (__MACOSX/._name.mpg): they are not videos.
+        real = [e for e in central_directory(url, size) if e[0].lower().endswith(".mpg") and "__MACOSX" not in e[0] and not os.path.basename(e[0]).startswith("._")]
+        entries = sorted(real, key=lambda e: e[1])[:per]
         start, last = entries[0][1], entries[-1]
         end = last[1] + 30 + len(last[0].encode()) + 512 + last[2]
         t0 = time.time()

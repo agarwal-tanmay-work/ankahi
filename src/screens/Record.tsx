@@ -75,9 +75,17 @@ export function Record() {
     return frames;
   };
 
+  /** The face model can take a few seconds to load: wait for a face instead of failing at once. */
+  const waitForFace = async (ms = 8000) => {
+    const until = Date.now() + ms;
+    if (!faceSeen.current) setPrompt("Looking for your face…");
+    while (!faceSeen.current && Date.now() < until) await wait(200);
+    return faceSeen.current;
+  };
+
   const run = async (list: Phrase[], reps: number) => {
     if (busy) return;
-    if (!faceSeen.current) return setPrompt("No face found. Face the camera first.");
+    if (!(await waitForFace())) return setPrompt("No face found. Face the camera, with light on your face.");
     setBusy(true);
     try {
       for (const p of list) {
@@ -96,7 +104,7 @@ export function Record() {
 
   const testAccuracy = async (rounds = 10) => {
     if (busy) return;
-    if (!faceSeen.current) return setPrompt("No face found. Face the camera first.");
+    if (!(await waitForFace())) return setPrompt("No face found. Face the camera, with light on your face.");
     const all = await getAllExamples();
     const known = phrases.filter((p) => all.some((x) => x.phraseId === p.id && isV2(x)));
     if (known.length < 3) return setPrompt("Teach at least 3 phrases first.");
@@ -176,6 +184,12 @@ export function Record() {
         <p className={`prompt ${prompt ? "" : "idle"}`} aria-live="assertive">
           {prompt || "Choose how much to teach. Each phrase takes about 4 seconds."}
         </p>
+
+        <ul className="tips">
+          <li>Face the camera, with light on your face. Keep your lips still for a moment before and after.</li>
+          <li>Mouth each phrase slowly and clearly, with no sound, the same way each time.</li>
+          <li>Three takes per phrase is enough. Each phrase is then recognised from the patient's own lips.</li>
+        </ul>
 
         <div className="row">
           <button className="btn lg" disabled={busy} onClick={() => run(phrases.filter((p) => QUICK.includes(p.id)), 3)}>
