@@ -1,4 +1,4 @@
-import { CameraOff, CircleAlert, Ear, Eye, Hand, HeartHandshake, Hourglass, Mic, MicVocal, ScanFace, Stethoscope, Volume2 } from "lucide-react";
+import { CameraOff, CircleAlert, Ear, Eye, Hand, HeartHandshake, Hourglass, Mic, MicVocal, ScanFace, Sparkles, Stethoscope, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { go } from "../App";
 import { PairNurse } from "../components/PairNurse";
@@ -13,6 +13,7 @@ import { loadLipReader, prepareExamples, readLips, UNSURE_BELOW } from "../lib/l
 import { Segmenter } from "../lib/lips";
 import { loadLipWord, wordScores, type LipWordModel } from "../lib/lipword";
 import { matchPhrase, MATCH_THRESHOLD, similarity, soundsUrgent } from "../lib/match";
+import { examplesFor, GUEST, GUEST_PHRASES, phrasesTaught } from "../lib/people";
 import { loadPhrases } from "../lib/phrases";
 import { defaultRanking, fromRanking, fuse, keywordRanking, mayAutoSpeak, normalise, topN, understands, urgentFromLips } from "../lib/ranking";
 import { QuestionRecorder } from "../lib/recorder";
@@ -20,8 +21,9 @@ import { loadSettings } from "../lib/settings";
 import { chime, speak } from "../lib/speech";
 import { writtenIn } from "../lib/script";
 import { getAllExamples } from "../lib/store";
+import { holdHandlers } from "../lib/hold";
 import { useWakeLock } from "../lib/wakelock";
-import type { Category, Example, Lang, Phrase, Scores } from "../lib/types";
+import { LANG_LABEL, type Category, type Example, type Lang, type Phrase, type Scores } from "../lib/types";
 import { useFace } from "../lib/useFace";
 import { WhisperListener } from "../lib/vad";
 
@@ -59,6 +61,11 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   const settings = useRef(loadSettings()).current;
   const P = settings.patientLang;
   const N = settings.nurseLang;
+  // "#/patient?try=1": a visitor who just taught three answers ("Try it with your own face").
+  // The bedside reads one person's lips at a time: the guest's now, the patient's otherwise.
+  const tryMode = /[?&]try=1/.test(window.location.hash);
+  const whoseLips = tryMode ? GUEST : localStorage.getItem("ankahi-by") ?? "";
+  const [taughtCount, setTaughtCount] = useState(0);
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<Mode>("listening");
   const [options, setOptions] = useState<string[]>([]);
@@ -177,7 +184,8 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       const [ph, ex, model] = await Promise.all([loadPhrases(), getAllExamples(), loadLipWord(), loadLipReader()]);
       e.model = model;
       e.phrases = ph;
-      e.examples = ex.filter(isV2);
+      e.examples = examplesFor(ex.filter(isV2), whoseLips);
+      setTaughtCount(phrasesTaught(e.examples));
       e.urgentIds = new Set(ph.filter((p) => p.urgent).map((p) => p.id));
       void getHealth().then((h) => (e.llm = h.keys.llm)).catch(() => (e.llm = false));
       void prepareExamples(e.examples);
@@ -335,7 +343,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       setEscalate(false);
       const preset = REPLIES.find((r) => r.id === msg.id);
       let text = preset ? preset.text[P] : msg.text;
-      if (!preset && P !== "en") {
+      if (!preset && !writtenIn(msg.text, P)) {
         try {
           text = (await translate(msg.text, P)).text;
         } catch {
@@ -677,6 +685,15 @@ export function Patient({ stage = false }: { stage?: boolean }) {
 
   const { videoRef, state } = useFace(onFrame);
 
+  // A guest try starts the patient's turn as soon as the lip reader and the camera are both up.
+  const tryStarted = useRef(false);
+  useEffect(() => {
+    if (!tryMode || tryStarted.current || !ready || state !== "ready") return;
+    tryStarted.current = true;
+    openWindow("patient");
+    setStatus("Watching your lips. Mouth one of the three, silently.");
+  }, [tryMode, ready, state, openWindow]);
+
   const shown = mode === "listening" ? topN(e.context, 3) : options;
   const scanning = mode !== "listening";
 
@@ -761,7 +778,9 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       <div>
         <span className="nurse-reply-label">The nurse replied</span>
         <b lang={P}>{nurseSays.text}</b>
-        {P !== "en" && nurseSays.en && <small>English: {nurseSays.en}</small>}
+        {nurseSays.en && nurseSays.en !== nurseSays.text && (
+          <small>{writtenIn(nurseSays.en, "en") ? "English" : "In the nurse's words"}: {nurseSays.en}</small>
+        )}
       </div>
     </section>
   );
@@ -865,10 +884,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   const askButton = (
     <button
       className={`btn hold ${recording ? "live-nurse" : ""}`}
-      onPointerDown={() => holdToAsk(true)}
-      onPointerUp={() => holdToAsk(false)}
-      onPointerCancel={() => recording && holdToAsk(false)}
-      onPointerLeave={() => recording && holdToAsk(false)}
+      {...holdHandlers(() => holdToAsk(true), () => holdToAsk(false), recording)}
     >
       <Mic aria-hidden="true" />
       {recording ? "Listening… release to send" : "Hold to ask a question"}
@@ -887,6 +903,20 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     </label>
   );
 
+  const tryEl = tryMode && (
+    <div className="try-banner" role="status">
+      <Sparkles aria-hidden="true" />
+      <span className="grow">
+        <b>Your turn.</b> Mouth {GUEST_PHRASES.map((id) => `“${e.phrases.find((p) => p.id === id)?.mouth ?? id}”`).join(", ")} silently, the way you
+        taught it. Ankahi says it in {LANG_LABEL[N].split(" · ")[0]}.
+      </span>
+      <button className="btn sm" onClick={() => { openWindow("patient"); setStatus("Watching your lips. Mouth one of the three, silently."); }}>
+        Try again
+      </button>
+      <a className="btn quiet sm" href="#/patient">End the try</a>
+    </div>
+  );
+
   if (stage) {
     return (
       <div className="patient stage">
@@ -895,6 +925,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
           {insightEl}
         </div>
         <div className="stage-right">
+          {tryEl}
           {heardEl}
           {escalateEl}
           {replyEl}
@@ -917,9 +948,10 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   return (
     <div className="patient">
       <div className="patient-main">
+        {tryEl}
         {heardEl}
         {escalateEl}
-          {replyEl}
+        {replyEl}
         {statusEl}
         {watchEl}
         {hintEl}
@@ -944,10 +976,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
           )}
           <button
             className={`btn hold ${whisperHeld ? "live" : "secondary"}`}
-            onPointerDown={() => holdToWhisper(true)}
-            onPointerUp={() => holdToWhisper(false)}
-            onPointerCancel={() => whisperHeld && holdToWhisper(false)}
-            onPointerLeave={() => whisperHeld && holdToWhisper(false)}
+            {...holdHandlers(() => holdToWhisper(true), () => holdToWhisper(false), whisperHeld)}
           >
             <Ear aria-hidden="true" />
             {whisperHeld ? "Listening… release to send" : "Hold to whisper"}
@@ -973,10 +1002,15 @@ export function Patient({ stage = false }: { stage?: boolean }) {
             <canvas ref={mouthView} width={64} height={32} aria-label="What the lip model sees" />
             <span>What the lip model sees</span>
           </div>
+          {ready && taughtCount > 0 && (
+            <p className="muted whose">
+              Reading {tryMode ? "your" : whoseLips ? `${whoseLips}'s` : "the patient's"} lips · {taughtCount} answers taught
+            </p>
+          )}
           {!e.examples.length && ready && (
             <p className="hint">
-              <CircleAlert aria-hidden="true" width={14} height={14} style={{ verticalAlign: "-2px" }} /> Teach a few phrases for this
-              patient (Teach screen, about a minute) to turn on personal lip reading.
+              <CircleAlert aria-hidden="true" width={14} height={14} style={{ verticalAlign: "-2px" }} /> No lips taught yet.{" "}
+              <a href="#/record?try=1">Try it with your own face (20 s)</a>, or teach the patient on the Teach screen.
             </p>
           )}
         </section>

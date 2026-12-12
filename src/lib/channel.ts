@@ -304,3 +304,28 @@ export function listen(fn: (msg: Wire) => void): () => void {
 // Earlier versions kept a nurse's single pairing under ROOM_KEY on the nurse device; the bedside
 // screen is the only one that creates its own room now, so nothing to migrate for bedsides.
 if (rooms().length) connect();
+
+/** Live check (Inside screen): publishes a random token to a fresh topic and times how long the
+ *  relay takes to bring it back. Nothing about any patient is sent. */
+export function relayRoundTrip(timeoutMs = 10000): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const topic = `ankahi-check-${b64u(randomBytes(9))}`;
+    const token = b64u(randomBytes(6));
+    const t0 = performance.now();
+    const es = new EventSource(`${RELAY}/${topic}/sse?since=${Math.floor(Date.now() / 1000) - 5}`);
+    const finish = (fn: () => void) => {
+      clearTimeout(timer);
+      es.close();
+      fn();
+    };
+    const timer = setTimeout(() => finish(() => reject(new Error("no reply from the relay"))), timeoutMs);
+    es.onopen = () => void fetch(`${RELAY}/${topic}`, { method: "POST", body: token }).catch(() => {});
+    es.onmessage = (ev) => {
+      try {
+        if ((JSON.parse(ev.data) as { message?: string }).message === token) finish(() => resolve(Math.round(performance.now() - t0)));
+      } catch {
+        /* keepalives */
+      }
+    };
+  });
+}

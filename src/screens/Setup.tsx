@@ -1,4 +1,4 @@
-import { AudioLines, Brain, Camera, CameraOff, Check, CircleAlert, ExternalLink, GraduationCap, Play, ScanFace, Smartphone, UserRoundX } from "lucide-react";
+import { AudioLines, Brain, Camera, CameraOff, Check, CircleAlert, ExternalLink, GraduationCap, Hand, HeartHandshake, Languages, Play, ScanFace, Smartphone, UserRoundX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { go } from "../App";
 import { OwnVoice } from "../components/OwnVoice";
@@ -90,10 +90,31 @@ export function Setup() {
               <Play aria-hidden="true" />
               Start the bedside screen
             </button>
+            <button className="btn secondary lg" onClick={() => { unlockAudio(); window.location.hash = "/record?try=1"; }}>
+              <ScanFace aria-hidden="true" />
+              Try it with your own face (20 s)
+            </button>
             <button className="btn secondary lg nurse-first" onClick={() => window.open("#/nurse", "ankahi-nurse")}>
               <Smartphone aria-hidden="true" />
               Be the nurse
             </button>
+          </div>
+          <div className="why-voice" aria-label="Why voice">
+            <div>
+              <Hand aria-hidden="true" />
+              <b>The nurse's hands are busy.</b>
+              <span>Gloves on, a line in one hand: she asks out loud, from anywhere in the room, from her own phone.</span>
+            </div>
+            <div>
+              <Languages aria-hidden="true" />
+              <b>An answer you hear crosses languages.</b>
+              <span>Mouthed in Hindi, heard in Tamil, across the room. No chart to read, nothing to point at.</span>
+            </div>
+            <div>
+              <HeartHandshake aria-hidden="true" />
+              <b>It is still his own voice.</b>
+              <span>Cloned from 15 seconds recorded before surgery: the patient is heard as himself, not as a machine.</span>
+            </div>
           </div>
         </div>
 

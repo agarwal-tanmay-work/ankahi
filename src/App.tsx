@@ -1,14 +1,15 @@
-import { GraduationCap, MonitorPlay, Moon, Settings2, Stethoscope, Sun, UserRound } from "lucide-react";
+import { Cpu, GraduationCap, MonitorPlay, Moon, Settings2, Stethoscope, Sun, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BrandMark } from "./components/Brand";
+import { Inside } from "./screens/Inside";
 import { Nurse } from "./screens/Nurse";
 import { Patient } from "./screens/Patient";
 import { PermissionHelp } from "./screens/PermissionHelp";
 import { Record } from "./screens/Record";
 import { Setup } from "./screens/Setup";
 
-export type Route = "setup" | "patient" | "stage" | "nurse" | "record" | "permissions";
-const ROUTES: Route[] = ["setup", "patient", "stage", "nurse", "record", "permissions"];
+export type Route = "setup" | "patient" | "stage" | "nurse" | "record" | "inside" | "permissions";
+const ROUTES: Route[] = ["setup", "patient", "stage", "nurse", "record", "inside", "permissions"];
 
 // "#/nurse?room=..." (pairing link) -> "nurse": the query part is not part of the route.
 const routeFromHash = (): Route => {
@@ -24,6 +25,7 @@ const TITLES: Record<Route, string> = {
   stage: "Stage view",
   nurse: "Nurse panel",
   record: "Teach",
+  inside: "Inside Ankahi",
   permissions: "Camera and microphone",
 };
 
@@ -32,16 +34,20 @@ const NAV: { route: Route; label: string; Icon: typeof UserRound }[] = [
   { route: "stage", label: "Stage", Icon: MonitorPlay },
   { route: "nurse", label: "Nurse", Icon: Stethoscope },
   { route: "record", label: "Teach", Icon: GraduationCap },
+  { route: "inside", label: "Inside", Icon: Cpu },
   { route: "setup", label: "Setup", Icon: Settings2 },
 ];
 
 export function App() {
   const [route, setRoute] = useState<Route>(routeFromHash);
+  // The bedside starts afresh when its options change ("#/patient?try=1" <-> "#/patient").
+  const [query, setQuery] = useState(() => window.location.hash.split("?")[1] ?? "");
   const [night, setNight] = useState(() => document.documentElement.dataset.theme === "night");
 
   useEffect(() => {
     const onHash = () => {
       setRoute(routeFromHash());
+      setQuery(window.location.hash.split("?")[1] ?? "");
       window.scrollTo(0, 0); // each screen starts at the top
     };
     window.addEventListener("hashchange", onHash);
@@ -85,10 +91,11 @@ export function App() {
       </header>
       <main>
         {route === "setup" && <Setup />}
-        {route === "patient" && <Patient />}
-        {route === "stage" && <Patient stage />}
+        {route === "patient" && <Patient key={`patient?${query}`} />}
+        {route === "stage" && <Patient stage key={`stage?${query}`} />}
         {route === "nurse" && <Nurse />}
         {route === "record" && <Record />}
+        {route === "inside" && <Inside />}
         {route === "permissions" && <PermissionHelp />}
       </main>
     </div>

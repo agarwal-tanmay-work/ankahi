@@ -1,151 +1,153 @@
-# Ankahi · Finale playbook (13 Dec, Scaler campus, Bengaluru)
+# Ankahi · Finale playbook (Sunday 13 Dec, Scaler campus, Electronic City)
 
-Shortlisted teams "build and demo in person, in front of Wispr leadership, AI founders and investors". Judges see many teams, briefly, often first at your table. We win on three things:
-1. a live, two-language voice loop the room can see and hear;
-2. proof that it is real and safe (numbers stated honestly, real clinicians' words, a working product);
-3. a clear reason it matters in India, and who pays.
+## 0. The day, and how we are scored
 
-**Team roles**
-- **Presenter (Tanmay):** speaks the pitch and drives the laptop.
-- **Patient:** sits facing the laptop camera and mouths silently. The same person every rehearsal: Ankahi learns this face.
-- **Nurse:** holds the Android phone, stands "at the nurse station" across the stage, asks in Tamil.
+**Logistics:** check-in 8:15–8:30 AM at the Registration Area, Main Entry Gate 6 (vehicles: Gate 7). The team check-in code is in the "Welcome to the finale" email. Bring the event ticket (RSVP email), laptop and charger, government photo ID (a digital copy is fine), and headphones with a mic. Day runs 7:30 AM to 8:00 PM. In person only; teams are locked.
 
-**Before Saturday, non-negotiable** (details in [`TEAM-CHECKLIST.md`](TEAM-CHECKLIST.md)):
-- Five calls with real clinicians or carers: two quotes you may use (name, role, hospital) and one "we'd be open to a pilot".
-- A silent-Hindi number: 8–10 friends × 6 phrases × 5 silent takes, then `npm run evaluate`. Report it as it comes out.
-- A 45-second backup video of the full loop, recorded on the demo devices.
+**Schedule:** opening keynote (final deliverables are announced here) → **5-hour build sprint** (mentors give feedback) → **Evaluation round 1** (every team, by mentors) → **Evaluation round 2** (top 15, by the jury) → awards.
 
----
+| Round 1 · mentors · decides the top 15 | Weight | Where Ankahi earns it |
+|---|---|---|
+| **Build depth**: "the logic, data and fallbacks you built beyond the APIs" | **50%** | Inside Ankahi screen: our lip encoder and fusion, the question ranker, safety rules, voice verification, encrypted ward relay, translation QA, and a fallback for every API, with live checks |
+| **Live reliability**: "mentors use it themselves, off-script" | 20% | Hand them the nurse phone; "Try it with your own face" (20 s); every failure has a graceful path |
+| **Voice-first flow**: "how much of the core task runs on voice" | 15% | Nurse asks out loud and replies out loud; the patient answers with silent speech or a whisper; the answer is spoken |
+| **User fit for voice**: "a clear user, a real pain point, why voice wins" | 15% | Voiceless patients and their nurses; hands busy, languages differ, his own voice |
 
-## 1. The pitch (2:40, demo in the middle)
+| Round 2 · jury · 25% each | Slides |
+|---|---|
+| Problem and market opportunity | 2, 3 |
+| Competitive edge and adoption potential (competition, why voice wins, moat) | 4, 8, 10 |
+| Technical depth and relevance ("does the product deliver?") | 5, 6, 7 |
+| Risks and challenges | 9 |
 
-**0:00 Opener (Patient, in his real voice):** "I'm ___. For the next two minutes, my voice box is gone." Then he goes silent.
+**The jury** is investors and operators: Nexus Ventures, PeakXV, Together Fund, Cars24, The Product Folks, Microsoft, Scaler. Speak their language: who pays, how big, why us, what could go wrong.
 
-**0:10 Hook (Presenter):** "India has a billion voices. Lakhs of them make no sound. Imagine Raju. Surgeons removed his voice box; he will never speak in his own voice again. His nurse speaks Tamil. He speaks Hindi. Today he points at a chart, and the nurse guesses."
+**Special awards** (over and above the top 15): Best UX, Moonshot, Best Use of Voice. Our lines:
+- *Best use of voice:* "Voice at its most useful is giving one back: in his own voice, in the nurse's language."
+- *Moonshot:* "Silent speech for every Indian language, learned per person, on a phone."
+- *Best UX:* "It works for a patient who can only blink, and a nurse with gloves on."
 
-**0:30 The problem, one line each:**
-- About 70,000 Indians a year get cancer of the larynx or hypopharynx (GLOBOCAN 2024). Many lose their voice for weeks; many for good.
-- Every day, thousands of ICU patients are awake but voiceless after a tracheostomy.
-- Nearly half of India's registered nurses come from four southern states, so patient and nurse often share no language.
-- The UK's lip-reading product read every patient with one generic model, struggled on real patients, and its maker closed in 2024.
-
-**0:45 LIVE DEMO, about 90 seconds:** section 2.
-
-**2:15 Why it works, and how we know (25 s):** "Ankahi never reads cold: it learns each patient from three silent examples, the nurse's question narrows the answer, and when it isn't sure the patient confirms with a blink. On people it never trained on, it picks the right phrase out of ten 91% of the time, in the lab; real patients are what our pilot measures. An urgent answer can never be pushed down by the question, and alerts repeat until a nurse responds. Video never leaves the device."
-
-**2:30 Business and ask (10 s):** "Private hospitals pay per ICU bed per month; government wards free through CSR. We start where voices are lost: head-and-neck cancer centres, where the speech therapist records the patient's voice before surgery. Our ask: introductions to one head-and-neck surgeon and one ICU director in Bengaluru for a January pilot."
-
-**2:40 Close:** "Speak: Wispr Flow. Whisper: Wispr Flow. No sound at all: Ankahi."
-- Optional tribute line (checked against Wikipedia, "Wispr"): "Wispr began by building a wearable to type silently; Flow grew out of its software and gave everyone who can speak a faster voice. Ankahi is for the people who can't make a sound." Say it as a tribute, never as "we did what you couldn't", and don't add details beyond this.
-
-**The 60-second table version** (for judges walking past):
-1. Patient, real voice: "My voice box is gone." Silent.
-2. Nurse asks in Tamil → the laptop says it in Hindi.
-3. He mouths "Paani" → Tamil, in his own voice, with English subtitles.
-4. 20 seconds: three examples per answer, the question narrows it, a blink confirms, on the device.
-5. He mouths "Saans nahi" → the phone alarms → "I'm on it" → the laptop tells him help is coming.
-6. "Speak: Flow. Whisper: Flow. No sound: Ankahi."
-
-**Rules for the presenter:**
-- Never claim more than the numbers. Say "in the lab" and "out of ten".
-- If a judge asks something we haven't done, say "not yet, here's the plan".
-- Never say "nobody else does this"; say what is different.
+**Team roles:** Presenter (Tanmay) speaks and drives the laptop. Patient sits facing the camera and mouths silently (the same person all day; Ankahi learns this face). Nurse holds the Android phone. If the nurse doesn't speak Tamil, set the nurse language to theirs: the story is the same ("she speaks X, he speaks Hindi").
 
 ---
 
-## 2. Live demo runbook
+## 1. Round 1: the mentor walkthrough (about 4 minutes, mentors drive)
 
-### At the venue (about 20 minutes before)
-1. **One origin, one profile:** use https://ankahi-voice.vercel.app in the same Chrome profile you rehearsed with. Teach, create the voice, prepare the answers and pair the phone **on this exact address**. Never switch to localhost on the day: taught examples, the voice and the pairing are saved per address.
-2. **Your own network:** put the laptop and the phone on your phone hotspot from the start. 500 teams share the venue Wi-Fi.
-3. **Light:** clip a small LED light near the laptop camera, facing the patient. Teach under it.
-4. **Setup:** patient language Hindi, nurse Tamil, bed name "Bed 4 · Raju".
-5. **Teach** (Patient, 2 minutes): Teach → "Teach in 60 seconds" (yes, no, water, pain, call the nurse, can't breathe), then "Thank you" × 3. Mouth slowly, the same way each time. Run "Test accuracy"; re-record any miss twice.
-6. **Own voice:** record the Patient reading the paragraph, tick consent, "Create the voice", then "Prepare all answers" (3–5 minutes; every answer is checked).
-7. **Nurse phone:** Android, Chrome. Pair from the bedside QR code. Ringer and volume at maximum, auto-lock off, tap the nurse page once (this turns on sound).
-8. **Stage view** on the projector, speaker at about 70%.
-9. One full rehearsal on stage. If anything freezes, reload: examples, voice and pairing are saved.
+Mentors score build depth at 50% and "use it themselves, off-script" at 20%. So: hand over the controls early, then open the hood.
 
-### On stage (about 90 seconds)
+1. **(20 s) Who and why voice.** "Patients after throat cancer surgery or with a tracheostomy are awake but can't make a sound, and in India their nurse often speaks another language. Voice wins here because the nurse's hands are busy, a spoken answer crosses languages, and it can still be the patient's own voice."
+2. **(60 s) Hand the mentor the nurse phone.** "Ask him anything, in any language." The Patient mouths the answer; the laptop says it in the mentor's language. Then the Patient mouths "Saans nahi": the phone in the mentor's hand alarms until they tap "I'm on it", and the laptop says help is coming. Ask the mentor to **hold "Reply out loud"** and say something: it is spoken at the bedside in Hindi.
+3. **(45 s) "Now you: try it with your own face."** Start screen → **Try it with your own face (20 s)**. They mouth "Paani", "Dard", "Dhanyavaad" twice each; the bedside then reads only their lips. Then they mouth one, silently: Ankahi says it in Tamil. ("End the try" goes back to our patient's lips.)
+4. **(90 s) Open the hood: Inside tab → Run the live checks** (about 10 s: server, camera, lip model, encrypted relay round trip, translation, a spoken round trip). Then walk the table: what we built vs the API we call vs the fallback.
+   - Our encoder, trained by us on 41,551 segments from 90 speakers; fused with template matching; checked equal to PyTorch in the browser.
+   - The nurse's question changes the lip probabilities, but can never lower an urgent answer. Show the **Stage** view's "How Ankahi decided".
+   - Every voice answer is transcribed back before it is played; the relay catches up after a drop; alerts repeat until acknowledged.
+   - Data: we found and fixed a speaker mix-up in the public GRID copy (13 of 24 speakers), and corrected 115 of 464 machine translations by hand.
+5. **(15 s) Close:** "Everything that decides what the patient meant runs on this laptop; every API has a fallback. The code and every test are on GitHub."
+
+**If they go off-script:** let them. Typed questions, quick questions, whispers, taps and blinks all work for any face. If the lips aren't taught for someone, the bedside says so and offers the 20-second try.
+
+---
+
+## 2. Round 2: the jury pitch (3:00, demo in the middle)
+
+**0:00 Opener (Patient, real voice):** "I'm ___. For the next three minutes, my voice box is gone." Then silence.
+
+**0:10 Problem (25%):** "India has a billion voices. Lakhs of them make no sound. Imagine Raju: surgeons removed his voice box. His nurse speaks Tamil; he speaks Hindi. Today he points at a chart and she guesses. About 70,000 Indians a year get throat cancer, and we estimate 2 to 5 lakh ICU patients a year are awake but voiceless on a breathing tube."
+
+**0:30 Market:** "Hospitals already pay for call bells: that's a ₹450-crore-plus market in India, growing 14% a year. Ankahi is a call bell that says why. At ₹1,500 per ICU bed per month, India's ICU beds alone are up to ₹170 crore a year, and communication aids are a $2–3 billion market worldwide."
+
+**0:45 LIVE DEMO (75 s):** section 3.
+
+**2:00 Technical depth (20 s):** "Built, not wrapped: our own lip encoder, trained on 41,551 clips, runs in the browser and learns each patient from three silent examples. The nurse's question narrows the answer; when it isn't sure, he confirms with a blink. In the lab, on people it never saw: the right phrase out of ten, 91% of the time."
+
+**2:20 Competitive edge (20 s):** "The UK's SRAVI read everyone with one generic model: 22–35% on real patients, and its maker folded. Others need sound or special hardware. Our moat: silent lip data in Indian languages that nobody has, a place in the ward workflow, and safety built in. Adoption: no new hardware, one QR code per bed, 60 seconds to teach."
+
+**2:40 Risks (15 s):** "Real-patient accuracy is unproven, so our January pilot measures it, with a speech therapist, under ethics approval. A wrong message can't suppress an urgent one, and alerts repeat until a nurse answers. Video never leaves the device."
+
+**2:55 Ask and close:** "Introduce us to one head-and-neck surgeon and one ICU director in Bengaluru. Speak: Wispr Flow. Whisper: Wispr Flow. No sound at all: Ankahi."
+
+**The 60-second version** (anyone walking past): he says "My voice box is gone" → the nurse asks in Tamil, he hears Hindi → he mouths "Paani", it is said in Tamil in his own voice → "Saans nahi" → the phone alarms → "I'm on it" → "help is coming" → "Speak: Flow. Whisper: Flow. No sound: Ankahi."
+
+**Rules:** never claim more than the numbers ("in the lab", "out of ten", "our estimate", "to be validated"). If asked about something we haven't done: "not yet, here's the plan". Never say "nobody else does this"; say what is different.
+
+---
+
+## 3. Live demo runbook
+
+### At the table (first 30 minutes of the sprint)
+1. **One address, one profile:** https://ankahi-voice.vercel.app in the Chrome profile you rehearsed with. Examples, the voice and the pairing are saved per address: never switch to localhost on the day.
+2. **Own network:** laptop and phone on your phone hotspot. Venue Wi-Fi is shared by every team.
+3. **Inside → Run the live checks.** All six green before anything else. A slow relay means: move to the hotspot.
+4. **Light:** a small LED light near the camera, facing the Patient.
+5. **Setup:** patient Hindi, nurse Tamil, bed "Bed 4 · Raju". On Teach, set "Whose lips" to the Patient's name.
+6. **Teach** (Patient): "Teach in 60 seconds", then "Thank you" × 3. "Test accuracy"; re-record any miss twice.
+7. **Own voice:** record the paragraph, consent, "Create the voice", "Prepare all answers" (3–5 minutes, every answer checked).
+8. **Nurse phone:** Android, Chrome; pair from the bedside QR code; auto-lock off, volume up; tap "Tap here to turn on alert sounds".
+9. **Stage view** on the projector. Rehearse once. If anything freezes, reload: everything is saved.
+
+### On stage (about 75 seconds)
 | # | Who | What happens | Say |
 |---|---|---|---|
 | 1 | Nurse (phone, across the stage) | Holds "Hold to ask out loud": "உங்களுக்கு என்ன வேண்டும்?" The laptop shows and says **"आपको क्या चाहिए?"** | "She asks in Tamil. He hears it in Hindi." |
-| 2 | Patient | Mouths **"Paani"** silently, slowly | "He mouths the answer. No sound." |
-| 3 | Laptop | Lip contour; "How Ankahi decided"; it says **"எனக்கு தண்ணீர் வேண்டும்"** in his own voice, English subtitle on screen | "Silent Hindi in, Tamil out, in his own voice." |
+| 2 | Patient | Mouths **"Paani"**, silently, slowly | "He mouths the answer. No sound." |
+| 3 | Laptop | "How Ankahi decided"; it says **"எனக்கு தண்ணீர் வேண்டும்"** in his own voice, English subtitle on screen | "Silent Hindi in, Tamil out, in his own voice." |
 | 4 | Patient | Raises his eyebrows, then mouths **"Saans nahi"** | "He can start the conversation himself. And if it's urgent…" |
-| 5 | Nurse | The phone alarms (it repeats until answered). She holds it up and walks to the bed, taps **"I'm on it"**: the laptop says **"मदद अभी आ रही है"** | "…the nurse is called, and he hears help is coming, in his language." |
-| 6 | Nurse | Dictates a reply with **Wispr Flow** into "Anything else to tell the patient": "Doctor do minute mein aa rahe hain" → the laptop says it in Hindi | "She replies by voice with Wispr Flow." |
+| 5 | Nurse | The phone alarms until answered; she taps **"I'm on it"**: the laptop says **"मदद अभी आ रही है"** | "…the nurse is called, and he hears help is coming." |
+| 6 | Nurse | Holds **"Hold to reply out loud"**: "Doctor two minutes-la varuvaanga" → said at the bedside in Hindi | "She answers by voice, too." |
 | 7 | Patient | Mouths **"Dhanyavaad"** → "நன்றி" in his voice | (pause; let it land) |
 
 ### If something goes wrong (it is designed for this)
-- **Three cards appear instead of speech:** that's the safety design. Say "when it isn't sure, he confirms", then blink or tap.
-- **No reaction to the mouthing:** press "Patient wants to say something" and mouth again, slower.
-- **Speech recognition fails in the noise:** the nurse taps a quick question instead ("Do you need something?").
-- **The phone is silent:** open the Nurse tab on the laptop (same browser, always works) and carry on.
-- **Two failures in a row:** play the backup video and say what it is.
+- **Three cards instead of speech:** the safety design. "When it isn't sure, he confirms", then blink or tap.
+- **No reaction:** "Patient wants to say something", mouth again, slower.
+- **Speech recognition fails in the noise:** a quick question instead ("Do you need something?").
+- **Phone silent:** the Nurse tab on the laptop (same browser, no network needed).
+- **Two failures in a row:** the backup video.
 
 ---
 
-## 3. Questions judges will ask, with straight answers
+## 4. Questions, with straight answers
 
-**How accurate is it?**
-- In the lab, on people it never trained on (MIRACL-VC1), with 3 examples per phrase: the right phrase **out of 10** first time **91%**, in the top three 99%.
-- More choices is harder: on 51 GRID words it is 68%. That is why the nurse's question narrows the list first, and a blink confirms when it is unsure.
-- These are healthy speakers on video, speaking aloud. Real patients are what the pilot measures.
-- Our silent-Hindi number from friends: ___ (fill in from `npm run evaluate`, whatever it is).
+**How accurate is it?** In the lab, on people it never trained on (MIRACL-VC1), 3 examples per phrase: the right phrase out of 10 first time 91%, top three 99%. Out of 51 GRID words: 68%. Healthy speakers on video, speaking aloud. Our silent-Hindi number from friends: ___ (from `npm run evaluate`, whatever it is). Real patients: the pilot.
 
-**Is this tested on real patients?**
-- Not yet. The one laryngectomy video set we found shows only the mouth, and our reader needs the full face. Measuring real patients is the pilot's job, with a speech therapist, under ethics approval.
+**Tested on real patients?** Not yet. The one laryngectomy video set we found shows only the mouth; our reader needs the full face. The pilot measures it, with a speech therapist, under ethics approval.
 
-**Is it safe? What if it says the wrong thing?**
-- An urgent answer the lips point to can never be pushed down by the nurse's question, and the nurse is alerted even before the patient confirms.
-- It speaks without asking only when the lips and the question agree and it is clear; never a bare "yes" or "no".
-- "Help! Call the nurse" and suction alert the nurse; urgent alerts repeat until someone taps "I'm on it", and sound at the bedside if nobody answers within a minute.
-- The patient can undo with two long blinks; the nurse sees "read from lips, not confirmed" with the confidence.
+**What if it says the wrong thing?** Urgent answers are never pushed down by the question and alert before confirmation; it speaks unasked only when lips and question agree, never a bare yes or no; alerts repeat until "I'm on it"; the bedside calls for help after a minute; two long blinks undo.
 
-**What about patients with a breathing tube in the mouth?**
-- Lip reading is for patients with a tracheostomy and after laryngectomy, whose lips move freely. With a tube in the mouth, the same screen and nurse phone work by blinks.
+**Breathing tube in the mouth?** Lip reading is for tracheostomy and after laryngectomy. With a tube in the mouth, the same screen works by blinks.
 
-**Silent mouthing is different from normal speech.**
-- True: models trained on voiced speech get worse on silent speech (Petridis et al., ICASSP 2018). That's why each patient's examples are recorded silently, the way they will use it.
+**How big can this get?** India first: up to ~95,000 ICU beds (2020 estimate), ~60% private; at ₹1,500 per bed per month (to validate) that is up to ~₹170 crore a year, before step-down wards and home use. Hospitals already spend on nurse-call systems (≈ $55–60M a year in India, +14% a year). Worldwide, communication aids are ≈ $2–3B a year. Silent speech in any language is the expansion.
 
-**Privacy?**
-- Video never leaves the device. Alerts to the nurse's phone are end-to-end encrypted; the key lives only in the pairing QR code.
-- The nurse's spoken question and any whisper go to Sarvam (Indian) for speech recognition and translation; the API runs in Vercel's Mumbai region.
-- The patient's voice is created only with the patient's own consent and can be deleted; "New patient" clears the device.
-- If we ever pool data, it is lip-landmark numbers only, never video, with consent and ethics approval.
+**Why now?** A browser can now run face tracking and our lip encoder in real time on an ordinary laptop or phone; Indian-language speech AI (Sarvam) became good enough in the last two years; every nurse already carries a phone; the DPDP Act makes "video never leaves the device" a selling point.
 
-**Is it a medical device?**
-- We treat it as a low-risk assistive communication aid. SRAVI, with a similar purpose, was certified as a Class I medical device (CE marked, 2021). We will get a regulatory opinion under India's Medical Devices Rules and CDSCO's software guidance before any paid use, and run the pilot under ethics approval with CTRI registration. It never replaces monitors or the call bell.
+**Your moat, if Google or Apple do this?** Their tools need sound (Project Relate) or typing (Personal Voice). Ours: silent lip data in Indian languages that nobody has (landmark numbers, never video, with consent); the ward workflow (voice banked before surgery, every bed paired to the nurses' phones); safety and regulatory groundwork.
 
-**Who pays, and how much?**
-- The buyer is the nursing superintendent or ICU director of a private hospital: "a call bell that says why".
-- Price per ICU bed per month, ₹___ (we are testing the number on our calls). Government wards free through CSR. It runs on an existing phone or tablet; lip reading costs nothing to run.
+**Who pays? How do you sell?** The nursing superintendent or ICU director of a private hospital, per ICU bed per month; government wards free through CSR. Start in head-and-neck cancer centres, where voice loss is scheduled and the speech therapist sees the patient before surgery; one chain pilot → chain-wide.
 
-**Does it scale beyond one bed?**
-- One nurse's phone pairs with every bed on a ward, each bed its own encrypted room. Lip reading runs on the bedside device, so beds don't need servers. The relay is open source and can run inside the hospital.
+**What would you do with the prize money?** The pilot: ethics and CTRI registration, a speech therapist's time, two bedside tablets, and a consented silent-lip dataset in Hindi and Tamil.
 
-**Which languages?**
-- 11, in any patient–nurse pair. Hindi, Tamil and English phrases are ours; the other eight are machine-translated, every one back-checked, 100-plus corrected by hand. Native speakers review them next. Lip reading itself learns whatever this patient mouths.
+**Privacy?** Video never leaves the device; alerts are end-to-end encrypted (key only in the QR code); the nurse's spoken question and any whisper go to Sarvam (Indian) via our API in Vercel's Mumbai region; the voice needs the patient's consent and can be deleted; "New patient" wipes the device.
 
-**Who else does this?**
-- SRAVI (UK): one generic model for everyone; 75% in a 14-patient pilot, 22–35% in a later 31-patient study; its maker went into liquidation in 2024.
-- EyeControl (Israel): an eye-tracking headset for ventilated ICU patients.
-- Netravaad (Amrita, Kochi): eye gestures to speech.
-- LiRA (US): a lip-reading startup for voiceless patients.
-- Voiceitt (English, needs sound), Whispp (needs a whisper), Avaz and Jellow (tap boards).
-- Ankahi's difference: a phone or laptop, 11 Indian languages, lips plus whisper plus eyes, the nurse's own language, the patient's own voice.
+**Medical device?** A low-risk assistive communication aid; SRAVI, similar in purpose, was certified as a Class I medical device (CE marked, 2021). A regulatory opinion under India's Medical Devices Rules and CDSCO's software guidance before any paid use; it never replaces monitors or the call bell.
 
-**Why Wispr Flow?**
-- Flow is how we built Ankahi, by voice, and it is in the loop: patients who can whisper use Flow's whisper mode, and nurses dictate replies with it. Ankahi covers the people Flow can't hear at all.
+**Who else?** SRAVI (UK): one model for all, 75% in a 14-patient pilot, 22–35% in a 31-patient study, maker in liquidation 2024. LiRA (US): phone lip reading, English. EyeControl: eye-tracking headset for ventilated patients. Netravaad (Amrita, Kochi): eye signs to speech, ₹1.65 lakh. Voiceitt and Whispp need sound; Avaz and Jellow are tap boards.
 
-**What's next?**
-- The pilot (one head-and-neck cancer centre, one ICU), silent Indian lip data with consent, a 0–10 pain scale and pictures on the cards, and push alerts to a locked phone.
+**Why Wispr Flow?** We built Ankahi by voice with Flow, and Flow is in the loop: patients who can whisper use its whisper mode; nurses dictate with it. Ankahi covers the people Flow can't hear at all.
+
+**What's next?** The January pilot; silent Indian lip data with consent; a 0–10 pain scale and pictures on the cards; push alerts to a locked phone.
 
 ---
 
-## 4. The night before
-- Charge everything; pack chargers, the HDMI/USB-C adapter, a small speaker and the LED light.
-- Open the live link once on the laptop and the phone while online.
-- Rehearse the 2:40 pitch twice with a timer, and the 60-second version three times.
-- Sleep.
+## 5. The 5-hour sprint plan
+
+| Time | Do |
+|---|---|
+| 0:00–0:30 | Table setup (section 3): hotspot, Inside live checks, teach the Patient, prepare the voice, pair the phone |
+| 0:30–3:30 | Work in mentor feedback. Small, safe changes only; `npm test` before every push. Keep a list of what each mentor said |
+| 3:30–4:15 | Record the 45-second backup video on the demo devices. Rebuild the deck if numbers changed (`python scripts/build-finale-deck.py "34 of 36"`) |
+| 4:15–5:00 | Rehearse the Round 1 walkthrough twice and the Round 2 pitch twice, with a timer. Push the final commit; check the final deliverables announced at the keynote |
+
+## 6. The night before
+- Charge everything; pack chargers, the HDMI/USB-C adapter, a small speaker, the LED light and a power bank.
+- Open the live link once on the laptop and the phone.
+- Rehearse the 3-minute pitch twice and the 60-second version three times. Then sleep.

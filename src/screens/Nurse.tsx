@@ -5,6 +5,7 @@ import { KeyNotSetError, transcribe } from "../lib/api";
 import { getRelayState, joinFromLink, listen, onRelayState, onWard, removeBed, renameBed, send, type RelayState, type Room } from "../lib/channel";
 import { QuestionRecorder } from "../lib/recorder";
 import { REPLIES } from "../lib/i18n";
+import { holdHandlers } from "../lib/hold";
 import { alertSoundOn, chime } from "../lib/speech";
 import { useWakeLock } from "../lib/wakelock";
 import type { Category } from "../lib/types";
@@ -39,6 +40,8 @@ export function Nurse() {
   const [replyText, setReplyText] = useState("");
   const [relay, setRelay] = useState<RelayState>(getRelayState);
   const [recording, setRecording] = useState(false);
+  const [replying, setReplying] = useState(false); // holding "reply out loud"
+  const [replyNote, setReplyNote] = useState("");
   const [note, setNote] = useState("");
   const [ward, setWard] = useState<Room[]>([]);
   const [target, setTarget] = useState<string | undefined>(); // the bed questions and replies go to
@@ -136,6 +139,7 @@ export function Nurse() {
   const holdToAsk = async (down: boolean) => {
     try {
       if (down) {
+        if (replying) return;
         setRecording(true);
         setNote("");
         await recorder.start();
@@ -155,6 +159,31 @@ export function Nurse() {
     } catch (err) {
       setRecording(false);
       setNote(err instanceof KeyNotSetError ? "Speech recognition key not set: type the question." : "Didn't catch that. Please ask again.");
+    }
+  };
+
+  // ...and answer the patient out loud: transcribed, then said at the bedside in the patient's language.
+  const holdToReply = async (down: boolean) => {
+    try {
+      if (down) {
+        if (recording) return;
+        setReplying(true);
+        setReplyNote("");
+        await recorder.start();
+        return;
+      }
+      setReplying(false);
+      const wav = await recorder.stop();
+      if (!wav) return;
+      setReplyNote("Listening…");
+      const { transcript } = await transcribe(wav);
+      if (transcript.trim()) {
+        reply(undefined, transcript.trim());
+        setReplyNote(`Sent: “${transcript.trim()}”`);
+      } else setReplyNote("Didn't catch that. Please say it again.");
+    } catch (err) {
+      setReplying(false);
+      setReplyNote(err instanceof KeyNotSetError ? "Speech recognition key not set: type the reply." : "Didn't catch that. Please say it again.");
     }
   };
 
@@ -236,10 +265,7 @@ export function Nurse() {
         )}
         <button
           className={`btn hold ${recording ? "live-nurse" : ""}`}
-          onPointerDown={() => holdToAsk(true)}
-          onPointerUp={() => holdToAsk(false)}
-          onPointerCancel={() => recording && holdToAsk(false)}
-          onPointerLeave={() => recording && holdToAsk(false)}
+          {...holdHandlers(() => holdToAsk(true), () => holdToAsk(false), recording)}
         >
           <Mic aria-hidden="true" />
           {recording ? "Listening… release to send" : many ? `Hold to ask ${bedName(target) ?? "the patient"} out loud` : "Hold to ask out loud"}
@@ -289,6 +315,14 @@ export function Nurse() {
               <button key={r.id} className="chip reply" onClick={() => reply(r.id, r.label)}>{r.label}</button>
             ))}
           </div>
+          <button
+            className={`btn hold secondary ${replying ? "live-nurse" : ""}`}
+            {...holdHandlers(() => holdToReply(true), () => holdToReply(false), replying)}
+          >
+            <Mic aria-hidden="true" />
+            {replying ? "Listening… release to send" : "Hold to reply out loud"}
+          </button>
+          {replyNote && <p className="hint" role="status">{replyNote}</p>}
           <form
             className="ask-form"
             onSubmit={(ev) => {

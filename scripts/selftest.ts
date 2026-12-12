@@ -6,7 +6,8 @@ import { classify, Segmenter } from "../src/lib/lips";
 import { matchPhrase, soundsUrgent } from "../src/lib/match";
 import { CATEGORY_LABEL, ELSE_LABEL, READ_ALOUD, REPLIES } from "../src/lib/i18n";
 import { defaultRanking, fuse, isConfident, keywordRanking, mayAutoSpeak, topN, understands, urgentFromLips } from "../src/lib/ranking";
-import { LANGS, type Lang, type Phrase } from "../src/lib/types";
+import { examplesFor, GUEST, GUEST_PHRASES } from "../src/lib/people";
+import { LANGS, type Example, type Lang, type Phrase } from "../src/lib/types";
 
 const phrases: Phrase[] = JSON.parse(readFileSync("public/phrases.json", "utf8"));
 let pass = 0;
@@ -116,6 +117,23 @@ for (const [q, want] of questions) {
 
 check("free text about breathing is urgent", soundsUrgent("saans nahi aa rahi") && soundsUrgent("मुझे साँस लेने में दिक्कत है") && soundsUrgent("I can't breathe properly"));
 check("ordinary free text is not urgent", !soundsUrgent("I want to go home") && !soundsUrgent("ghar jaana hai"));
+
+// Whose lips: a guest trying Ankahi never mixes with the patient's examples.
+{
+  const ex = (phraseId: string, by?: string) => ({ phraseId, frames: [[0]], by }) as unknown as Example;
+  const raju = [ex("water", "Raju"), ex("pain", "Raju"), ex("yes", "Raju")];
+  const guest = [ex("water", GUEST), ex("pain", GUEST), ex("thanks", GUEST)];
+  const all = [...raju, ...guest];
+  check("the patient's lips are read against the patient's examples only", examplesFor(all, "Raju").length === 3 && examplesFor(all, "Raju").every((x) => x.by === "Raju"));
+  check("a guest's lips are read against the guest's examples only", examplesFor(all, GUEST).length === 3 && examplesFor(all, GUEST).every((x) => x.by === GUEST));
+  check("with no name set, the patient's examples are used, never a guest's", examplesFor(all, "").length === 3 && examplesFor(all, "").every((x) => x.by !== GUEST));
+  check("a guest who taught only one phrase is not read against it alone", examplesFor([...raju, ex("water", GUEST)], GUEST).every((x) => x.by === "Raju"));
+  const tryPhrases = GUEST_PHRASES.map((id) => phrases.find((p) => p.id === id));
+  check(
+    "the 20-second try teaches three real answers with mouth cues, none a bare yes or no",
+    tryPhrases.length === 3 && tryPhrases.every((p) => p && p.mouth && p.id !== "yes" && p.id !== "no") && new Set(tryPhrases.map((p) => p?.mouth)).size === 3,
+  );
+}
 
 // "What do you need?" asks for a need, not yes or no ("kya" is both "what" and the yes/no marker)
 for (const q of ["Aapko kya chahiye?", "आपको क्या चाहिए?", "Do you need something?"]) {

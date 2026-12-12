@@ -2,6 +2,8 @@
 
 The pitch, demo runbook and judge Q&A are in [`FINALE.md`](FINALE.md). This is the to-do list, in order. Items marked **must** are what an independent review said would most likely cost us first place if skipped.
 
+**Sunday:** check-in 8:15–8:30 AM, Registration Area, Main Entry Gate 6 (team check-in code: in the welcome email). Each of us brings the event ticket, laptop and charger, government photo ID (digital is fine), headphones with a mic. Round 1 is scored by mentors (build depth 50%, live reliability 20%, voice-first 15%, user fit 15%); the top 15 go to the jury (problem and market, competitive edge, technical depth, risks: 25% each).
+
 ## 1. Get the latest version (everyone, 5 minutes)
 - Live: https://ankahi-voice.vercel.app (Chrome on the laptop, Chrome on an **Android** phone).
 - Or locally: `git pull`, then `docker compose up --build` and open http://localhost:8080 (or `$env:ANKAHI_PORT=8090; docker compose up --build` on Tanmay's laptop).
@@ -24,9 +26,10 @@ Today every accuracy number is from English datasets of people speaking aloud. O
 3. Put the files in `data/raw/`, run `npm run merge-examples`, then `npm run evaluate`.
 4. Put the "new person" number in FINALE.md §3 and on the evidence slide **as it comes out**, even if it's lower than 91%. A real number beats a pretty one.
 
-## 4. Try it with your own face (Patient teammate, 10 minutes)
-1. **Setup:** Hindi → Tamil. Open **System check**: the camera says "Face found" and Lip reading is Ready.
-2. **Teach:** type your name → **Teach in 60 seconds** (yes, no, water, pain, call the nurse, can't breathe). Mouth silently, slowly, the same way each time; keep still a moment before and after.
+## 4. Try it with your own face (everyone, 10 minutes)
+0. **Everyone, once:** on the start screen press **Try it with your own face (20 s)** and mouth "Paani", "Dard", "Dhanyavaad" twice each; then mouth one on the bedside screen. This is exactly what a mentor will do. Then **End the try**.
+1. **Setup:** Hindi → Tamil. Open **System check**: the camera says "Face found" and Lip reading is Ready. Then the **Inside** tab → **Run the live checks**: all six should be green.
+2. **Teach** (Patient teammate): type your name in "Whose lips" (the bedside reads only that person's lips) → **Teach in 60 seconds** (yes, no, water, pain, call the nurse, can't breathe). Mouth silently, slowly, the same way each time; keep still a moment before and after.
 3. **Test accuracy:** note the result. If a phrase misses, record it 2 more times with **Record** in its row. Also record "Thank you" × 3 for the demo's last line.
 4. **Patient** screen → **Patient wants to say something** → mouth "Paani". It should say the Tamil sentence.
 
@@ -43,10 +46,10 @@ Today every accuracy number is from English datasets of people speaking aloud. O
 ## 6. The nurse's phone (Nurse teammate, 10 minutes)
 1. **Android phone, Chrome.** Settings: auto-lock/screen timeout **off** (or 10 minutes), ringer and media volume **max**, Do Not Disturb **off**.
 2. Setup on the laptop: bed name "Bed 4 · Raju".
-3. Patient screen → **Pair the nurse's phone** → scan the QR code → the nurse panel says "Paired". **Tap the page once** (this turns on sound).
+3. Patient screen → **Pair the nurse's phone** → scan the QR code → the nurse panel says "Paired". Tap **Tap here to turn on alert sounds**.
 4. **Hold to ask out loud** in Tamil: the laptop shows and says it in Hindi.
 5. Mouth "Saans nahi" on the laptop: the phone alarms and vibrates, and keeps alarming every 15 seconds until you tap **I'm on it**. The laptop then says "मदद अभी आ रही है" (help is coming).
-6. Type or dictate (Wispr Flow) a reply into "Anything else to tell the patient": it is said on the laptop in Hindi.
+6. Hold **Hold to reply out loud** and say a reply in any language: it is said on the laptop in Hindi. Or type or dictate one (Wispr Flow) into "Anything else to tell the patient".
 7. Do all of this on **your own phone hotspot**, laptop and phone both. Never rely on venue Wi-Fi.
 8. Optional ward demo: pair a second laptop (or a second Chrome profile) as "Bed 7".
 

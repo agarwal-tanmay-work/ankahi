@@ -1,9 +1,10 @@
-import { CameraOff, CheckCircle2, CircleDashed, Download, Gauge, Sparkles, Trash2, Upload, Video, XCircle } from "lucide-react";
+import { CameraOff, CheckCircle2, CircleDashed, Download, Gauge, ScanFace, Sparkles, Trash2, Upload, Video, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FaceFrame } from "../lib/face";
 import { isV2 } from "../lib/lipencoder";
 import { loadLipReader, readLips } from "../lib/lipreader";
 import { motion, TUNING } from "../lib/lips";
+import { GUEST, GUEST_PHRASES } from "../lib/people";
 import { loadPhrases } from "../lib/phrases";
 import { loadSettings } from "../lib/settings";
 import { topN } from "../lib/ranking";
@@ -88,16 +89,30 @@ export function Record() {
     return faceSeen.current;
   };
 
-  const run = async (list: Phrase[], reps: number) => {
-    if (busy) return;
-    if (!(await waitForFace())) return setPrompt("No face found. Face the camera, with light on your face.");
+  /** Captures `reps` usable takes of each phrase for `who`. With `retries`, a take that shows no
+   *  lip movement is asked for again (up to that many extra times per phrase). Returns the
+   *  number of takes saved. */
+  const run = async (list: Phrase[], reps: number, who = by, retries = 0): Promise<number> => {
+    if (busy) return 0;
+    if (!(await waitForFace())) {
+      setPrompt("No face found. Face the camera, with light on your face.");
+      return 0;
+    }
     setBusy(true);
+    let saved = 0;
     try {
       for (const p of list) {
-        for (let i = 0; i < reps; i++) {
+        let got = 0;
+        for (let attempt = 0; got < reps && attempt < reps + retries; attempt++) {
           const frames = await captureOnce(cue(p));
-          if (frames.length >= 8) await addPersonalExample({ phraseId: p.id, frames, by: by || undefined });
-          else setPrompt("Didn't see the mouth move. Moving on.");
+          if (frames.length >= 8) {
+            await addPersonalExample({ phraseId: p.id, frames, by: who || undefined });
+            got++;
+            saved++;
+          } else {
+            setPrompt(retries ? `Didn't see your lips move. Once more, a little bigger: “${cue(p)}”` : "Didn't see the mouth move. Moving on.");
+            if (retries) await wait(900);
+          }
         }
       }
       setPrompt("Saved. Ankahi will use these on the patient screen.");
@@ -105,7 +120,29 @@ export function Record() {
       setBusy(false);
       refresh();
     }
+    return saved;
   };
+
+  /** "Try it with your own face": a visitor teaches three answers, two silent takes each (about
+   *  20 s), then the bedside reads only their lips. The previous guest's examples are replaced;
+   *  the patient's are never touched. */
+  const tryIt = async () => {
+    if (busy) return;
+    const mine = await getPersonalExamples();
+    await replacePersonalExamples(mine.filter((x) => x.by !== GUEST));
+    const saved = await run(phrases.filter((p) => GUEST_PHRASES.includes(p.id)), 2, GUEST, 2);
+    if (saved >= 4) window.location.hash = "/patient?try=1";
+    else if (saved) setPrompt("Some takes didn't show the mouth moving. Try again with more light on your face, mouthing a little bigger.");
+  };
+
+  // Opened from "Try it with your own face" on the start screen: begin once the camera is ready.
+  const autoTried = useRef(false);
+  useEffect(() => {
+    if (autoTried.current || state !== "ready" || !phrases.length || !/[?&]try=1/.test(window.location.hash)) return;
+    autoTried.current = true;
+    void tryIt();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, phrases]);
 
   const testAccuracy = async (rounds = 10) => {
     if (busy) return;
@@ -196,12 +233,26 @@ export function Record() {
           <li>Three takes per phrase is enough. Each phrase is then recognised from the patient's own lips.</li>
         </ul>
 
+        <div className="try-box">
+          <div>
+            <b>New face? Try it with your own lips in 20 seconds.</b>
+            <span className="muted small">
+              Mouth {GUEST_PHRASES.map((id) => `“${phrases.find((p) => p.id === id)?.mouth ?? id}”`).join(", ")} twice each, silently.
+              Then Ankahi reads only your lips; the patient's examples are kept apart.
+            </span>
+          </div>
+          <button className="btn lg" disabled={busy || !phrases.length} onClick={() => void tryIt()}>
+            <ScanFace aria-hidden="true" />
+            Try it with your own face
+          </button>
+        </div>
+
         <div className="row">
-          <button className="btn lg" disabled={busy} onClick={() => run(phrases.filter((p) => QUICK.includes(p.id)), 3)}>
+          <button className="btn secondary lg" disabled={busy} onClick={() => run(phrases.filter((p) => QUICK.includes(p.id)), 3)}>
             <Sparkles aria-hidden="true" />
             Teach in 60 seconds
           </button>
-          <button className="btn secondary lg" disabled={busy} onClick={() => run(phrases, TARGET)}>
+          <button className="btn quiet lg" disabled={busy} onClick={() => run(phrases, TARGET)}>
             Record all phrases × {TARGET}
           </button>
           <button className="btn quiet lg" disabled={busy} onClick={() => testAccuracy()}>
