@@ -40,6 +40,7 @@ Mentors score build depth at 50% and "use it themselves, off-script" at 20%. So:
 3. **(45 s) "Now you: try it with your own face."** Start screen → **Try it with your own face (20 s)**. They mouth "Paani", "Dard", "Dhanyavaad" twice each; the bedside then reads only their lips. Then they mouth one, silently: Ankahi says it in Tamil. ("End the try" goes back to our patient's lips.)
 4. **(90 s) Open the hood: Inside tab → Run the live checks** (about 10 s: server, camera, lip model, encrypted relay round trip, translation, a spoken round trip). Then walk the table: what we built vs the API we call vs the fallback.
    - Our encoder, trained by us on 41,551 segments from 90 speakers; fused with template matching; checked equal to PyTorch in the browser.
+   - It keeps learning: when the patient picks the right card, that silent take becomes one more example of the answer ("learned from N confirmed answers" under the camera).
    - The nurse's question changes the lip probabilities, but can never lower an urgent answer. Show the **Stage** view's "How Ankahi decided".
    - Every voice answer is transcribed back before it is played; the relay catches up after a drop; alerts repeat until acknowledged.
    - Data: we found and fixed a speaker mix-up in the public GRID copy (13 of 24 speakers), and corrected 115 of 464 machine translations by hand.
@@ -109,6 +110,29 @@ Mentors score build depth at 50% and "use it themselves, off-script" at 20%. So:
 ## 4. Questions, with straight answers
 
 **How accurate is it?** In the lab, on people it never trained on (MIRACL-VC1), 3 examples per phrase: the right phrase out of 10 first time 91%, top three 99%. Out of 51 GRID words: 68%. Healthy speakers on video, speaking aloud. Our silent-Hindi number from friends: ___ (from `npm run evaluate`, whatever it is). Real patients: the pilot.
+
+**Did you train a model? On what data?** Yes. Our lip-signature encoder is trained by us in PyTorch on 41,551 clips of full-face video from 90 people:
+- **GRID** (CC BY 4.0): 20 speakers, single words and word pairs.
+- **CREMA-D** (ODbL): 70 actors, 12 sentences in different emotions.
+- **MIRACL-VC1** is used only to test, never to train. That's where the 91% comes from: people and phrases the model never saw.
+
+At the bedside it learns each patient from three silent takes per answer, plus every answer they confirm. That learning is not retraining: we match against the patient's own examples, on the device.
+
+**Why didn't you train your own speech recognition, voices, translation or face tracking?** Because ours would be worse, and the patient would pay for it.
+- Sarvam's speech models are trained on far more Indian speech than a team could collect, and Google's face tracker on a large labelled set of faces. Retraining them in a hackathon would give a weaker product.
+- We built our own model where no API exists, which is silent lip reading. Around every API we call, we put our own checks and a fallback:
+  - every cloned-voice answer is transcribed back before it's played;
+  - questions are understood on the device;
+  - if any service is down, the app falls back to the browser's own voice and to typing.
+- Claude is optional and is off on the live site.
+
+**Your training data is English. What about Hindi?** Three parts:
+1. **What the model learns is lip movement, not English words.** Each patient teaches their own answers in their own language (three silent takes), and every answer they confirm becomes another example. So it adapts to his Hindi, not to "a Hindi speaker".
+2. **We looked for Hindi data and couldn't find any we could use.** We searched Zenodo, Figshare, Hugging Face, Mendeley Data and the papers:
+   - The one Hindi set we found (vVISWa: Hindi, Marathi and English words, 10 speakers) isn't publicly downloadable.
+   - The big Bengali set (LipBengal) is 62 GB behind a sign-up.
+   - LRW and LRS2 are BBC, non-commercial only.
+3. **Building the first consented silent-lip dataset in Hindi and Tamil is the pilot, and that dataset becomes our moat.** We'd store landmark numbers, never video.
 
 **Tested on real patients?** Not yet. The one laryngectomy video set we found shows only the mouth; our reader needs the full face. The pilot measures it, with a speech therapist, under ethics approval.
 

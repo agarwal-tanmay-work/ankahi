@@ -41,7 +41,7 @@ const BUILT: { layer: string; ours: string; uses: string; fallback: string }[] =
   {
     layer: "Silent lip reading",
     ours:
-      "Our lip-signature encoder (a temporal CNN) trained on 41,551 segments of full-face video from 90 speakers; template matching (DTW) on the same features; the two fused; a calibrated 'unsure' threshold; a segmenter that ignores twitches and chatter. All of it runs in the browser in plain TypeScript, checked equal to PyTorch.",
+      "Our lip-signature encoder (a temporal CNN) trained on 41,551 segments of full-face video from 90 speakers; template matching (DTW) on the same features; the two fused; a calibrated 'unsure' threshold; a segmenter that ignores twitches and chatter; every answer the patient confirms becomes one more example. All of it runs in the browser in plain TypeScript, checked equal to PyTorch.",
     uses: "Google MediaPipe for face landmarks",
     fallback: "Unsure → the top three as cards, for a long blink or a tap; whisper; blinks",
   },
@@ -93,8 +93,16 @@ const EVIDENCE: [string, string][] = [
   ["34 / 36", "held-out sentences recognised first try (3 unseen actors × 12), live in a real browser through a fake camera"],
   ["87 / 88", "answers came out word for word in a cloned voice (the miss was said in a stock voice)"],
   ["12 / 12", "steps of the three-device ward relay test, locally and on the live site"],
-  ["548", "self-test checks on every push, including every safety rule"],
+  ["554", "self-test checks on every push, including every safety rule"],
   ["≈ 10⁻⁶", "difference between the browser's lip encoder and PyTorch"],
+];
+
+/** The data behind the lip model. Every test row is people the model never trained on. */
+const DATA: { name: string; lang: string; people: string; use: string; licence: string }[] = [
+  { name: "GRID (Cooke et al. 2006)", lang: "English", people: "20 + 4 held out", use: "Training: words and word pairs", licence: "CC BY 4.0" },
+  { name: "CREMA-D (Cao et al. 2014)", lang: "English", people: "70 + 21 held out", use: "Training: 12 sentences, several emotions", licence: "ODbL" },
+  { name: "MIRACL-VC1 (Rekik et al. 2014)", lang: "English", people: "15", use: "Testing only: the 91%", licence: "Research use" },
+  { name: "Your patient", lang: "Any", people: "1", use: "3 silent takes per answer, plus every confirmed answer", licence: "Stays on this device" },
 ];
 
 export function Inside() {
@@ -255,6 +263,7 @@ export function Inside() {
           <li><b>Fuse</b><span>× how well each answer fits the nurse's question; urgent answers never lowered</span></li>
           <li><b>Decide</b><span>Speak only if lips and question agree and it is clear (never a bare yes or no); otherwise three cards for a blink</span></li>
           <li><b>Speak</b><span>In the nurse's language, in the patient's own verified voice; the nurse's phone gets it, encrypted</span></li>
+          <li><b>Learn</b><span>When the patient picks the right card, that silent take becomes one more example of the answer, on this device</span></li>
         </ol>
         <p className="muted small">
           <ArrowRight aria-hidden="true" width={14} height={14} style={{ verticalAlign: "-2px" }} /> The Stage view shows this live for every answer: lips × question = answer.
@@ -274,6 +283,41 @@ export function Inside() {
         <p className="muted small">
           Lab numbers are from healthy speakers on video, speaking aloud. Real patients are what our pilot will measure. Code and
           every test: github.com/agarwal-tanmay-work/ankahi
+        </p>
+      </section>
+
+      <section className="panel stack">
+        <h2>The data, and why not Hindi (yet)</h2>
+        <div className="table-scroll">
+          <table className="inside-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Language</th>
+                <th>People</th>
+                <th>Used for</th>
+                <th>Licence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DATA.map((d) => (
+                <tr key={d.name}>
+                  <td><b>{d.name}</b></td>
+                  <td>{d.lang}</td>
+                  <td>{d.people}</td>
+                  <td>{d.use}</td>
+                  <td>{d.licence}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted small">
+          We found no Hindi lip-reading data we could download and use (we searched Zenodo, Figshare, Hugging Face, Mendeley Data
+          and the papers). What the encoder learns is how lips move, not English words: each patient teaches their own answers, in
+          their own language, and it keeps learning from the ones they confirm. Our pilot builds the first consented silent-lip
+          data in Hindi and Tamil, as landmark numbers, never video. Speech, voices and translation come from Sarvam, trained on far
+          more Indian speech than we could collect; we built the part no API does.
         </p>
       </section>
     </div>

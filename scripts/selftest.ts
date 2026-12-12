@@ -6,7 +6,7 @@ import { classify, Segmenter } from "../src/lib/lips";
 import { matchPhrase, soundsUrgent } from "../src/lib/match";
 import { CATEGORY_LABEL, ELSE_LABEL, READ_ALOUD, REPLIES } from "../src/lib/i18n";
 import { defaultRanking, fuse, isConfident, keywordRanking, mayAutoSpeak, topN, understands, urgentFromLips } from "../src/lib/ranking";
-import { examplesFor, GUEST, GUEST_PHRASES } from "../src/lib/people";
+import { examplesFor, GUEST, GUEST_PHRASES, LEARNED_PER_PHRASE, learnedCount, withLearned } from "../src/lib/people";
 import { LANGS, type Example, type Lang, type Phrase } from "../src/lib/types";
 
 const phrases: Phrase[] = JSON.parse(readFileSync("public/phrases.json", "utf8"));
@@ -133,6 +133,22 @@ check("ordinary free text is not urgent", !soundsUrgent("I want to go home") && 
     "the 20-second try teaches three real answers with mouth cues, none a bare yes or no",
     tryPhrases.length === 3 && tryPhrases.every((p) => p && p.mouth && p.id !== "yes" && p.id !== "no") && new Set(tryPhrases.map((p) => p?.mouth)).size === 3,
   );
+}
+
+// Learning from confirmed answers: each confirmation is one more example, capped per phrase and person.
+{
+  const ex = (phraseId: string, by?: string, learned?: boolean, n = 0) => ({ phraseId, frames: [[n]], by, learned }) as unknown as Example;
+  const taught = [ex("water", "Raju"), ex("pain", "Raju"), ex("yes", "Raju")];
+  const once = withLearned(taught, ex("pain", "Raju"));
+  check("a confirmed answer becomes one more example of that phrase, marked as learned", once.length === 4 && once[3].phraseId === "pain" && once[3].learned === true);
+  let all: Example[] = [...taught];
+  for (let i = 1; i <= 6; i++) all = withLearned(all, ex("water", "Raju", false, i));
+  const kept = all.filter((x) => x.learned).map((x) => x.frames[0][0]);
+  check(`at most ${LEARNED_PER_PHRASE} learned examples per phrase and person, the newest kept`, kept.join() === "3,4,5,6", kept.join());
+  check("learning never removes taught examples, other phrases or another person's", taught.every((t) => all.includes(t)) && withLearned([...all, ex("water", GUEST, true)], ex("water", "Raju")).some((x) => x.by === GUEST));
+  check("the patient's learned examples are read along with their taught ones", examplesFor([...all, ex("water", "Asha")], "Raju").length === all.length);
+  check("confirmed answers alone don't count as taught: everyone else's examples stay in play", examplesFor([ex("water", "Asha"), ex("pain", "Asha"), ex("water", "Raju", true), ex("pain", "Raju", true)], "Raju").length === 4);
+  check("confirmed answers are counted", learnedCount(all) === LEARNED_PER_PHRASE && learnedCount(taught) === 0);
 }
 
 // "What do you need?" asks for a need, not yes or no ("kya" is both "what" and the yes/no marker)

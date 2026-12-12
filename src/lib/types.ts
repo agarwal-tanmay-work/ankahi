@@ -18,6 +18,8 @@ export interface Example {
   phraseId: string;
   frames: number[][];
   by?: string;
+  /** Not taught on the Teach screen: a lip reading the patient confirmed at the bedside. */
+  learned?: boolean;
 }
 
 export type Scores = Record<string, number>;

@@ -13,14 +13,14 @@ import { loadLipReader, prepareExamples, readLips, UNSURE_BELOW } from "../lib/l
 import { Segmenter } from "../lib/lips";
 import { loadLipWord, wordScores, type LipWordModel } from "../lib/lipword";
 import { matchPhrase, MATCH_THRESHOLD, similarity, soundsUrgent } from "../lib/match";
-import { examplesFor, GUEST, GUEST_PHRASES, phrasesTaught } from "../lib/people";
+import { examplesFor, GUEST, GUEST_PHRASES, learnedCount, phrasesTaught, withLearned } from "../lib/people";
 import { loadPhrases } from "../lib/phrases";
 import { defaultRanking, fromRanking, fuse, keywordRanking, mayAutoSpeak, normalise, topN, understands, urgentFromLips } from "../lib/ranking";
 import { QuestionRecorder } from "../lib/recorder";
 import { loadSettings } from "../lib/settings";
 import { chime, speak } from "../lib/speech";
 import { writtenIn } from "../lib/script";
-import { getAllExamples } from "../lib/store";
+import { getAllExamples, getPersonalExamples, replacePersonalExamples } from "../lib/store";
 import { holdHandlers } from "../lib/hold";
 import { useWakeLock } from "../lib/wakelock";
 import { LANG_LABEL, type Category, type Example, type Lang, type Phrase, type Scores } from "../lib/types";
@@ -39,6 +39,7 @@ const ANSWER_WINDOW_MS = 20000;
 const SCAN_MS = 2000; // each option stays highlighted this long (matches the shuttle animation)
 const SCAN_ROUNDS = 3; // give up after this many full passes with no choice
 const UNDO_WINDOW_MS = 10000; // two long blinks within 10 s after the answer was said = "that was wrong"
+const LEARN_WITHIN_MS = 60000; // a confirmation teaches the segment read in the last minute, never an older one
 const ESCALATE_MS = 60000; // an urgent alert with no reply from the nurse for a minute sounds at the bedside
 const MIC_BLOCKED = "Microphone blocked: allow it in the browser's address bar, or type on the nurse panel.";
 /** End-to-end tests ask for the segments the bedside read (scripts/e2e-lips.mjs). */
@@ -66,6 +67,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   const tryMode = /[?&]try=1/.test(window.location.hash);
   const whoseLips = tryMode ? GUEST : localStorage.getItem("ankahi-by") ?? "";
   const [taughtCount, setTaughtCount] = useState(0);
+  const [learned, setLearned] = useState(0); // confirmed lip readings kept as examples
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<Mode>("listening");
   const [options, setOptions] = useState<string[]>([]);
@@ -116,6 +118,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     urgentSentAt: 0, // when an urgent alert went to the nurse without a reply yet
     llm: false, // Claude configured on the server (otherwise questions are understood on the device)
     qCache: new Map<string, string>(), // questions already translated into the patient's language
+    lastSeg: null as { frames: number[][]; at: number } | null, // the last mouthed segment read against examples
   }).current;
   const recorder = useRef(new QuestionRecorder()).current;
   const whisperRec = useRef(new QuestionRecorder()).current;
@@ -186,6 +189,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       e.phrases = ph;
       e.examples = examplesFor(ex.filter(isV2), whoseLips);
       setTaughtCount(phrasesTaught(e.examples));
+      setLearned(learnedCount(e.examples));
       e.urgentIds = new Set(ph.filter((p) => p.urgent).map((p) => p.id));
       void getHealth().then((h) => (e.llm = h.keys.llm)).catch(() => (e.llm = false));
       void prepareExamples(e.examples);
@@ -228,6 +232,8 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   const offerChoices = useCallback(
     (ids: string[], viaEyes: boolean, alertId?: string) => {
       if (!ids.length) return;
+      // Choosing by blinking from scratch is not an answer to the last mouthed segment.
+      if (viaEyes) e.lastSeg = null;
       setModeOpts(viaEyes ? "eyes" : "confirm", viaEyes ? [...ids, ELSE] : ids);
       setStatus(viaEyes ? "Hold a long blink when the right answer lights up." : "Not quite sure. Blink when the right one lights up, or tap it.");
       // The urgent phrase the lips point to alerts the nurse before confirmation (never one that is
@@ -468,10 +474,35 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     }
   };
 
+  // ---- learning from confirmed answers ------------------------------------
+  /** The patient picked the right card after a lip reading: that mouthed segment becomes one more
+   *  example of the phrase, for this person, saved on this device. The next reading uses it. */
+  const learnFrom = useCallback(
+    async (phraseId: string) => {
+      const seg = e.lastSeg;
+      e.lastSeg = null;
+      if (!seg || Date.now() - seg.at > LEARN_WITHIN_MS || !byId(phraseId)) return;
+      const ex: Example = { phraseId, frames: seg.frames, by: whoseLips || undefined, learned: true };
+      if (!isV2(ex)) return;
+      e.examples = withLearned(e.examples, ex);
+      setLearned(learnedCount(e.examples));
+      void prepareExamples([ex]);
+      try {
+        await replacePersonalExamples(withLearned(await getPersonalExamples(), ex));
+      } catch {
+        /* storage blocked or full: it still helps for the rest of this session */
+      }
+    },
+    [e, byId, whoseLips],
+  );
+
   // ---- choosing an option -------------------------------------------------
   const selectOption = useCallback(
     (choice: string | undefined) => {
       if (!choice) return;
+      // A phrase chosen after a lip reading (from its cards, or via "Something else" and a group)
+      // is the label for that reading.
+      if ((e.mode === "confirm" || e.mode === "eyes") && choice !== ELSE && !choice.startsWith("cat:")) void learnFrom(choice);
       if (choice === ELSE) {
         setModeOpts("categories", CATEGORIES.map((c) => `cat:${c}`));
         setStatus("Pick a group.");
@@ -484,7 +515,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       }
       output(choice, true, e.mode === "confirm" ? "lips" : "eyes");
     },
-    [e, output, setModeOpts],
+    [e, output, setModeOpts, learnFrom],
   );
 
   /**
@@ -596,6 +627,9 @@ export function Patient({ stage = false }: { stage?: boolean }) {
           w.__ankahiSegs = [...(w.__ankahiSegs ?? []), { frames: seg, ms: f.t }].slice(-20);
         }
         const lip = lipScores(seg);
+        // Remembered so that a confirmation can teach it (only readings against taught examples:
+        // the cold-start word model's guesses are not a patient's own examples yet).
+        e.lastSeg = e.examples.length && Object.keys(lip.scores).length ? { frames: seg, at: Date.now() } : null;
         if (!Object.keys(lip.scores).length) {
           setStatus(
             e.examples.length
@@ -1005,6 +1039,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
           {ready && taughtCount > 0 && (
             <p className="muted whose">
               Reading {tryMode ? "your" : whoseLips ? `${whoseLips}'s` : "the patient's"} lips · {taughtCount} answers taught
+              {learned > 0 && <> · learned from {learned} confirmed {learned === 1 ? "answer" : "answers"}</>}
             </p>
           )}
           {!e.examples.length && ready && (

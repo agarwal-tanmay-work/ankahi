@@ -12,7 +12,7 @@
 ### Highlights
 - **Lip reading that learns each patient, on the device.**
   - A lip-signature encoder, pre-trained on 41,551 labelled training segments of full-face video from 90 speakers (GRID, CC BY 4.0; CREMA-D, ODbL), is combined with template matching (dynamic time warping) on the same features.
-  - It learns each patient from **3 silent examples per answer**.
+  - It learns each patient from **3 silent examples per answer**, and keeps learning: every answer the patient confirms (a blink or a tap on the right card) becomes one more example, on the device.
   - In the lab, on people it never trained on, it picks the right phrase **out of 10** first time **91%** of the time (MIRACL-VC1); the encoder alone manages 88% and template matching alone 84%. More choices are harder: out of 51 GRID words, 68%. These are healthy speakers on video, speaking aloud; real patients are what a pilot has to measure ([section 7](#7-lip-reading-engine-v2-and-honest-accuracy)).
 - **Safety rules built in** ([section 13](#13-privacy-safety-and-limitations)):
   - an urgent answer the lips point to is never pushed down by the nurse's question;
@@ -233,6 +233,7 @@ Copy `.env.example` to `.env`:
 - The datasets are voiced English speech, while patients mouth silently, and models trained on voiced speech degrade on silent speech (Petridis et al., ICASSP 2018). That's why each patient's examples are recorded silently.
 - The live browser test uses held-out actors, but its 12 sentences also occur in training (spoken by other people); MIRACL-VC1 is the measure for new phrases.
 - No clinical study has been done yet.
+- No Hindi training data: we found no Hindi lip-reading dataset we could download and use (searched Zenodo, Figshare, Hugging Face, Mendeley Data and the papers; vVISWa, with Hindi words from 10 speakers, isn't public). Each patient's own examples carry the language; a consented silent-Hindi dataset is the pilot's job.
 
 **Reproduce** (full commands in [`ml/README.md`](ml/README.md)):
 - Download data: `ml/fetch_grid_partial.py` (and `--mix`), `ml/fetch_cremad.py`; MIRACL via its official Google Drive link.
@@ -282,10 +283,11 @@ Tested end to end (`scripts/e2e-relay.mjs`) with three separate browser profiles
 
 | Check | Command | Result |
 |---|---|---|
-| Type check, logic self-test, model equivalence | `npm test` | **548/548** self-test checks: 64 named checks of the logic and texts (safety rules, ranking, segmenter, blinks, negation, whisper variants, every text in its own script) plus 484 whisper-matching checks (44 phrases × 11 languages). Browser lip encoder = PyTorch (max diff ≈ 2×10⁻⁶); browser features = Python features (≈ 2×10⁻⁷); browser fused reader = Python (probabilities ≈ 10⁻⁵, same first guess on 10/10 held-out clips) |
+| Type check, logic self-test, model equivalence | `npm test` | **554/554** self-test checks: 70 named checks of the logic and texts (safety rules, ranking, segmenter, blinks, negation, whisper variants, learning from confirmed answers, every text in its own script) plus 484 whisper-matching checks (44 phrases × 11 languages). Browser lip encoder = PyTorch (max diff ≈ 2×10⁻⁶); browser features = Python features (≈ 2×10⁻⁷); browser fused reader = Python (probabilities ≈ 10⁻⁵, same first guess on 10/10 held-out clips) |
 | Lip reading, live browser with real faces | `npm run e2e -- <assets>` (assets from `ml/make_e2e.py`) | 34 of 36 held-out sentences recognised first try, 35 of 36 in the top three (3 actors × 12 sentences) |
 | Teach screen with a camera | `node scripts/e2e-teach.mjs <video.y4m>` | examples captured, 110 features per frame |
 | "Try it with your own face" | `node scripts/e2e-try.mjs <video.y4m> <examples.json>` | a visitor's takes saved apart from the patient's; the bedside reads only the visitor's lips, then goes back: 6/6 pass |
+| Learning from confirmed answers | `node scripts/e2e-learn.mjs <video.y4m>` | an unsure reading puts up cards; tapping one saves that mouthed take as the patient's example of the answer, taught examples untouched, still there after a reload: 5/5 pass |
 | The nurse's voice, both ways, with real speech | `node scripts/e2e-voice-loop.mjs <spoken .wav>` | a question spoken in Tamil on the phone is shown and said at the bedside in Hindi; a spoken reply is said in Hindi: 3/3 pass |
 | Encrypted relay, three devices | `node scripts/e2e-relay.mjs` | pair → ask → answer → phone → nurse reply → second bed, targeted question → message during a reconnect → urgent alert → "I'm on it" → reload: 12/12 pass, locally and on the live site |
 | Own voice with real Sarvam calls | `node scripts/e2e-voice.mjs <clip.wav>` | two runs: 43/44 and 44/44 answers verified word for word in the cloned voice (the miss was said in the stock voice); voice deleted |
