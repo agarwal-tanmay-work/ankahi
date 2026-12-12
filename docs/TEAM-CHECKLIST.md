@@ -25,6 +25,7 @@ Today every accuracy number is from English datasets of people speaking aloud. O
 2. Each presses **Export my examples** and sends you the file.
 3. Put the files in `data/raw/`, run `npm run merge-examples`, then `npm run evaluate`.
 4. Put the "new person" number in FINALE.md §3 and on the evidence slide **as it comes out**, even if it's lower than 91%. A real number beats a pretty one.
+5. **No friends available?** The three of us can do the minimum version at the venue during the sprint (15 minutes): each records the same 6 answers × 5 takes in Hindi, silently, then steps 2–4. Judges will ask "what about Hindi?": we found no Hindi lip-reading data we could use (FINALE.md §4), so this number is ours alone.
 
 ## 4. Try it with your own face (everyone, 10 minutes)
 0. **Everyone, once:** on the start screen press **Try it with your own face (20 s)** and mouth "Paani", "Dard", "Dhanyavaad" twice each; then mouth one on the bedside screen. This is exactly what a mentor will do. Then **End the try**.
@@ -32,6 +33,7 @@ Today every accuracy number is from English datasets of people speaking aloud. O
 2. **Teach** (Patient teammate): type your name in "Whose lips" (the bedside reads only that person's lips) → **Teach in 60 seconds** (yes, no, water, pain, call the nurse, can't breathe). Mouth silently, slowly, the same way each time; keep still a moment before and after.
 3. **Test accuracy:** note the result. If a phrase misses, record it 2 more times with **Record** in its row. Also record "Thank you" × 3 for the demo's last line.
 4. **Patient** screen → **Patient wants to say something** → mouth "Paani". It should say the Tamil sentence.
+5. **It keeps learning:** whenever three cards come up and you pick the right one (blink or tap), that take becomes one more example. Under the camera it says "learned from N confirmed answers". Point this out to mentors.
 
 **If accuracy is poor:** add light in front of the face (the LED light), sit 50–70 cm away, mouth bigger and slower, and record 2 more takes of the confused phrases.
 
@@ -68,6 +70,7 @@ Today every accuracy number is from English datasets of people speaking aloud. O
 - The 2:40 pitch with the demo in the middle, with a timer. Then the 60-second table version three times.
 - Practise the failure moves: three cards appear → blink or tap; the phone is silent → Nurse tab on the laptop; two failures → backup video.
 - Read the judge Q&A aloud; answer each question in two sentences. Never claim more than the numbers.
+- Know these three cold (FINALE.md §4): **Did you train a model, on what data?** **Why not train your own speech, voice and face models?** **Your data is English: what about Hindi?**
 
 ## 10. Before you trust the translations
 - Hindi, Tamil and English are written by us. The other 8 languages are machine-translated, back-checked and hand-corrected, but no native speaker has reviewed them yet. If you know a native speaker of any of them, send them the phrase list (`public/phrases.json`) and fix what they flag in `scripts/build-i18n.py` (OVERRIDES), then `python scripts/build-i18n.py`.
