@@ -10,7 +10,20 @@
 // reply goes back to the bed that asked.
 export type ChannelMessage =
   | { type: "question"; text: string; from: "voice" | "typed" | "category" }
-  | { type: "answer"; text: string; nurseText: string; phraseId?: string; urgent: boolean; confirmed: boolean; via: "lips" | "eyes" | "whisper" }
+  | {
+      type: "answer";
+      text: string; // in the patient's language
+      nurseText: string; // in the nurse's language
+      en?: string; // English, for anyone reading along
+      phraseId?: string;
+      urgent: boolean;
+      call?: boolean; // asks for the nurse (an alert below urgent)
+      confirmed: boolean; // false: read from the lips (or offered) but not confirmed by the patient
+      p?: number; // how sure the lip reading was, when not confirmed
+      via: "lips" | "eyes" | "whisper" | "tap";
+    }
+  /** An unconfirmed urgent alert turned out wrong: the patient chose something else. */
+  | { type: "resolve"; phraseId: string; text: string }
   | { type: "undo"; text: string }
   | { type: "status"; text: string }
   /** The nurse answers the patient: a preset reply (spoken in the patient's language) or free text (translated). */
@@ -198,11 +211,19 @@ export function onRelayState(fn: (s: RelayState) => void): () => void {
   };
 }
 
+/** Sends through the relay, retrying twice (after 1 s and 3 s) before reporting the relay as down. */
 async function relaySend(room: Room, w: Wire) {
-  try {
-    const r = await fetch(`${RELAY}/ankahi-${room.id}`, { method: "POST", body: await seal(room, w) });
-    if (!r.ok) throw new Error(String(r.status));
-  } catch {
+  const body = await seal(room, w);
+  for (const wait of [0, 1000, 3000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    try {
+      const r = await fetch(`${RELAY}/ankahi-${room.id}`, { method: "POST", body });
+      if (r.ok) return;
+    } catch {
+      /* network hiccup: try again */
+    }
+  }
+  {
     const c = conns.get(room.id);
     if (c) {
       c.state = "error";

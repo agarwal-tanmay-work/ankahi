@@ -33,6 +33,8 @@ type Result = { truth: string; top3: string[] };
 export function Record() {
   // Each patient mouths the phrases in their own language (the lip reader learns whatever they mouth).
   const patientLang = loadSettings().patientLang;
+  /** What to mouth: the romanised cue for Hindi, otherwise the phrase in the patient's own language. */
+  const cue = (p: Phrase) => (patientLang === "hi" ? p.mouth : patientLang === "en" ? p.en : p[patientLang]);
   const [phrases, setPhrases] = useState<Phrase[]>([]);
   const [examples, setExamples] = useState<Example[]>([]);
   const [starterCount, setStarterCount] = useState(0);
@@ -93,7 +95,7 @@ export function Record() {
     try {
       for (const p of list) {
         for (let i = 0; i < reps; i++) {
-          const frames = await captureOnce(p.mouth);
+          const frames = await captureOnce(cue(p));
           if (frames.length >= 8) await addPersonalExample({ phraseId: p.id, frames, by: by || undefined });
           else setPrompt("Didn't see the mouth move. Moving on.");
         }
@@ -117,7 +119,7 @@ export function Record() {
     try {
       for (let i = 0; i < rounds; i++) {
         const p = known[Math.floor(Math.random() * known.length)];
-        const frames = await captureOnce(p.mouth);
+        const frames = await captureOnce(cue(p));
         out.push({ truth: p.id, top3: frames.length >= 8 ? topN(readLips(frames, all).scores, 3) : [] });
         setResults([...out]);
       }
@@ -169,8 +171,8 @@ export function Record() {
         </div>
 
         <label className="field">
-          <span>Recorded by</span>
-          <input type="text" value={by} onChange={(e) => setBy(e.target.value)} placeholder="Name or initials, for the dataset" />
+          <span>Whose lips (name or initials)</span>
+          <input type="text" value={by} onChange={(e) => setBy(e.target.value)} placeholder="e.g. RK" />
         </label>
 
         <div className="camera-frame">

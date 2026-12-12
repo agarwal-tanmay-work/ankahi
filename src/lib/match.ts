@@ -70,3 +70,15 @@ function keyWordMatch(text: string, phrases: Phrase[]): { phrase: Phrase; score:
   }
   return hits.length === 1 ? { phrase: hits[0], score: MATCH_THRESHOLD } : null; // ambiguous -> no match
 }
+
+/** Words that make any free text urgent (breathing, chest pain, bleeding, choking, help), in all 11 languages. */
+const URGENT_WORDS = [
+  "saans", "sans ", "साँस", "सांस", "श्वास", "breath", "choking", "choke", "மூச்சு", "ಉಸಿರ", "ఊపిరి", "శ్వాస", "ശ്വാസ", "শ্বাস", "ਸਾਹ", "ଶ୍ୱାସ", "નિશ્વાસ", "શ્વાસ",
+  "chest pain", "seene", "सीने", "छाती", "நெஞ்சு", "ಎದೆ", "ఛాతీ", "നെഞ്ച", "বুকে", "ਛਾਤੀ", "ଛାତି", "છાતી",
+  "khoon", "खून", "blood", "bleed", "ரத்த", "ರಕ್ತ", "రక్త", "രക്ത", "রক্ত", "ਖੂਨ", "ରକ୍ତ", "લોહી",
+  "ghut", "घुट", "madad", "मदद", "bachao", "बचाओ", "help",
+];
+export function soundsUrgent(text: string): boolean {
+  const t = ` ${text.toLowerCase()} `;
+  return URGENT_WORDS.some((w) => t.includes(w));
+}

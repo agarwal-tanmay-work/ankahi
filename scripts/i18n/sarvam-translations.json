@@ -299,6 +299,54 @@
    "mode": "formal",
    "back": "I live with my family. I like a cup of tea and the newspaper in the morning. Every evening, we all sat together and talked about our days.",
    "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  },
+  "p:chest_pain": {
+   "text": "എന്റെ നെഞ്ചിൽ വേദനയുണ്ട്",
+   "mode": "classic-colloquial",
+   "back": "\"I've got gall!\"",
+   "en": "My chest hurts"
+  },
+  "p:bleeding": {
+   "text": "എനിക്ക് രക്തസ്രാവമുണ്ട്",
+   "mode": "formal",
+   "back": "I am bleeding",
+   "en": "I am bleeding"
+  },
+  "p:tube": {
+   "text": "എന്റെ ട്യൂബിൽ എന്തോ കുഴപ്പം ഉണ്ട്.",
+   "mode": "formal",
+   "back": "My tube's not working properly.",
+   "en": "Something is wrong with my tube"
+  },
+  "p:dry_mouth": {
+   "text": "എന്റെ വായ് ഉണങ്ങിയിരിക്കുന്നു",
+   "mode": "classic-colloquial",
+   "back": "My mouth is dry",
+   "en": "My mouth is dry"
+  },
+  "p:saliva": {
+   "text": "എനിക്ക് ഉമിനീരൊക്കെ വിഴുങ്ങാൻ പറ്റുന്നില്ല",
+   "mode": "classic-colloquial",
+   "back": "I can't swallow my saliva",
+   "en": "I can't swallow my saliva"
+  },
+  "p:urine": {
+   "text": "എനിക്ക് മൂത്രമൊഴിക്കണം",
+   "mode": "classic-colloquial",
+   "back": "I need to urinate",
+   "en": "I need to pass urine"
+  },
+  "p:voice_back": {
+   "text": "എന്റെ ശബ്ദം തിരിച്ചു വരുമോ?",
+   "mode": "classic-colloquial",
+   "back": "Will I hear my voice again?",
+   "en": "Will my voice come back?"
+  },
+  "p:neck": {
+   "text": "എന്റെ കഴുത്തിൽ",
+   "mode": "classic-colloquial",
+   "back": "On my neck",
+   "en": "In my neck"
   }
  },
  "te": {
@@ -601,6 +649,54 @@
    "mode": "formal",
    "back": "I live with my family. I would have a cup of tea and a newspaper in the morning. Together we sit and reminisce about our day.",
    "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  },
+  "p:chest_pain": {
+   "text": "నాకు ఛాతీ నొప్పిస్తోంది.",
+   "mode": "formal",
+   "back": "I've got chest pain.",
+   "en": "My chest hurts"
+  },
+  "p:bleeding": {
+   "text": "నాకు రక్తస్రావం అవుతోంది.",
+   "mode": "formal",
+   "back": "I'm bleeding.",
+   "en": "I am bleeding"
+  },
+  "p:tube": {
+   "text": "నా గొట్టంలో ఏదో సమస్య ఉంది.",
+   "mode": "formal",
+   "back": "My tap is not working properly.",
+   "en": "Something is wrong with my tube"
+  },
+  "p:dry_mouth": {
+   "text": "నా నోరు ఉప్పగా ఉంది",
+   "mode": "classic-colloquial",
+   "back": "My mouth is salty",
+   "en": "My mouth is dry"
+  },
+  "p:saliva": {
+   "text": "నా లాలాజలం మింగలేకపోతున్నాను",
+   "mode": "classic-colloquial",
+   "back": "I can't swallow my saliva",
+   "en": "I can't swallow my saliva"
+  },
+  "p:urine": {
+   "text": "నాకు మూత్రం రావాలి",
+   "mode": "classic-colloquial",
+   "back": "I need to urinate",
+   "en": "I need to pass urine"
+  },
+  "p:voice_back": {
+   "text": "నా వాయిస్ తిరిగి వస్తుందా?",
+   "mode": "formal",
+   "back": "Can I get back my voice?",
+   "en": "Will my voice come back?"
+  },
+  "p:neck": {
+   "text": "నా మెడలో",
+   "mode": "classic-colloquial",
+   "back": "In my neck",
+   "en": "In my neck"
   }
  },
  "kn": {
@@ -903,6 +999,54 @@
    "mode": "formal",
    "back": "I live with my family. I like a cup of tea and the newspaper in the morning. Tonight, we gather around and discuss our day.",
    "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  },
+  "p:chest_pain": {
+   "text": "ನನ್ನ ಎದೆ ನೋಯ್ತಾ ಇದೆ",
+   "mode": "classic-colloquial",
+   "back": "My heart is aching",
+   "en": "My chest hurts"
+  },
+  "p:bleeding": {
+   "text": "ನನಗೆ ರಕ್ತಸ್ರಾವ ಆಗ್ತಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "I am bleeding",
+   "en": "I am bleeding"
+  },
+  "p:tube": {
+   "text": "ನನ್ನ ಕೊಳವೆಯಲ್ಲಿ ಏನೋ ಸಮಸ್ಯೆ ಇದೆ.",
+   "mode": "formal",
+   "back": "There is a problem with my tap.",
+   "en": "Something is wrong with my tube"
+  },
+  "p:dry_mouth": {
+   "text": "ನನ್ನ ಬಾಯಿ ಒಣಗಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "My mouth is dry",
+   "en": "My mouth is dry"
+  },
+  "p:saliva": {
+   "text": "ನನ್ನ ಲಾಲಾರಸ ನುಂಗೋಕೆ ಆಗ್ತಿಲ್ಲ",
+   "mode": "classic-colloquial",
+   "back": "I can't swallow my saliva",
+   "en": "I can't swallow my saliva"
+  },
+  "p:urine": {
+   "text": "ನನಗೆ ಮೂತ್ರ ವಿಸರ್ಜನೆ ಮಾಡಬೇಕಿದೆ",
+   "mode": "classic-colloquial",
+   "back": "I need to urinate",
+   "en": "I need to pass urine"
+  },
+  "p:voice_back": {
+   "text": "ನನ್ನ ಧ್ವನಿ ಮರಳಿ ಬರುತ್ತದೆಯೇ?",
+   "mode": "formal",
+   "back": "Will my voice return?",
+   "en": "Will my voice come back?"
+  },
+  "p:neck": {
+   "text": "ನನ್ನ ಕುತ್ತಿಗೆಯಲ್ಲಿ",
+   "mode": "classic-colloquial",
+   "back": "In my neck",
+   "en": "In my neck"
   }
  },
  "bn": {
@@ -1205,6 +1349,54 @@
    "mode": "formal",
    "back": "I live with my family. In the morning, I like a cup of tea and the newspaper. In the evening, we all sit together and discuss the events of our day.",
    "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  },
+  "p:chest_pain": {
+   "text": "আমার বুকে ব্যথা করছে",
+   "mode": "classic-colloquial",
+   "back": "My chest hurts",
+   "en": "My chest hurts"
+  },
+  "p:bleeding": {
+   "text": "আমার রক্তক্ষরণ হচ্ছে",
+   "mode": "classic-colloquial",
+   "back": "I am bleeding",
+   "en": "I am bleeding"
+  },
+  "p:tube": {
+   "text": "আমার নলটিতে কিছু একটা সমস্যা হচ্ছে।",
+   "mode": "formal",
+   "back": "There is a problem with my tap.",
+   "en": "Something is wrong with my tube"
+  },
+  "p:dry_mouth": {
+   "text": "আমার মুখটা শুকনো লাগছে",
+   "mode": "classic-colloquial",
+   "back": "My mouth feels dry",
+   "en": "My mouth is dry"
+  },
+  "p:saliva": {
+   "text": "আমি আমার লালা গিলতে পারছি না",
+   "mode": "classic-colloquial",
+   "back": "I cannot swallow my saliva",
+   "en": "I can't swallow my saliva"
+  },
+  "p:urine": {
+   "text": "আমার প্রয়োজন প্রস্রাব করতে",
+   "mode": "classic-colloquial",
+   "back": "I need to urinate",
+   "en": "I need to pass urine"
+  },
+  "p:voice_back": {
+   "text": "আমার কথা কি আবার শোনা যাবে?",
+   "mode": "classic-colloquial",
+   "back": "Can I get a repeat of my statement?",
+   "en": "Will my voice come back?"
+  },
+  "p:neck": {
+   "text": "আমার গলায়",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my neck"
   }
  },
  "mr": {
@@ -1507,6 +1699,54 @@
    "mode": "formal",
    "back": "I live with my family. I like tea and newspaper in the morning. In the evening, we all sit together and discuss about our day.",
    "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  },
+  "p:chest_pain": {
+   "text": "माझ्या छातीला दुखतंय",
+   "mode": "classic-colloquial",
+   "back": "My chest hurts",
+   "en": "My chest hurts"
+  },
+  "p:bleeding": {
+   "text": "मला रक्तस्त्राव होत आहे",
+   "mode": "classic-colloquial",
+   "back": "I am bleeding",
+   "en": "I am bleeding"
+  },
+  "p:tube": {
+   "text": "माझ्या नळिकेमध्ये काहीतरी बिघाड आहे.",
+   "mode": "formal",
+   "back": "I have some plumbing issues.",
+   "en": "Something is wrong with my tube"
+  },
+  "p:dry_mouth": {
+   "text": "माझं तोंड कोरडं झालं आहे",
+   "mode": "classic-colloquial",
+   "back": "My mouth feels dry",
+   "en": "My mouth is dry"
+  },
+  "p:saliva": {
+   "text": "माझ्या तोंडातील लाळ गिळता येत नाही",
+   "mode": "classic-colloquial",
+   "back": "I cannot swallow the saliva in my mouth",
+   "en": "I can't swallow my saliva"
+  },
+  "p:urine": {
+   "text": "मला लघवी करायची आहे",
+   "mode": "classic-colloquial",
+   "back": "I need to urinate",
+   "en": "I need to pass urine"
+  },
+  "p:voice_back": {
+   "text": "माझा आवाज परत येईल का?",
+   "mode": "classic-colloquial",
+   "back": "Will I hear my voice again?",
+   "en": "Will my voice come back?"
+  },
+  "p:neck": {
+   "text": "माझ्या गळ्यात",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my neck"
   }
  },
  "gu": {
@@ -1809,6 +2049,54 @@
    "mode": "formal",
    "back": "I live with my family. I like tea and newspaper in the morning. Tonight, we gather around and reminisce about our day.",
    "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  },
+  "p:chest_pain": {
+   "text": "મારું છાતી દુખે છે",
+   "mode": "classic-colloquial",
+   "back": "I am having chest pain",
+   "en": "My chest hurts"
+  },
+  "p:bleeding": {
+   "text": "મને લોહી નીકળી રહ્યું છે",
+   "mode": "classic-colloquial",
+   "back": "I'm bleeding--",
+   "en": "I am bleeding"
+  },
+  "p:tube": {
+   "text": "મારા નળીમાં કંઈક ખોટું છે.",
+   "mode": "formal",
+   "back": "There's somethin' screwy about this chicken.",
+   "en": "Something is wrong with my tube"
+  },
+  "p:dry_mouth": {
+   "text": "મારું મોઢું સુકાઈ ગયું છે",
+   "mode": "classic-colloquial",
+   "back": "My mouth is dry",
+   "en": "My mouth is dry"
+  },
+  "p:saliva": {
+   "text": "મારા હોઠમાંથી લાળ નીકળતી નથી",
+   "mode": "classic-colloquial",
+   "back": "My lips are not producing saliva",
+   "en": "I can't swallow my saliva"
+  },
+  "p:urine": {
+   "text": "મારે પેશાબ કરવો છે",
+   "mode": "classic-colloquial",
+   "back": "I need to urinate",
+   "en": "I need to pass urine"
+  },
+  "p:voice_back": {
+   "text": "શું મારો અવાજ પાછો આવશે?",
+   "mode": "classic-colloquial",
+   "back": "Will I hear my voice again?",
+   "en": "Will my voice come back?"
+  },
+  "p:neck": {
+   "text": "મારા ગળામાં",
+   "mode": "classic-colloquial",
+   "back": "In my throat",
+   "en": "In my neck"
   }
  },
  "pa": {
@@ -2111,6 +2399,54 @@
    "mode": "formal",
    "back": "I live with my family. In the morning, I like a cup of tea and a newspaper. In the evening, we all sit together and talk about our day.",
    "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  },
+  "p:chest_pain": {
+   "text": "ਮੇਰੀ ਛਾਤੀ ਵਿੱਚ ਦਰਦ ਹੋ ਰਿਹਾ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "I am having pain in my chest",
+   "en": "My chest hurts"
+  },
+  "p:bleeding": {
+   "text": "ਮੇਰਾ ਖੂਨ ਆ ਰਿਹਾ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "My blood is boiling!\"",
+   "en": "I am bleeding"
+  },
+  "p:tube": {
+   "text": "ਮੇਰੇ ਟਿਊਬ ਵਿੱਚ ਕੁਝ ਗਲਤ ਹੈ।",
+   "mode": "formal",
+   "back": "There's something wrong with my tube.",
+   "en": "Something is wrong with my tube"
+  },
+  "p:dry_mouth": {
+   "text": "ਮੇਰਾ ਮੂੰਹ ਸੁੱਕਾ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "My mouth feels dry",
+   "en": "My mouth is dry"
+  },
+  "p:saliva": {
+   "text": "ਮੈਂ ਆਪਣੀ ਥੁੱਕ ਨਹੀਂ ਪੀ ਸਕਦੀ।",
+   "mode": "formal",
+   "back": "I can't drink your spit.",
+   "en": "I can't swallow my saliva"
+  },
+  "p:urine": {
+   "text": "ਮੈਨੂੰ ਪਿਸ਼ਾਬ ਕਰਨਾ ਹੈ",
+   "mode": "classic-colloquial",
+   "back": "I need to urinate",
+   "en": "I need to pass urine"
+  },
+  "p:voice_back": {
+   "text": "ਕੀ ਮੇਰੀ ਆਵਾਜ਼ ਵਾਪਸ ਆ ਜਾਵੇਗੀ?",
+   "mode": "classic-colloquial",
+   "back": "Will I hear my voice again?",
+   "en": "Will my voice come back?"
+  },
+  "p:neck": {
+   "text": "ਮੇਰੇ ਗਰਦਨ ਵਿੱਚ",
+   "mode": "classic-colloquial",
+   "back": "In my neck",
+   "en": "In my neck"
   }
  },
  "od": {
@@ -2413,6 +2749,54 @@
    "mode": "formal",
    "back": "I live with my family. I like tea and newspaper in the morning. Every evening, we gather around and discuss our day.",
    "en": "I live with my family. In the morning I like a cup of tea and the newspaper. In the evening we all sit together and talk about our day."
+  },
+  "p:chest_pain": {
+   "text": "ମୋର ଛାତିରେ ଯନ୍ତ୍ରଣା ହେଉଛି",
+   "mode": "classic-colloquial",
+   "back": "I have chest pain",
+   "en": "My chest hurts"
+  },
+  "p:bleeding": {
+   "text": "ମୋର ରକ୍ତସ୍ରାବ ହେଉଛି",
+   "mode": "classic-colloquial",
+   "back": "I am bleeding",
+   "en": "I am bleeding"
+  },
+  "p:tube": {
+   "text": "ମୋ ନଳୀରେ କିଛି ସମସ୍ୟା ଅଛି।",
+   "mode": "formal",
+   "back": "I've been having some issues with my tap water.",
+   "en": "Something is wrong with my tube"
+  },
+  "p:dry_mouth": {
+   "text": "ମୋ ପାଟି ଶୁଖିଲା ଲାଗୁଛି",
+   "mode": "classic-colloquial",
+   "back": "My mouth feels dry",
+   "en": "My mouth is dry"
+  },
+  "p:saliva": {
+   "text": "ମୁଁ ପାଟିରୁ ଝାଳ ବାହାର କରିପାରୁନି",
+   "mode": "classic-colloquial",
+   "back": "I can't stop spitting",
+   "en": "I can't swallow my saliva"
+  },
+  "p:urine": {
+   "text": "ମୋତେ ପରିସ୍ରା କରିବାକୁ ପଡ଼ିବ",
+   "mode": "classic-colloquial",
+   "back": "I need to urinate",
+   "en": "I need to pass urine"
+  },
+  "p:voice_back": {
+   "text": "ମୋର କଥା ପୁଣି ଶୁଭିବ କି?",
+   "mode": "classic-colloquial",
+   "back": "Can you hear me again?",
+   "en": "Will my voice come back?"
+  },
+  "p:neck": {
+   "text": "ମୋ ବେକରେ",
+   "mode": "classic-colloquial",
+   "back": "My neck",
+   "en": "In my neck"
   }
  },
  "hi": {

@@ -8,7 +8,7 @@ interface Row {
   lines: Entry[];
 }
 
-const VIA: Record<string, string> = { lips: "lips", eyes: "blinks", whisper: "whisper" };
+const VIA: Record<string, string> = { lips: "lips", eyes: "blinks", whisper: "whisper", tap: "a tap" };
 const CATEGORY_QUESTION: Record<string, string> = {
   needs: "Do you need something?",
   body: "Where does it hurt?",
@@ -87,15 +87,24 @@ export function Weave({ entries, empty, limit, beds }: { entries: Entry[]; empty
                       {m.text !== m.nurseText && <em lang="und">{m.text}</em>}
                       <em>via {VIA[m.via]}</em>
                       {m.urgent && <span className="pill bad">Urgent</span>}
-                      {!m.confirmed && <span className="pill warn">Unconfirmed</span>}
+                      {!m.urgent && m.call && <span className="pill warn">Calling the nurse</span>}
+                      {!m.confirmed && <span className="pill warn">{m.via === "lips" && m.p ? `Read from lips, not confirmed (${Math.round(m.p * 100)}%)` : "Not confirmed"}</span>}
                     </p>
+                  </div>
+                );
+              }
+              if (m.type === "resolve") {
+                return (
+                  <div className="weave-line by-patient" key={j}>
+                    <span className="thread dashed" aria-hidden="true" />
+                    <p className="muted">Not urgent after all: the patient chose “{m.text}”</p>
                   </div>
                 );
               }
               return (
                 <div className="weave-line by-patient" key={j}>
                   <span className="thread dashed" aria-hidden="true" />
-                  <p className="muted">Patient said that was wrong: “{m.text}”</p>
+                  <p className="muted">Patient said that was wrong: “{m.type === "undo" ? m.text : ""}”</p>
                 </div>
               );
             })}

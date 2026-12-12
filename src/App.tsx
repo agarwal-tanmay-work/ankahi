@@ -40,7 +40,10 @@ export function App() {
   const [night, setNight] = useState(() => document.documentElement.dataset.theme === "night");
 
   useEffect(() => {
-    const onHash = () => setRoute(routeFromHash());
+    const onHash = () => {
+      setRoute(routeFromHash());
+      window.scrollTo(0, 0); // each screen starts at the top
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);

@@ -5,7 +5,8 @@ import { KeyNotSetError, transcribe } from "../lib/api";
 import { getRelayState, joinFromLink, listen, onRelayState, onWard, removeBed, renameBed, send, type RelayState, type Room } from "../lib/channel";
 import { QuestionRecorder } from "../lib/recorder";
 import { REPLIES } from "../lib/i18n";
-import { chime } from "../lib/speech";
+import { alertSoundOn, chime } from "../lib/speech";
+import { useWakeLock } from "../lib/wakelock";
 import type { Category } from "../lib/types";
 
 const CATEGORY_BUTTONS: { cat: Category; label: string }[] = [
@@ -17,6 +18,11 @@ const CATEGORY_BUTTONS: { cat: Category; label: string }[] = [
 ];
 
 const STORE = "ankahi-nurse-log";
+type Level = "urgent" | "call" | "status";
+const levelOf = (m: Entry): Level | null =>
+  m.type === "answer" ? (m.urgent ? "urgent" : m.call ? "call" : null) : m.type === "status" ? "status" : null;
+const RANK: Record<Level, number> = { urgent: 3, call: 2, status: 1 };
+const REPEAT_MS = 15000; // urgent and calling alerts sound again until someone taps "I'm on it"
 const loadLog = (): Entry[] => {
   try {
     return JSON.parse(sessionStorage.getItem(STORE) || "[]");
@@ -27,7 +33,8 @@ const loadLog = (): Entry[] => {
 
 export function Nurse() {
   const [log, setLog] = useState<Entry[]>(loadLog);
-  const [alert, setAlert] = useState<Entry | null>(null);
+  const [alerts, setAlerts] = useState<Entry[]>([]); // every bed's open alerts, most serious first
+  const [latest, setLatest] = useState<Entry | null>(null); // the latest answer, from any bed
   const [typed, setTyped] = useState("");
   const [replyText, setReplyText] = useState("");
   const [relay, setRelay] = useState<RelayState>(getRelayState);
@@ -36,6 +43,13 @@ export function Nurse() {
   const [ward, setWard] = useState<Room[]>([]);
   const [target, setTarget] = useState<string | undefined>(); // the bed questions and replies go to
   const recorder = useRef(new QuestionRecorder()).current;
+  useWakeLock(); // a locked phone would stop receiving alerts
+  const [soundOn, setSoundOn] = useState(alertSoundOn);
+  useEffect(() => {
+    if (soundOn) return;
+    const id = setInterval(() => alertSoundOn() && setSoundOn(true), 500);
+    return () => clearInterval(id);
+  }, [soundOn]);
 
   useEffect(() => {
     // A pairing link can also arrive while this panel is open (scanning the next bed's QR code).
@@ -67,15 +81,43 @@ export function Nurse() {
       listen((msg) => {
         if (msg.room && msg.bed) renameBed(msg.room, msg.bed);
         setLog((l) => [...l, msg]);
-        const urgent = msg.type === "answer" && msg.urgent;
-        if (urgent || msg.type === "status") {
-          setAlert(msg);
-          chime();
-          navigator.vibrate?.(urgent ? [300, 120, 300, 120, 300] : [200]);
+        if (msg.type === "resolve") {
+          // The patient chose something else: the unconfirmed urgent alert is withdrawn.
+          setAlerts((a) => a.filter((x) => !(x.type === "answer" && !x.confirmed && x.phraseId === msg.phraseId && x.room === msg.room)));
+          return;
         }
+        if (msg.type === "answer") setLatest(msg);
+        const level = levelOf(msg);
+        if (!level) {
+          if (msg.type === "answer") chime("soft");
+          return;
+        }
+        setAlerts((a) => {
+          const same = (x: Entry) => x.room === msg.room && x.type === msg.type && (x.type !== "answer" || (msg.type === "answer" && x.phraseId === msg.phraseId));
+          // A status never replaces an urgent alert: each stays until someone acts on it.
+          return [...a.filter((x) => !same(x)), msg].sort((x, y) => RANK[levelOf(y) ?? "status"] - RANK[levelOf(x) ?? "status"]);
+        });
+        chime(level === "status" ? "call" : level);
+        navigator.vibrate?.(level === "urgent" ? [300, 120, 300, 120, 300] : level === "call" ? [300, 120, 300] : [200]);
       }),
     [],
   );
+
+  // Urgent and calling alerts repeat until acknowledged.
+  useEffect(() => {
+    const loud = alerts.filter((a) => levelOf(a) === "urgent" || levelOf(a) === "call");
+    if (!loud.length) return;
+    const id = setInterval(() => {
+      const urgent = loud.some((a) => levelOf(a) === "urgent");
+      chime(urgent ? "urgent" : "call");
+      navigator.vibrate?.(urgent ? [300, 120, 300, 120, 300] : [300, 120, 300]);
+    }, REPEAT_MS);
+    return () => clearInterval(id);
+  }, [alerts]);
+  const acknowledge = (a: Entry) => {
+    if (levelOf(a) !== "status" || a.type === "status") reply("coming", "Help is coming now", a.room ?? target);
+    setAlerts((list) => list.filter((x) => x !== a));
+  };
 
   const ask = (text: string, from: "typed" | "category") => {
     const msg = { type: "question" as const, text, from };
@@ -123,18 +165,48 @@ export function Nurse() {
 
   return (
     <div className="nurse">
-      {alert && (alert.type === "answer" || alert.type === "status") && (
-        <div className={`alert ${alert.type === "status" ? "calm" : ""}`} role="alert">
-          <BellRing aria-hidden="true" />
-          <div className="alert-text">
-            <small>
-              {(bedName(alert.room) ?? alert.bed) ? `${bedName(alert.room) ?? alert.bed} · ` : ""}
-              {alert.type === "status" ? "Bed side" : alert.confirmed ? "Urgent request" : "Possible urgent request, not yet confirmed"}
-            </small>
-            <b>{alert.type === "status" ? alert.text : alert.nurseText}</b>
-          </div>
-          <button className="btn sm" onClick={() => { reply("coming", "Help is coming now", alert.room ?? target); setAlert(null); }}>I'm on it</button>
+      {!soundOn && (
+        <button className="sound-off" onClick={() => chime("soft")}>
+          <BellRing aria-hidden="true" /> Tap here to turn on alert sounds
+        </button>
+      )}
+      {alerts.length > 0 && (
+        <div className="alerts">
+          {alerts.map((a, i) => {
+            const level = levelOf(a);
+            const bed = bedName(a.room) ?? a.bed;
+            return (
+              <div key={`${a.at}-${i}`} className={`alert ${level === "status" ? "calm" : level === "call" ? "call" : ""}`} role="alert">
+                <BellRing aria-hidden="true" />
+                <div className="alert-text">
+                  <small>
+                    {bed ? `${bed} · ` : ""}
+                    {a.type === "status"
+                      ? "Bed side"
+                      : level === "urgent"
+                        ? a.type === "answer" && a.confirmed
+                          ? "Urgent request"
+                          : "Possible urgent request, not yet confirmed"
+                        : "Calling the nurse"}
+                  </small>
+                  <b>{a.type === "status" ? a.text : a.type === "answer" ? a.nurseText : ""}</b>
+                  {a.type === "answer" && a.en && a.en !== a.nurseText && <span className="alert-en">{a.en}</span>}
+                </div>
+                <button className="btn sm" onClick={() => acknowledge(a)}>I'm on it</button>
+              </div>
+            );
+          })}
         </div>
+      )}
+      {latest && latest.type === "answer" && (
+        <section className="latest" aria-live="polite">
+          <small>
+            {(bedName(latest.room) ?? latest.bed) ? `${bedName(latest.room) ?? latest.bed} · ` : ""}Latest answer ·{" "}
+            {latest.confirmed ? `confirmed, by ${latest.via === "tap" ? "a tap" : latest.via === "eyes" ? "blinks" : latest.via}` : `read from the lips, not confirmed${latest.p ? ` (${Math.round(latest.p * 100)}%)` : ""}`}
+          </small>
+          <b>{latest.nurseText}</b>
+          {latest.en && latest.en !== latest.nurseText && <span>{latest.en}</span>}
+        </section>
       )}
 
       <section className="panel stack">
@@ -244,7 +316,7 @@ export function Nurse() {
         <div className="panel-head">
           <h2>Conversation</h2>
           {log.length > 0 && (
-            <button className="btn quiet sm" onClick={() => { setLog([]); setAlert(null); }}>
+            <button className="btn quiet sm" onClick={() => { setLog([]); setAlerts([]); setLatest(null); }}>
               <Trash2 aria-hidden="true" />
               Clear
             </button>

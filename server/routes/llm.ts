@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { Router } from "express";
 import { config, keyNotSet, LANG_CODES, LANG_NAMES } from "../config.js";
+import { limit } from "../guard.js";
 
 export const llm = Router();
 
@@ -65,14 +66,17 @@ async function askJson(system: string, user: string, schema: { [key: string]: un
 // POST /api/rank  { question, history: string[], phrases: PhraseIn[] }
 // Returns { ranking: [{ id, p }] } - how likely each phrase is as the
 // patient's answer to what the nurse just asked.
-llm.post("/rank", async (req, res) => {
+llm.post("/rank", limit("rank", 60, 10 * 60_000), async (req, res) => {
   if (!client) return res.status(503).json(keyNotSet("Answer ranking"));
   const { question, history, phrases } = req.body ?? {};
-  if (typeof question !== "string" || !Array.isArray(phrases)) {
+  if (typeof question !== "string" || question.length > 300 || !Array.isArray(phrases) || phrases.length > 80) {
+    return res.status(400).json({ error: "bad_request" });
+  }
+  if ((phrases as PhraseIn[]).some((p) => String(p?.id).length > 40 || String(p?.en).length > 120 || String(p?.category).length > 20)) {
     return res.status(400).json({ error: "bad_request" });
   }
   const list = (phrases as PhraseIn[]).map((p) => `${p.id}: ${p.en} (${p.category})`).join("\n");
-  const recent = Array.isArray(history) ? history.slice(-3).join("\n") : "";
+  const recent = Array.isArray(history) ? history.slice(-3).map((h) => String(h).slice(0, 200)).join("\n") : "";
   try {
     const out = await askJson(
       "You help a voiceless hospital patient answer a nurse. Given the nurse's latest words " +
@@ -116,9 +120,9 @@ async function sarvamTranslate(text: string, to: string): Promise<string | null>
 // Used for whispered free text (not in the phrase bank), the nurse's typed replies, and questions
 // the offline ranker cannot read (translated to English first).
 // Claude first (if its key is set), then Sarvam translation, so one Sarvam key is enough.
-llm.post("/translate", async (req, res) => {
+llm.post("/translate", limit("translate", 80, 10 * 60_000), async (req, res) => {
   const { text, to } = req.body ?? {};
-  if (typeof text !== "string" || !LANG_NAMES[to]) return res.status(400).json({ error: "bad_request" });
+  if (typeof text !== "string" || !text.trim() || text.length > 500 || !LANG_NAMES[to]) return res.status(400).json({ error: "bad_request" });
   if (!client && !config.sarvamKey) return res.status(503).json(keyNotSet("Translation"));
   if (client) {
     try {

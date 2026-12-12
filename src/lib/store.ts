@@ -1,6 +1,6 @@
 // Personal lip examples and cached voice audio live in IndexedDB, on the
 // device only. Nothing about the patient's face is ever uploaded.
-import { createStore, get, set } from "idb-keyval";
+import { createStore, del, get, keys, set } from "idb-keyval";
 import type { Example } from "./types";
 
 const db = createStore("ankahi", "kv");
@@ -43,4 +43,10 @@ export async function getAudio(key: string): Promise<Blob | undefined> {
 }
 export async function putAudio(key: string, blob: Blob) {
   await set(`audio:${key}`, blob, db);
+}
+
+/** Removes every cached answer whose key mentions this text (e.g. a deleted voice's id). */
+export async function purgeAudio(fragment: string): Promise<void> {
+  const all = await keys(db);
+  await Promise.all(all.filter((k) => String(k).includes(fragment)).map((k) => del(k, db)));
 }

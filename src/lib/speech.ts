@@ -2,7 +2,7 @@
 //  1. cached audio for this phrase/language/voice (instant, offline)
 //  2. Sarvam text-to-speech via /api/tts (natural Indian voices), then cached
 //  3. the browser's built-in speechSynthesis (works with no key, no internet)
-import { KeyNotSetError, ttsAudio } from "./api";
+import { KeyNotSetError, ttsAudio, ttsAudioChecked } from "./api";
 import { loadSettings } from "./settings";
 import { getAudio, putAudio } from "./store";
 import { SPEECH_CODE, type Lang } from "./types";
@@ -61,7 +61,8 @@ export async function speak(text: string, lang: Lang, gender: string, cacheKey?:
   }
   if (ttsAvailable) {
     try {
-      const blob = await ttsAudio(text, lang, gender, voiceId);
+      // In the patient's own voice, every take is checked by speech recognition before it is played or kept.
+      const blob = await ttsAudio(text, lang, gender, voiceId, !!voiceId);
       if (key) await putAudio(key, blob);
       return playBlob(blob);
     } catch (err) {
@@ -76,22 +77,40 @@ export function speakSoft(text: string, lang: Lang) {
   return speakBrowser(text, lang, 0.95);
 }
 
-/** Short alert chime for urgent phrases on the nurse panel. */
-export function chime() {
-  const ctx = new AudioContext();
-  [880, 660, 880].forEach((f, i) => {
+// One shared audio engine for alert sounds, resumed on the first tap (phones start it suspended).
+let alertCtx: AudioContext | null = null;
+const alertAudio = () => {
+  alertCtx ??= new AudioContext();
+  if (alertCtx.state === "suspended") void alertCtx.resume();
+  return alertCtx;
+};
+if (typeof window !== "undefined") {
+  const unlock = () => {
+    alertAudio();
+    window.removeEventListener("pointerdown", unlock);
+  };
+  window.addEventListener("pointerdown", unlock);
+}
+/** True once alert sounds can play (a phone allows sound only after the first tap). */
+export const alertSoundOn = () => alertCtx?.state === "running";
+
+/** Alert sounds: "urgent" (three high, loud beeps), "call" (two), "soft" (one gentle tone for an ordinary answer). */
+export function chime(kind: "urgent" | "call" | "soft" = "call") {
+  const ctx = alertAudio();
+  const notes = kind === "urgent" ? [988, 784, 988] : kind === "call" ? [880, 660] : [660];
+  const gain = kind === "urgent" ? 0.35 : kind === "call" ? 0.22 : 0.12;
+  notes.forEach((f, i) => {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.frequency.value = f;
     o.connect(g);
     g.connect(ctx.destination);
     const t = ctx.currentTime + i * 0.22;
-    g.gain.setValueAtTime(0.2, t);
+    g.gain.setValueAtTime(gain, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
     o.start(t);
     o.stop(t + 0.2);
   });
-  setTimeout(() => ctx.close(), 1000);
 }
 
 /**
@@ -103,20 +122,23 @@ export async function prepareAudio(
   lang: Lang,
   gender: string,
   onProgress?: (done: number, total: number) => void,
-): Promise<number> {
+): Promise<{ failed: number; stock: number }> {
   const voiceId = loadSettings().voiceId;
   let done = 0;
   let failed = 0;
+  let stock = 0; // answers that never passed the check in the patient's voice, so a stock voice says them
   for (const it of items) {
     const key = `${it.key}:${lang}:${voiceId ?? gender}`;
     if (!(await getAudio(key))) {
       try {
-        await putAudio(key, await ttsAudio(it.text, lang, gender, voiceId, true));
+        const r = await ttsAudioChecked(it.text, lang, gender, voiceId, true);
+        if (voiceId && !r.own) stock++;
+        await putAudio(key, r.blob);
       } catch {
         failed++;
       }
     }
     onProgress?.(++done, items.length);
   }
-  return failed;
+  return { failed, stock };
 }

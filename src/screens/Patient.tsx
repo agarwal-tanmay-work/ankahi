@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { go } from "../App";
 import { PairNurse } from "../components/PairNurse";
 import { Weave, type Entry } from "../components/Weave";
-import { KeyNotSetError, rank, transcribe, translate } from "../lib/api";
+import { getHealth, KeyNotSetError, rank, transcribe, translate } from "../lib/api";
 import { BlinkDetector } from "../lib/blink";
 import { listen, send, type ChannelMessage } from "../lib/channel";
 import type { FaceFrame } from "../lib/face";
@@ -12,13 +12,15 @@ import { isV2 } from "../lib/lipencoder";
 import { loadLipReader, prepareExamples, readLips, UNSURE_BELOW } from "../lib/lipreader";
 import { Segmenter } from "../lib/lips";
 import { loadLipWord, wordScores, type LipWordModel } from "../lib/lipword";
-import { matchPhrase } from "../lib/match";
+import { matchPhrase, MATCH_THRESHOLD, similarity, soundsUrgent } from "../lib/match";
 import { loadPhrases } from "../lib/phrases";
-import { defaultRanking, fromRanking, fuse, isConfident, keywordRanking, normalise, topN, understands } from "../lib/ranking";
+import { defaultRanking, fromRanking, fuse, keywordRanking, mayAutoSpeak, normalise, topN, understands, urgentFromLips } from "../lib/ranking";
 import { QuestionRecorder } from "../lib/recorder";
 import { loadSettings } from "../lib/settings";
-import { speak } from "../lib/speech";
+import { chime, speak } from "../lib/speech";
+import { writtenIn } from "../lib/script";
 import { getAllExamples } from "../lib/store";
+import { useWakeLock } from "../lib/wakelock";
 import type { Category, Example, Lang, Phrase, Scores } from "../lib/types";
 import { useFace } from "../lib/useFace";
 import { WhisperListener } from "../lib/vad";
@@ -34,10 +36,24 @@ const CATEGORIES: Category[] = ["needs", "body", "people", "feelings", "answers"
 const ANSWER_WINDOW_MS = 20000;
 const SCAN_MS = 2000; // each option stays highlighted this long (matches the shuttle animation)
 const SCAN_ROUNDS = 3; // give up after this many full passes with no choice
-const UNDO_WINDOW_MS = 4000; // two long blinks this soon after speaking = "that was wrong"
+const UNDO_WINDOW_MS = 10000; // two long blinks within 10 s after the answer was said = "that was wrong"
+const ESCALATE_MS = 60000; // an urgent alert with no reply from the nurse for a minute sounds at the bedside
+const MIC_BLOCKED = "Microphone blocked: allow it in the browser's address bar, or type on the nurse panel.";
+/** End-to-end tests ask for the segments the bedside read (scripts/e2e-lips.mjs). */
+const E2E = typeof localStorage !== "undefined" && localStorage.getItem("ankahi-e2e") === "1"; // two long blinks this soon after speaking = "that was wrong"
 const NO_FACE_MS = 3000;
 const WHISPER_PAUSE_MS = 1200;
 
+
+/** The nurse's quick questions, as asked; the bedside translates them into the patient's language. */
+const CATEGORY_QUESTION: Record<Category, string> = {
+  needs: "Do you need something?",
+  body: "Where does it hurt?",
+  people: "Who should I call?",
+  feelings: "How do you feel?",
+  answers: "Please answer yes or no.",
+  urgent: "Is it urgent?",
+};
 
 export function Patient({ stage = false }: { stage?: boolean }) {
   const settings = useRef(loadSettings()).current;
@@ -50,7 +66,10 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   const [status, setStatus] = useState("Getting ready…");
   const [busy, setBusy] = useState(false);
   const [question, setQuestion] = useState("");
+  const [questionLocal, setQuestionLocal] = useState(""); // the question in the patient's language
+  useWakeLock();
   const [nurseSays, setNurseSays] = useState<{ text: string; en: string } | null>(null);
+  const [escalate, setEscalate] = useState(false); // an urgent alert went unanswered for a minute
   const [spoken, setSpoken] = useState<{ nurse: string; patient: string; en?: string } | null>(null);
   const [recording, setRecording] = useState(false);
   const [whisperHeld, setWhisperHeld] = useState(false);
@@ -85,6 +104,11 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     browSince: 0, // eyebrows held up since (patient-initiated call)
     lastCallAt: 0,
     lastUrgentId: "", // urgent alert already sent in this answer window
+    lastQuestion: "", // the nurse's latest question (hands-free listening must not answer with it)
+    urgentIds: new Set<string>(), // phrases a question may never push down
+    urgentSentAt: 0, // when an urgent alert went to the nurse without a reply yet
+    llm: false, // Claude configured on the server (otherwise questions are understood on the device)
+    qCache: new Map<string, string>(), // questions already translated into the patient's language
   }).current;
   const recorder = useRef(new QuestionRecorder()).current;
   const whisperRec = useRef(new QuestionRecorder()).current;
@@ -123,13 +147,24 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     [e],
   );
 
-  /** Opens the answer window: Ankahi reads the lips until an answer or the timeout. */
-  const openWindow = useCallback(() => {
-    e.answerUntil = performance.now() + ANSWER_WINDOW_MS;
-    e.lastUrgentId = "";
-    e.segmenter.reset();
-    setWindowOpen(true);
-  }, [e]);
+  /** Opens the answer window: Ankahi reads the lips until an answer or the timeout. When the
+   *  patient starts (eyebrows, or the button), the last question no longer shapes the answer. */
+  const openWindow = useCallback(
+    (by: "question" | "patient" = "patient") => {
+      e.answerUntil = performance.now() + ANSWER_WINDOW_MS;
+      e.lastUrgentId = "";
+      e.segmenter.reset();
+      if (by === "patient") {
+        e.context = defaultRanking(e.phrases);
+        e.lastFused = {};
+        setQuestion("");
+        setQuestionLocal("");
+        setTick((t) => t + 1);
+      }
+      setWindowOpen(true);
+    },
+    [e],
+  );
 
   const closeWindow = useCallback(() => {
     e.answerUntil = 0;
@@ -143,6 +178,8 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       e.model = model;
       e.phrases = ph;
       e.examples = ex.filter(isV2);
+      e.urgentIds = new Set(ph.filter((p) => p.urgent).map((p) => p.id));
+      void getHealth().then((h) => (e.llm = h.keys.llm)).catch(() => (e.llm = false));
       void prepareExamples(e.examples);
       e.context = defaultRanking(ph);
       setReady(true);
@@ -152,10 +189,17 @@ export function Patient({ stage = false }: { stage?: boolean }) {
 
   // ---- speaking an answer -------------------------------------------------
   const output = useCallback(
-    async (phraseId: string, confirmed: boolean, via: "lips" | "eyes" | "whisper") => {
+    async (phraseId: string, confirmed: boolean, via: "lips" | "eyes" | "whisper" | "tap", sure?: number) => {
       const p = byId(phraseId);
       if (!p) return;
       const nurseText = p[N];
+      // An unconfirmed urgent alert that the patient did not choose is withdrawn on the nurse's phone.
+      if (e.lastUrgentId && e.lastUrgentId !== phraseId) {
+        post({ type: "resolve", phraseId: e.lastUrgentId, text: `${p[N]} (${p.en})` });
+        e.lastUrgentId = "";
+        e.urgentSentAt = 0;
+      }
+      if (p.urgent) e.urgentSentAt = Date.now();
       e.lastOutputAt = performance.now();
       e.lastOutputId = phraseId;
       e.pendingQuestion = false;
@@ -164,8 +208,9 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       setModeOpts("listening");
       closeWindow();
       setStatus("Speaking…");
-      post({ type: "answer", text: p[P], nurseText, phraseId, urgent: p.urgent, confirmed, via });
+      post({ type: "answer", text: p[P], nurseText, en: p.en, phraseId, urgent: p.urgent, call: p.call, confirmed, via, ...(sure !== undefined ? { p: Math.round(sure * 100) / 100 } : {}) });
       await say(() => speak(nurseText, N, settings.gender, `phrase2:${p.id}`));
+      e.lastOutputAt = performance.now(); // the undo window starts once the answer has been heard
       e.segmenter.reset();
       setStatus("Said it. Waiting for the next question.");
     },
@@ -173,15 +218,17 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   );
 
   const offerChoices = useCallback(
-    (ids: string[], viaEyes: boolean) => {
+    (ids: string[], viaEyes: boolean, alertId?: string) => {
       if (!ids.length) return;
       setModeOpts(viaEyes ? "eyes" : "confirm", viaEyes ? [...ids, ELSE] : ids);
       setStatus(viaEyes ? "Hold a long blink when the right answer lights up." : "Not quite sure. Blink when the right one lights up, or tap it.");
-      // An urgent phrase near the top alerts the nurse even before confirmation.
-      const urgent = ids.map(byId).find((p) => p?.urgent);
+      // The urgent phrase the lips point to alerts the nurse before confirmation (never one that is
+      // merely on screen); it is withdrawn if the patient chooses something else.
+      const urgent = alertId ? byId(alertId) : undefined;
       if (urgent && urgent.id !== e.lastUrgentId) {
         e.lastUrgentId = urgent.id;
-        post({ type: "answer", text: urgent[P], nurseText: urgent[N], phraseId: urgent.id, urgent: true, confirmed: false, via: viaEyes ? "eyes" : "lips" });
+        e.urgentSentAt = Date.now();
+        post({ type: "answer", text: urgent[P], nurseText: urgent[N], en: urgent.en, phraseId: urgent.id, urgent: true, confirmed: false, via: "lips" });
       }
     },
     [byId, e, P, N, setModeOpts, post],
@@ -192,8 +239,9 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     async (raw: string) => {
       const text = raw.trim();
       if (text.length < 2) return setStatus("Didn't catch that. Please whisper again.");
+      // A close match is the phrase itself; a keyword hit ("ghar jaana hai") is said as written.
       const match = matchPhrase(text, e.phrases);
-      if (match) return output(match.phrase.id, true, "whisper");
+      if (match && match.score >= MATCH_THRESHOLD) return output(match.phrase.id, true, "whisper");
       let nurseText = text;
       if (N !== P) {
         try {
@@ -207,7 +255,10 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       setSpoken({ nurse: nurseText, patient: text });
       setModeOpts("listening");
       closeWindow();
-      post({ type: "answer", text, nurseText, urgent: false, confirmed: true, via: "whisper" });
+      // Free text is screened for urgent words ("saans nahi aa rahi", "chest pain", "khoon"...).
+      const urgent = soundsUrgent(`${text} ${nurseText}`);
+      if (urgent) e.urgentSentAt = Date.now();
+      post({ type: "answer", text, nurseText, urgent, confirmed: true, via: "whisper" });
       await say(() => speak(nurseText, N, settings.gender));
       setStatus("Said it. Waiting for the next question.");
     },
@@ -215,11 +266,19 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   );
 
   const transcribeWhisper = useCallback(
-    async (wav: Blob) => {
+    async (wav: Blob, handsFreeTurn = false) => {
+      // Hands-free listening hears the whole ward: only an answer to a question counts, and nothing
+      // is sent to speech recognition outside the answer window.
+      if (handsFreeTurn && !e.answerUntil) return;
       setStatus("Understanding the whisper…");
       try {
         const { transcript } = await transcribe(wav);
-        if (transcript.trim()) await handleWhisper(transcript);
+        const t = transcript.trim();
+        if (handsFreeTurn && t && (t.endsWith("?") || (e.lastQuestion && similarity(t, e.lastQuestion) >= 0.6))) {
+          setStatus("That sounded like the question. Waiting for the patient's answer.");
+          return;
+        }
+        if (t) await handleWhisper(transcript);
         else setStatus("Didn't catch that. Please whisper again.");
       } catch (err) {
         setStatus(
@@ -229,17 +288,17 @@ export function Patient({ stage = false }: { stage?: boolean }) {
         );
       }
     },
-    [handleWhisper],
+    [e, handleWhisper],
   );
 
   // Hands-free whisper listening: for patients who cannot press a button.
   useEffect(() => {
     if (!handsFree) return;
-    const l = new WhisperListener(transcribeWhisper, (lv) => setLevel(Math.min(1, lv / 3)));
+    const l = new WhisperListener((wav) => transcribeWhisper(wav, true), (lv) => setLevel(Math.min(1, lv / 3)));
     listener.current = l;
     l.start().catch((err) => {
       setHandsFree(false);
-      if ((err as DOMException)?.name === "NotAllowedError") go("permissions");
+      if ((err as DOMException)?.name === "NotAllowedError") setStatus(MIC_BLOCKED);
     });
     return () => {
       l.stop();
@@ -263,7 +322,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     } catch (err) {
       setWhisperHeld(false);
       listener.current?.setPaused(false);
-      if ((err as DOMException)?.name === "NotAllowedError") go("permissions");
+      if ((err as DOMException)?.name === "NotAllowedError") setStatus(MIC_BLOCKED);
     }
   };
 
@@ -272,6 +331,8 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   const onReply = useCallback(
     async (msg: { id?: string; text: string }) => {
       setEntries((l) => [...l, { type: "reply", id: msg.id, text: msg.text, at: Date.now() } as Entry].slice(-50));
+      e.urgentSentAt = 0; // the nurse answered: no need to call for help at the bedside
+      setEscalate(false);
       const preset = REPLIES.find((r) => r.id === msg.id);
       let text = preset ? preset.text[P] : msg.text;
       if (!preset && P !== "en") {
@@ -287,14 +348,44 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     [P, settings, say],
   );
 
+  /** The question in the patient's language (translated unless already written in it), or "". */
+  const toPatient = useCallback(
+    async (text: string): Promise<string> => {
+      if (writtenIn(text, P) && (P !== "en" || !/[\u0900-\u0DFF]/.test(text))) return "";
+      const key = `${P}:${text}`;
+      const cached = e.qCache.get(key);
+      if (cached !== undefined) return cached;
+      try {
+        const t = (await translate(text, P)).text.trim();
+        e.qCache.set(key, t);
+        return t;
+      } catch {
+        return ""; // offline: the original stays on screen
+      }
+    },
+    [e, P],
+  );
+
   const onQuestion = useCallback(
     async (text: string, fromCategory?: Category) => {
       setQuestion(text);
+      setQuestionLocal("");
       setNurseSays(null);
+      setSpoken(null);
+      e.lastQuestion = text;
       e.history.push(`Nurse: ${text}`);
       e.pendingQuestion = true;
       setModeOpts("listening");
-      openWindow();
+      openWindow("question");
+      // Don't let hands-free listening take the nurse's own words as the answer.
+      listener.current?.setPaused(true);
+      setTimeout(() => listener.current?.setPaused(false), 2500);
+      // Shown big and said out loud in the patient's language, when the nurse asked in another one.
+      void toPatient(text).then(async (local) => {
+        if (!local || e.lastQuestion !== text) return;
+        setQuestionLocal(local);
+        await say(() => speak(local, P, settings.gender === "male" ? "female" : "male", undefined, { ownVoice: false }));
+      });
       if (fromCategory) {
         const boosted: Scores = {};
         for (const p of e.phrases) boosted[p.id] = (p.category === fromCategory ? 5 : 1) * (p.urgent ? 2 : 1);
@@ -305,6 +396,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       }
       setStatus("Understanding the question…");
       try {
+        if (!e.llm) throw new Error("no llm");
         const r = await rank(text, e.history, e.phrases);
         e.context = fromRanking(r.ranking, e.phrases);
       } catch {
@@ -323,7 +415,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       setTick((t) => t + 1);
       setStatus("Watching the lips. Mouth the answer now, whisper it, or tap a card.");
     },
-    [e, setModeOpts, openWindow],
+    [e, P, settings, say, setModeOpts, openWindow, toPatient],
   );
 
   useEffect(
@@ -336,7 +428,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
         if (msg.type !== "question") return;
         setEntries((l) => [...l, msg].slice(-50));
         const cat = msg.from === "category" ? (msg.text as Category) : undefined;
-        onQuestion(cat ? CATEGORY_LABEL[cat].en : msg.text, cat);
+        onQuestion(cat ? CATEGORY_QUESTION[cat] ?? CATEGORY_LABEL[cat].en : msg.text, cat);
       }),
     [onQuestion, onReply],
   );
@@ -363,7 +455,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       setRecording(false);
       listener.current?.setPaused(false);
       if (err instanceof KeyNotSetError) setStatus("Speech recognition key not set. Type the question on the nurse panel.");
-      else if ((err as DOMException)?.name === "NotAllowedError") go("permissions");
+      else if ((err as DOMException)?.name === "NotAllowedError") setStatus(MIC_BLOCKED);
       else setStatus("Didn't catch that. Please repeat the question.");
     }
   };
@@ -398,7 +490,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       const reading = readLips(seg, e.examples);
       const own = reading.scores;
       // The encoder also says how close the segment is to any taught phrase; far from all = unsure.
-      const hasOwn = Object.keys(own).length > 0 && (reading.best < 0 || reading.best >= UNSURE_BELOW);
+      const hasOwn = Object.keys(own).length > 0 && reading.method === "fused" && reading.best >= UNSURE_BELOW;
       if (Object.keys(own).length) return { scores: own, sure: hasOwn };
       // Examples exist but this segment couldn't be read (too short): ask again rather than guess.
       if (e.examples.length) return { scores: {}, sure: false };
@@ -422,7 +514,8 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       // Show the patient's own cue word (e.g. "Thanda"), not the Sindhi training word.
       const topId = e.model?.toPhrase[word.top];
       const label = word.p >= 0.35 && topId ? e.phrases.find((p) => p.id === topId)?.mouth : undefined;
-      return { scores: normalise(scores), sure: word.p >= 0.6 && !!topId, word: label };
+      // The cold-start word model is a hint, never sure enough to speak without confirmation.
+      return { scores: normalise(scores), sure: false, word: label };
     },
     [e],
   );
@@ -490,8 +583,10 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       const seg = f.feat.length ? e.segmenter.push(f.feat, f.t) : null;
       if (seg) {
         // For the end-to-end tests: the last segments the bedside screen actually read, with their timing.
-        const w = window as unknown as { __ankahiSegs?: { frames: number[][]; ms: number }[] };
-        w.__ankahiSegs = [...(w.__ankahiSegs ?? []), { frames: seg, ms: f.t }].slice(-20);
+        if (E2E) {
+          const w = window as unknown as { __ankahiSegs?: { frames: number[][]; ms: number }[] };
+          w.__ankahiSegs = [...(w.__ankahiSegs ?? []), { frames: seg, ms: f.t }].slice(-20);
+        }
         const lip = lipScores(seg);
         if (!Object.keys(lip.scores).length) {
           setStatus(
@@ -501,15 +596,18 @@ export function Patient({ stage = false }: { stage?: boolean }) {
           );
           return;
         }
-        const fused = fuse(lip.scores, e.context);
+        const fused = fuse(lip.scores, e.context, e.urgentIds);
         e.lastFused = fused;
         setInsight({
           rows: topN(fused, 3).map((id) => ({ id, lip: lip.scores[id] ?? 0, ctx: e.context[id] ?? 0, final: fused[id] ?? 0 })),
           at: Date.now(),
         });
-        if (lip.sure && isConfident(fused)) output(topN(fused, 1)[0], true, "lips");
-        else {
-          offerChoices(topN(fused, 3), false);
+        const top = topN(fused, 1)[0];
+        const urgentLip = urgentFromLips(lip.scores, e.urgentIds);
+        if (lip.sure && mayAutoSpeak(lip.scores, fused) && (!urgentLip || urgentLip === top)) {
+          output(top, false, "lips", fused[top]); // said, but marked "read from lips, not confirmed"
+        } else {
+          offerChoices(urgentLip ? [urgentLip, ...topN(fused, 3, [urgentLip])].slice(0, 3) : topN(fused, 3), false, urgentLip);
           if (lip.word) setStatus(`Lips look like “${lip.word}”. Blink when the right answer lights up, or tap it.`);
         }
       }
@@ -589,8 +687,17 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       const native = o === ELSE ? ELSE_LABEL[P] : CATEGORY_LABEL[o.slice(4) as Category][P];
       return (
         <button key={o} className={`answer ${lit ? "lit" : ""}`} onClick={() => selectOption(o)} aria-current={lit || undefined}>
-          <span className="en">{en}</span>
-          {P !== "en" && <span className="native">{native}</span>}
+          {P !== "en" && !stage ? (
+            <>
+              <span className="en" lang={P}>{native}</span>
+              <span className="native">{en}</span>
+            </>
+          ) : (
+            <>
+              <span className="en">{en}</span>
+              {P !== "en" && <span className="native" lang={P}>{native}</span>}
+            </>
+          )}
           {lit && <span key={`s${highlight}`} className="shuttle" aria-hidden="true" />}
         </button>
       );
@@ -601,12 +708,21 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       <button
         key={o}
         className={`answer ${lit ? "lit" : ""} ${p.urgent ? "urgent" : ""}`}
-        onClick={() => (scanning ? selectOption(o) : output(o, true, "eyes"))}
+        onClick={() => (scanning ? selectOption(o) : output(o, true, "tap"))}
         aria-current={lit || undefined}
       >
         {p.urgent && <span className="pill bad">Urgent</span>}
-        <span className="en">{p.en}</span>
-        {P !== "en" && <span className="native">{p[P]}</span>}
+        {P !== "en" && !stage ? (
+          <>
+            <span className="en" lang={P}>{p[P]}</span>
+            <span className="native">{p.en}</span>
+          </>
+        ) : (
+          <>
+            <span className="en">{p.en}</span>
+            {P !== "en" && <span className="native" lang={P}>{p[P]}</span>}
+          </>
+        )}
         {P === "hi" && <span className="mouth"><ScanFace aria-hidden="true" />Mouth: {p.mouth}</span>}
         {lit && <span key={`s${highlight}`} className="shuttle" aria-hidden="true" />}
       </button>
@@ -616,7 +732,27 @@ export function Patient({ stage = false }: { stage?: boolean }) {
   const heardEl = (
     <section className={`heard ${question ? "" : "empty"}`} aria-live="polite">
       <span className="heard-label"><Stethoscope aria-hidden="true" />The nurse asked</span>
-      <span className="heard-text">{question ? `“${question}”` : "Waiting for a question"}</span>
+      <span className="heard-text" lang={questionLocal ? P : undefined}>{question ? `“${questionLocal || question}”` : "Waiting for a question"}</span>
+      {questionLocal && <span className="heard-orig">Asked: “{question}”</span>}
+    </section>
+  );
+  // An urgent alert with no reply for a minute sounds at the bedside, so anyone nearby can help.
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (!e.urgentSentAt || Date.now() - e.urgentSentAt < ESCALATE_MS) return;
+      setEscalate(true);
+      chime("urgent");
+    }, 10000);
+    return () => clearInterval(id);
+  }, [e]);
+  const escalateEl = escalate && (
+    <section className="escalate" role="alert">
+      <CircleAlert aria-hidden="true" />
+      <div>
+        <b>No reply from the nurse's phone yet.</b>
+        <span>Please call a nurse to this bed{loadSettings().bedName?.trim() ? ` (${loadSettings().bedName?.trim()})` : ""}.</span>
+      </div>
+      <button className="btn sm" onClick={() => { e.urgentSentAt = 0; setEscalate(false); }}>Help is here</button>
     </section>
   );
   const replyEl = nurseSays && (
@@ -640,7 +776,11 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       {windowOpen ? (
         <>
           <ScanFace aria-hidden="true" />
-          <span><b>Watching the lips now.</b> Mouth one of the answers below, whisper it, or tap it.</span>
+          {state === "ready" ? (
+            <span><b>Watching the lips now.</b> Mouth one of the answers below, whisper it, or tap it.</span>
+          ) : (
+            <span><b>Camera off:</b> tap an answer, whisper it, or type it below.</span>
+          )}
           <button className="btn quiet small" onClick={() => { closeWindow(); setStatus("Stopped. Waiting for the nurse's question."); }}>
             Stop
           </button>
@@ -694,7 +834,8 @@ export function Patient({ stage = false }: { stage?: boolean }) {
       <div>
         <b>{spoken.nurse}</b>
         {spoken.patient !== spoken.nurse && <span>{spoken.patient}</span>}
-        {spoken.en && spoken.en !== spoken.nurse && <small>English: {spoken.en}</small>}
+        {spoken.en && spoken.en !== spoken.nurse && <small className={stage ? "big-en" : undefined}>English: {spoken.en}</small>}
+        <small className="sent">Sent to the nurse{loadSettings().bedName?.trim() ? ` · ${loadSettings().bedName?.trim()}` : ""}</small>
       </div>
     </section>
   );
@@ -755,6 +896,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
         </div>
         <div className="stage-right">
           {heardEl}
+          {escalateEl}
           {replyEl}
           {statusEl}
           {watchEl}
@@ -776,7 +918,8 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     <div className="patient">
       <div className="patient-main">
         {heardEl}
-        {replyEl}
+        {escalateEl}
+          {replyEl}
         {statusEl}
         {watchEl}
         {hintEl}
@@ -862,9 +1005,9 @@ type Insight = { rows: { id: string; lip: number; ctx: number; final: number }[]
 function Bar({ label, value, soft, strong }: { label: string; value: number; soft?: boolean; strong?: boolean }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
   return (
-    <span className={`bar ${soft ? "soft" : ""} ${strong ? "strong" : ""}`} title={`${label}: ${pct}%`}>
-      <span className="bar-fill" style={{ width: `${pct}%` }} />
-      <span className="bar-label">{label}</span>
+    <span className={`conf ${soft ? "soft" : ""} ${strong ? "strong" : ""}`} title={`${label}: ${pct}%`}>
+      <span className="conf-fill" style={{ width: `${pct}%` }} />
+      <span className="conf-label">{label}</span>
     </span>
   );
 }

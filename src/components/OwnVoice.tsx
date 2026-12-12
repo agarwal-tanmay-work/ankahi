@@ -4,6 +4,7 @@ import { createVoice, deleteVoice, KeyNotSetError } from "../lib/api";
 import { loadPhrases } from "../lib/phrases";
 import { QuestionRecorder } from "../lib/recorder";
 import { prepareAudio } from "../lib/speech";
+import { purgeAudio } from "../lib/store";
 import { READ_ALOUD } from "../lib/i18n";
 import type { Settings } from "../lib/types";
 
@@ -73,13 +74,20 @@ export function OwnVoice({ s, setS }: { s: Settings; setS: (s: Settings) => void
     setBusy(true);
     try {
       const phrases = await loadPhrases();
-      const failed = await prepareAudio(
+      const { failed, stock } = await prepareAudio(
         phrases.map((p) => ({ key: `phrase2:${p.id}`, text: p[s.nurseLang] })),
         s.nurseLang,
         s.gender,
         (d, t) => setProgress([d, t]),
       );
-      setMsg(failed ? `${failed} answers couldn't be prepared; they will be made when first used.` : "All answers are ready in the patient's own voice, on this device.");
+      const own = phrases.length - failed - stock;
+      setMsg(
+        failed
+          ? `${failed} answers couldn't be prepared; they will be made when first used.`
+          : stock
+            ? `Ready on this device: ${own} answers in the patient's own voice. ${stock} didn't come out word for word in it, so a stock voice will say ${stock === 1 ? "that one" : "those"}.`
+            : "All answers are ready in the patient's own voice, on this device.",
+      );
     } finally {
       setBusy(false);
       setProgress(null);
@@ -90,9 +98,14 @@ export function OwnVoice({ s, setS }: { s: Settings; setS: (s: Settings) => void
     if (!s.voiceId) return;
     setBusy(true);
     try {
-      await deleteVoice(s.voiceId).catch(() => undefined);
+      const r = await deleteVoice(s.voiceId).catch(() => ({ ok: false }));
+      if (!r.ok) {
+        setMsg("Couldn't delete the voice from Sarvam just now; it is still stored there. Please try again.");
+        return;
+      }
+      await purgeAudio(s.voiceId); // answers already rendered in this voice
       setS({ ...s, voiceId: undefined, voiceName: undefined });
-      setMsg("The voice was deleted.");
+      setMsg("The voice was deleted from Sarvam, and its saved answers were removed from this device.");
     } finally {
       setBusy(false);
     }
@@ -138,7 +151,8 @@ export function OwnVoice({ s, setS }: { s: Settings; setS: (s: Settings) => void
           {clip && <audio controls src={URL.createObjectURL(clip)} />}
           <label className="check">
             <input type="checkbox" checked={consent} onChange={(ev) => setConsent(ev.target.checked)} />
-            The patient (or their family) agrees to create a copy of this voice for Ankahi. It can be deleted at any time.
+            The patient agrees (a nod or a long blink is enough), with the nurse as witness, to a copy of this voice for
+            Ankahi. Family decides only if the patient cannot. It can be deleted at any time.
           </label>
           <button className="btn" onClick={create} disabled={!clip || !consent || busy}>
             <Wand2 aria-hidden="true" /> Create the voice

@@ -21,7 +21,7 @@ export interface Reading {
 }
 
 /** Below this cosine similarity to every taught phrase, the segment is probably not a taught phrase. */
-export const UNSURE_BELOW = 0.55;
+export const UNSURE_BELOW = 0.65; // MIRACL calibration: keeps 82% of taught phrases, rejects 93% of untaught ones
 /** Share of the encoder in the fused probabilities (the rest is DTW). */
 export const ENCODER_WEIGHT = 0.5;
 

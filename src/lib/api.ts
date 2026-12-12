@@ -40,10 +40,15 @@ export const translate = (text: string, to: Lang) =>
   call<{ text: string }>("/api/translate", json({ text, to }), 5000);
 
 export async function ttsAudio(text: string, lang: Lang, gender: string, voiceId?: string, verify = false): Promise<Blob> {
+  return (await ttsAudioChecked(text, lang, gender, voiceId, verify)).blob;
+}
+
+/** Like ttsAudio, and says whether it came out in the patient's own voice (verified) or a stock voice. */
+export async function ttsAudioChecked(text: string, lang: Lang, gender: string, voiceId?: string, verify = false): Promise<{ blob: Blob; own: boolean }> {
   const res = await fetch("/api/tts", { ...json({ text, lang, gender, voiceId, verify }), signal: AbortSignal.timeout(voiceId ? (verify ? 120000 : 35000) : 15000) });
   if (res.status === 503) throw new KeyNotSetError("/api/tts");
   if (!res.ok) throw new Error(`tts failed: ${res.status}`);
-  return res.blob();
+  return { blob: await res.blob(), own: res.headers.get("X-Ankahi-Voice") === "own" };
 }
 
 /** Creates the patient's own voice from a 10-15 s recording. Consent is required. */

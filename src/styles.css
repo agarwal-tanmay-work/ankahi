@@ -254,6 +254,11 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 .spoken > svg { width: 28px; height: 28px; color: var(--leaf); flex: none; }
 .spoken b { font-size: 1.5rem; font-weight: 700; display: block; line-height: 1.2; }
 .spoken span { color: var(--ink-2); }
+.spoken small { display: block; }
+.spoken .big-en { font-size: 1.25rem; font-weight: 600; color: var(--ink); }
+.spoken .sent { margin-top: 4px; color: var(--leaf); font-weight: 600; }
+.heard-orig { font-size: 0.95rem; color: #c6cbe6; overflow-wrap: anywhere; }
+:root[data-theme="night"] .heard-orig { color: var(--ink-3); }
 
 /* the nurse's reply, shown and spoken at the bedside in the patient's language */
 .nurse-reply { display: flex; align-items: center; gap: 16px; padding: 18px 22px; border-radius: var(--r-lg); background: var(--indigo-soft); border: 2px solid var(--indigo-2); color: var(--ink); animation: reply-in 0.4s var(--ease); }
@@ -264,6 +269,21 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 @keyframes reply-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .nurse-reply { animation: none; } }
 .chip.reply { border-color: var(--indigo-2); color: var(--indigo-2); }
+
+/* bedside: an urgent alert nobody answered */
+.escalate { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: var(--r-lg); background: #9b1c1c; color: #fff; animation: reply-in 0.4s var(--ease); }
+.escalate > svg { width: 30px; height: 30px; flex: none; }
+.escalate b { display: block; font-size: 1.2rem; }
+.escalate div { flex: 1; }
+
+/* nurse alerts stay on screen, most serious first, until acknowledged */
+.alerts { position: sticky; top: 8px; z-index: 20; display: grid; gap: 8px; }
+.alert.call { background: #b45309; }
+.alert-en { display: block; font-size: 0.9rem; opacity: 0.9; }
+.latest { display: grid; gap: 4px; padding: 16px 20px; border-radius: var(--r-lg); background: var(--leaf-soft); border: 1.5px solid var(--leaf); }
+.latest small { color: var(--ink-2); font-weight: 600; }
+.latest b { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); line-height: 1.2; overflow-wrap: anywhere; }
+.latest span { color: var(--ink-2); }
 
 /* ward: one nurse phone, several beds */
 .beds { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -403,14 +423,14 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 .insight-head .label { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
 .insight-row { display: grid; grid-template-columns: minmax(120px, 1.2fr) 1fr 1fr 1fr; gap: 10px; align-items: center; }
 .insight-name { font-weight: 600; }
-.bar { position: relative; height: 22px; border-radius: 6px; background: var(--line); overflow: hidden; display: block; }
-.bar-fill { position: absolute; inset: 0 auto 0 0; background: var(--indigo-2); opacity: 0.55; transition: width 300ms ease; }
-.bar.soft .bar-fill { background: var(--turmeric); opacity: 0.55; }
-.bar.strong .bar-fill { background: var(--indigo); opacity: 0.9; }
-.bar-label { position: relative; font-size: 0.72rem; padding-left: 8px; line-height: 22px; color: var(--ink); font-weight: 600; }
-.bar.strong .bar-label { color: #fff; mix-blend-mode: difference; }
+.conf { position: relative; height: 22px; border-radius: 6px; background: var(--line); overflow: hidden; display: block; }
+.conf-fill { position: absolute; inset: 0 auto 0 0; background: var(--indigo-2); opacity: 0.55; transition: width 300ms ease; }
+.conf.soft .conf-fill { background: var(--turmeric); opacity: 0.55; }
+.conf.strong .conf-fill { background: var(--indigo); opacity: 0.9; }
+.conf-label { position: relative; font-size: 0.72rem; padding-left: 8px; line-height: 22px; color: var(--ink); font-weight: 600; }
+.conf.strong .conf-label { color: #fff; mix-blend-mode: difference; }
 @media (max-width: 640px) { .insight-row { grid-template-columns: 1fr 1fr; } .insight-name { grid-column: 1 / -1; } }
-@media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .conf-fill { transition: none; } }
 
 /* The patient's own voice (Setup). */
 .own-voice .panel-head h2 { display: flex; align-items: center; gap: 8px; }
@@ -446,3 +466,19 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 
 /* Teach screen coaching tips. */
 .tips { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--ink-2); font-size: 0.95rem; }
+
+/* Setup: what this is and how to try it, above the fold */
+.try-steps { margin: 10px 0 14px; padding-left: 1.3rem; display: grid; gap: 4px; color: var(--ink-2); }
+.hero-actions { margin-top: 6px; }
+.services-box { margin: 14px 0; }
+.services-box > summary { cursor: pointer; font-weight: 600; color: var(--ink-2); padding: 6px 0; }
+@media (max-width: 760px) {
+  .hero-actions .nurse-first { order: -1; }
+  .service { flex-wrap: wrap; }
+  .service .pill { margin-left: 36px; }
+}
+
+/* Nurse phone: phones keep sound off until the first tap */
+.sound-off { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: center; padding: 12px 14px; margin-bottom: 10px;
+  border: 2px dashed #b45309; border-radius: 12px; background: #fff7ed; color: #9a3412; font: inherit; font-weight: 600; cursor: pointer; }
+.sound-off svg { width: 20px; height: 20px; }

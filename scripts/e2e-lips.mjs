@@ -42,6 +42,7 @@ for (const q of queries) {
             const db = req.result;
             const tx = db.transaction("kv", "readwrite");
             tx.objectStore("kv").put(ex, "examples");
+            localStorage.setItem("ankahi-e2e", "1"); // the bedside then exposes the segments it read
             tx.oncomplete = () => resolve(true);
             tx.onerror = () => reject(tx.error);
           };

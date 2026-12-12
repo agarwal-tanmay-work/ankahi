@@ -1,8 +1,9 @@
-import { AudioLines, Brain, Camera, CameraOff, Check, CircleAlert, ExternalLink, GraduationCap, Play, ScanFace } from "lucide-react";
+import { AudioLines, Brain, Camera, CameraOff, Check, CircleAlert, ExternalLink, GraduationCap, Play, ScanFace, Smartphone, UserRoundX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { go } from "../App";
 import { OwnVoice } from "../components/OwnVoice";
-import { getHealth, type Health } from "../lib/api";
+import { deleteVoice, getHealth, type Health } from "../lib/api";
+import { leaveRoom } from "../lib/channel";
 import { frameBrightness, type FaceFrame } from "../lib/face";
 import { loadSettings, saveSettings } from "../lib/settings";
 import { unlockAudio } from "../lib/speech";
@@ -47,6 +48,20 @@ export function Setup() {
     go("patient");
   };
 
+  /** Between patients: nothing of the last patient stays on this device. */
+  const newPatient = async () => {
+    if (!window.confirm("New patient: delete this device's taught lip examples, the patient's own voice, cached answers, the bed name and the nurse pairing?")) return;
+    if (s.voiceId) await deleteVoice(s.voiceId).catch(() => {});
+    leaveRoom();
+    await new Promise((r) => {
+      const req = indexedDB.deleteDatabase("ankahi");
+      req.onsuccess = req.onerror = req.onblocked = () => r(null);
+    });
+    await caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {});
+    saveSettings({ patientLang: s.patientLang, nurseLang: s.nurseLang, gender: s.gender });
+    location.reload();
+  };
+
   const svc = (on: boolean | undefined, ready: string, off: string) =>
     on === undefined ? (
       <span className="pill">Checking…</span>
@@ -60,11 +75,26 @@ export function Setup() {
     <div className="setup">
       <section className="panel">
         <div className="setup-intro">
-          <h1>Give a voice back to your patient</h1>
+          <h1>A voice for patients who can't make a sound</h1>
           <p>
-            Ankahi listens to the nurse, then reads the patient's whisper, silent lips or blinks, and says the answer out
-            loud in the nurse's language. Place this screen facing the bed.
+            The nurse asks out loud. The patient mouths the answer silently, whispers, or blinks. Ankahi says it in the
+            nurse's language, and the nurse's phone gets it too.
           </p>
+          <ol className="try-steps">
+            <li><b>Start</b> the bedside screen on this laptop.</li>
+            <li><b>Be the nurse:</b> open the nurse panel in another tab, or scan the QR code on the bedside screen with your phone.</li>
+            <li>Ask <i>"Paani chahiye?"</i>, then tap or mouth the answer: it is said in Tamil.</li>
+          </ol>
+          <div className="row hero-actions">
+            <button className="btn lg" onClick={start}>
+              <Play aria-hidden="true" />
+              Start the bedside screen
+            </button>
+            <button className="btn secondary lg nurse-first" onClick={() => window.open("#/nurse", "ankahi-nurse")}>
+              <Smartphone aria-hidden="true" />
+              Be the nurse
+            </button>
+          </div>
         </div>
 
         <div className="lang-grid">
@@ -93,6 +123,8 @@ export function Setup() {
           </label>
         </div>
 
+        <details className="services-box">
+          <summary>System check</summary>
         <div className="services">
           <div className="service">
             <AudioLines aria-hidden="true" />
@@ -100,21 +132,21 @@ export function Setup() {
               <b>Indian voices and speech recognition</b>
               <small>Hears the nurse and the whisper (Sarvam AI)</small>
             </div>
-            {svc(health === null ? false : health?.keys.sarvam, "Ready", "Key not set: built-in voice")}
+            {svc(health === null ? false : health?.keys.sarvam, "Ready", "Offline: browser voice")}
           </div>
           <div className="service">
             <Brain aria-hidden="true" />
             <div>
-              <b>Smart answer ranking</b>
-              <small>Guesses likely answers from the question (Claude)</small>
+              <b>Understanding the question</b>
+              <small>Which answers fit what the nurse asked: on this device, or with Claude when configured</small>
             </div>
-            {svc(health === null ? false : health?.keys.llm, "Ready", "Key not set: default order")}
+            {health?.keys.llm ? <span className="pill ok"><Check aria-hidden="true" />Claude</span> : <span className="pill ok"><Check aria-hidden="true" />On this device</span>}
           </div>
           <div className="service">
             <ScanFace aria-hidden="true" />
             <div>
-              <b>Lip reading engine</b>
-              <small>A lip encoder pre-trained on full-face video of 90 speakers, combined with template matching; learns this patient from a few examples each</small>
+              <b>Lip reading</b>
+              <small>Runs on this device; learns this patient from three silent examples per answer (Teach)</small>
             </div>
             {encoderReady === null ? (
               <span className="pill">Checking…</span>
@@ -140,18 +172,20 @@ export function Setup() {
           </div>
         </div>
 
+        </details>
+
         <div className="row">
-          <button className="btn lg" onClick={start}>
-            <Play aria-hidden="true" />
-            Start
+          <button className="btn quiet" onClick={() => go("record")}>
+            <GraduationCap aria-hidden="true" />
+            Teach this patient's lips
           </button>
-          <button className="btn secondary lg" onClick={() => window.open("#/nurse", "ankahi-nurse")}>
+          <button className="btn quiet" onClick={() => window.open("#/nurse", "ankahi-nurse")}>
             <ExternalLink aria-hidden="true" />
             Open nurse panel
           </button>
-          <button className="btn quiet lg" onClick={() => go("record")}>
-            <GraduationCap aria-hidden="true" />
-            Teach Ankahi
+          <button className="btn quiet" onClick={newPatient}>
+            <UserRoundX aria-hidden="true" />
+            New patient
           </button>
         </div>
       </section>

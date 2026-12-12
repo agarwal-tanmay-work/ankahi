@@ -3,9 +3,9 @@
 import { readFileSync } from "node:fs";
 import { BlinkDetector } from "../src/lib/blink";
 import { classify, Segmenter } from "../src/lib/lips";
-import { matchPhrase } from "../src/lib/match";
+import { matchPhrase, soundsUrgent } from "../src/lib/match";
 import { CATEGORY_LABEL, ELSE_LABEL, READ_ALOUD, REPLIES } from "../src/lib/i18n";
-import { fuse, isConfident, keywordRanking, topN, understands } from "../src/lib/ranking";
+import { defaultRanking, fuse, isConfident, keywordRanking, mayAutoSpeak, topN, understands, urgentFromLips } from "../src/lib/ranking";
 import { LANGS, type Lang, type Phrase } from "../src/lib/types";
 
 const phrases: Phrase[] = JSON.parse(readFileSync("public/phrases.json", "utf8"));
@@ -95,6 +95,33 @@ const questions: [string, string[]][] = [
 for (const [q, want] of questions) {
   const got = topN(keywordRanking(q, phrases), 3);
   check(`question "${q}"`, want.every((w) => got.includes(w)), `top3 ${got.join(", ")}`);
+}
+// Safety: the nurse's question can never push down an urgent answer the lips point to.
+{
+  const urgent = new Set(phrases.filter((p) => p.urgent).map((p) => p.id));
+  const ctx = keywordRanking("Kya aapko paani chahiye?", phrases);
+  const lips = { cant_breathe: 0.75, yes: 0.2, water: 0.05 };
+  const fused = fuse(lips, ctx, urgent);
+  check("a water question cannot turn 'I can't breathe' into 'yes'", topN(fused, 1)[0] === "cant_breathe", `top ${topN(fused, 1)[0]}`);
+  check("urgent tripwire fires when the lips favour an urgent phrase", urgentFromLips({ water: 0.6, cant_breathe: 0.3, yes: 0.1 }, urgent) === "cant_breathe");
+  check("no tripwire when the lips don't point to anything urgent", urgentFromLips({ water: 0.8, yes: 0.15, cant_breathe: 0.05 }, urgent) === undefined);
+  check("a bare yes is never spoken without confirmation", !mayAutoSpeak({ yes: 0.97, no: 0.03 }, { yes: 0.97, no: 0.03 }));
+  check("nothing is spoken unasked when lips and question disagree", !mayAutoSpeak({ medicine: 0.55, water: 0.45 }, { water: 0.9, medicine: 0.1 }));
+  const pain = keywordRanking("Dard kitna hai?", phrases);
+  check("the pain question weighs mild, moderate and severe equally", Math.abs(pain.pain_mild - pain.severe_pain) < 1e-9 && Math.abs(pain.pain_moderate - pain.severe_pain) < 1e-9);
+  check("'Help! Call the nurse' and suction alert the nurse", ["call_nurse", "suction"].every((id) => phrases.find((p) => p.id === id)?.call === true));
+  check("chest pain, bleeding and tube problems are urgent", ["chest_pain", "bleeding", "tube"].every((id) => phrases.find((p) => p.id === id)?.urgent === true));
+  check("the default view (no question) offers urgent answers", topN(defaultRanking(phrases), 3).some((id) => urgent.has(id)));
+}
+
+check("free text about breathing is urgent", soundsUrgent("saans nahi aa rahi") && soundsUrgent("मुझे साँस लेने में दिक्कत है") && soundsUrgent("I can't breathe properly"));
+check("ordinary free text is not urgent", !soundsUrgent("I want to go home") && !soundsUrgent("ghar jaana hai"));
+
+// "What do you need?" asks for a need, not yes or no ("kya" is both "what" and the yes/no marker)
+for (const q of ["Aapko kya chahiye?", "आपको क्या चाहिए?", "Do you need something?"]) {
+  const got = topN(keywordRanking(q, phrases), 3);
+  const needs = got.filter((id) => phrases.find((p) => p.id === id)?.category === "needs").length;
+  check(`question "${q}" asks for a need`, !got.includes("yes") && !got.includes("no") && needs >= 2, `top3 ${got.join(", ")}`);
 }
 
 // 3. Blinks: normal blink ignored, 0.6 s blink selects, two long blinks = undo

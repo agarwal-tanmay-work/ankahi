@@ -32,10 +32,12 @@ export function fromRanking(list: { id: string; p: number }[], phrases: Phrase[]
   return normalise(out);
 }
 
-/** final = lip x context, over phrases that have lip scores. */
-export function fuse(lip: Scores, context: Scores): Scores {
+/** final = lip x context, over phrases that have lip scores. The question can raise an urgent
+ *  phrase but never lower it: an emergency is, by definition, the answer nobody asked for. */
+export function fuse(lip: Scores, context: Scores, urgent?: ReadonlySet<string>): Scores {
+  const top = Math.max(0.005, ...Object.values(context));
   const out: Scores = {};
-  for (const [id, p] of Object.entries(lip)) out[id] = p * (context[id] ?? 0.005);
+  for (const [id, p] of Object.entries(lip)) out[id] = p * (urgent?.has(id) ? top : (context[id] ?? 0.005));
   return normalise(out);
 }
 
@@ -47,12 +49,29 @@ export function topN(s: Scores, n: number, skip: string[] = []): string[] {
     .map(([id]) => id);
 }
 
-export const DECIDE = { speakAbove: 0.75, leadBy: 0.2 };
+export const DECIDE = { speakAbove: 0.85, leadBy: 0.2, urgentLip: 0.25 };
 
 /** True when the top phrase is confident enough to speak without confirmation. */
 export function isConfident(s: Scores): boolean {
   const vals = Object.values(s).sort((a, b) => b - a);
   return vals.length > 0 && vals[0] > DECIDE.speakAbove && vals[0] - (vals[1] ?? 0) >= DECIDE.leadBy;
+}
+
+/** Speak without asking only when the lips on their own and the lips x question agree on the
+ *  same answer, it is clear, and it is not a bare "yes" or "no" (those always get a confirmation). */
+export function mayAutoSpeak(lip: Scores, fused: Scores): boolean {
+  const top = topN(fused, 1)[0];
+  return !!top && topN(lip, 1)[0] === top && isConfident(fused) && top !== "yes" && top !== "no";
+}
+
+/** Urgent tripwire: an urgent phrase the lips point to (their top two, or at least 25%), whatever
+ *  the question says. The nurse is alerted and that card is offered first. */
+export function urgentFromLips(lip: Scores, urgent: ReadonlySet<string>): string | undefined {
+  const top2 = topN(lip, 2);
+  return [...urgent]
+    .filter((id) => id in lip)
+    .sort((a, b) => (lip[b] ?? 0) - (lip[a] ?? 0))
+    .find((id) => top2.includes(id) || (lip[id] ?? 0) >= DECIDE.urgentLip);
 }
 
 // ---- offline fallback: understand common questions without any API key ----
@@ -100,8 +119,10 @@ export function keywordRanking(question: string, phrases: Phrase[]): Scores {
   const wh = has(CATEGORY_WORDS.body!) || has(CATEGORY_WORDS.people!) || has(CATEGORY_WORDS.feelings!);
   const base = defaultRanking(phrases);
   if (has(PAIN_LEVEL_WORDS)) {
+    // The three levels weigh the same: the question must not push towards "severe" (or "mild").
+    const top = Math.max(...Object.values(base));
     const levels: Scores = {};
-    for (const p of phrases) levels[p.id] = base[p.id] * (PAIN_LEVELS.includes(p.id) ? 60 : 1);
+    for (const p of phrases) levels[p.id] = PAIN_LEVELS.includes(p.id) ? 60 * top : base[p.id];
     return normalise(levels);
   }
   const out: Scores = {};
@@ -114,10 +135,14 @@ export function keywordRanking(question: string, phrases: Phrase[]): Scores {
     if (items.has(p.id)) s *= 40;
     out[p.id] = s;
   }
-  if (!wh && (has(YES_NO) || matchedItem)) {
+  // "Kya" is both "what" and the yes/no marker in Hindi: "Aapko kya chahiye?" (what do you need?)
+  // names no item, so it asks for a need, not yes or no. "Kya aapko paani chahiye?" names one.
+  const needsAsked = has(CATEGORY_WORDS.needs ?? []);
+  if (!wh && (matchedItem || (has(YES_NO) && !needsAsked))) {
     const top = Math.max(...Object.values(out));
-    if ("yes" in out) out.yes = top * 1.3;
-    if ("no" in out) out.no = top * 1.2;
+    // Yes and no weigh the same as the named item: the lips decide, never a leading question.
+    if ("yes" in out) out.yes = top;
+    if ("no" in out) out.no = top;
   }
   return normalise(out);
 }

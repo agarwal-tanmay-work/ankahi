@@ -11,23 +11,28 @@ const ok = (m) => console.log(`PASS  ${m}`);
 try {
   const page = await (await browser.newContext({ permissions: ["camera", "microphone"] })).newPage();
   const voices = [];
+  const stockTexts = [];
   page.on("response", (r) => {
-    if (r.url().endsWith("/api/tts")) voices.push(r.headers()["x-ankahi-voice"] ?? "?");
+    if (!r.url().endsWith("/api/tts")) return;
+    const v = r.headers()["x-ankahi-voice"] ?? "?";
+    voices.push(v);
+    if (v !== "own") stockTexts.push(JSON.parse(r.request().postData() ?? "{}").text);
   });
   await page.goto(`${base}/#/setup`);
   await page.getByText("The patient's own voice").waitFor({ timeout: 20000 });
   await page.locator(".own-voice input[type=file]").setInputFiles(clip);
-  await page.getByText("agrees to create a copy of this voice").click();
+  await page.locator(".own-voice input[type=checkbox]").check(); // consent
   await page.getByRole("button", { name: "Create the voice" }).click();
   await page.getByText("Ready. Next, prepare the answers").waitFor({ timeout: 90000 });
   ok("voice created from the clip (with consent)");
   await page.getByRole("button", { name: "Prepare all answers in this voice" }).click();
-  await page.waitForFunction(() => /All answers are ready|couldn't be prepared/.test(document.querySelector(".own-voice")?.textContent ?? ""), null, { timeout: 900000 });
+  await page.waitForFunction(() => /All answers are ready|couldn't be prepared|Ready on this device/.test(document.querySelector(".own-voice")?.textContent ?? ""), null, { timeout: 900000 });
   const msg = await page.locator(".own-voice [role=status]").textContent();
   const own = voices.filter((v) => v === "own").length;
   ok(`prepared answers: ${voices.length} requests, ${own} in the patient's own voice (verified), ${voices.length - own} fell back to the stock voice. ${msg}`);
+  if (stockTexts.length) console.log(`      said in the stock voice: ${stockTexts.join(" | ")}`);
   await page.getByRole("button", { name: "Delete this voice" }).click();
-  await page.getByText("The voice was deleted.").waitFor({ timeout: 30000 });
+  await page.getByText("The voice was deleted from Sarvam").waitFor({ timeout: 30000 });
   ok("voice deleted");
 } catch (err) {
   console.log("FAIL ", err.message);

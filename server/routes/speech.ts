@@ -1,15 +1,21 @@
 import { Router } from "express";
 import multer from "multer";
 import { config, keyNotSet, LANG_CODES } from "../config.js";
+import { limit, normPhrase } from "../guard.js";
+import { PHRASE_TEXTS } from "../phrase-texts.js";
 
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3 * 1024 * 1024 } }); // ~90 s of 16 kHz WAV
+const uploadVoice = multer({ storage: multer.memoryStorage(), limits: { fileSize: 6 * 1024 * 1024 } });
+/** A patient's cloned voice may say only the phrase bank (any language), never arbitrary text. */
+const CLONE_OK = new Set([...PHRASE_TEXTS].map(normPhrase));
+const MIN = 60_000;
 export const speech = Router();
 const SARVAM = "https://api.sarvam.ai";
 
 // POST /api/stt  (multipart: audio=<16 kHz mono WAV>)
 // Sends the nurse's spoken question to Sarvam speech-to-text with automatic
 // language detection, so Hindi, Tamil, English and code-mixed speech all work.
-speech.post("/stt", upload.single("audio"), async (req, res) => {
+speech.post("/stt", limit("stt", 60, 10 * MIN), upload.single("audio"), async (req, res) => {
   if (!config.sarvamKey) return res.status(503).json(keyNotSet("Speech-to-text"));
   if (!req.file) return res.status(400).json({ error: "no_audio" });
   try {
@@ -24,10 +30,14 @@ speech.post("/stt", upload.single("audio"), async (req, res) => {
       signal: AbortSignal.timeout(15000),
     });
     const data = (await r.json()) as { transcript?: string; language_code?: string };
-    if (!r.ok) return res.status(502).json({ error: "stt_failed", detail: data });
+    if (!r.ok) {
+      console.error("stt failed", r.status, data);
+      return res.status(502).json({ error: "stt_failed" });
+    }
     res.json({ transcript: data.transcript ?? "", language: data.language_code ?? null });
   } catch (err) {
-    res.status(502).json({ error: "stt_failed", detail: String(err) });
+    console.error("stt failed", err);
+    res.status(502).json({ error: "stt_failed" });
   }
 });
 
@@ -117,32 +127,45 @@ async function hear(audio: Buffer, lang: string): Promise<string> {
  * Cloned speech, checked: each take is transcribed back and scored; a take that says something
  * else (voice-cloning models occasionally add or drop words) is regenerated, up to 3 times.
  */
-async function verifiedClone(text: string, lang: string, voiceId: string): Promise<{ audio: Buffer; cer: number }> {
-  let best: { audio: Buffer; cer: number } | null = null;
+/** Words that flip the meaning ("can't breathe" vs "breathe"): a take must keep every one of them. */
+const NEGATIONS = ["नहीं", "नही", "nahi", "nahin", "not", "can't", "cannot", "don't", "no ", "இல்லை", "முடியவில்லை", "முடியாத",
+  "ഇല്ല", "പറ്റുന്നില്ല", "లేదు", "లేక", "ಇಲ್ಲ", "ಆಗ್ತಿಲ್ಲ", "ಲಾಗುತ್ತಿಲ್ಲ", "না", "नाही", "નથી", "ਨਹੀਂ", "ନାହିଁ", "ପାରୁନି", "ହେଉନି"];
+const keepsNegations = (heard: string, meant: string) => {
+  const h = ` ${heard.toLowerCase()} `;
+  return NEGATIONS.filter((w) => ` ${meant.toLowerCase()} `.includes(w)).every((w) => h.includes(w));
+};
+export const CLONE_MAX_CER = 0.15;
+
+async function verifiedClone(text: string, lang: string, voiceId: string): Promise<{ audio: Buffer; cer: number; ok: boolean }> {
+  let best: { audio: Buffer; cer: number; ok: boolean } | null = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     const audio = await clonedVoice(text, lang, voiceId);
-    const cer = charErrorRate(await hear(audio, lang).catch(() => ""), text);
-    if (!best || cer < best.cer) best = { audio, cer };
-    if (cer <= 0.2) break;
+    const heard = await hear(audio, lang).catch(() => "");
+    const cer = charErrorRate(heard, text);
+    const ok = cer <= CLONE_MAX_CER && keepsNegations(heard, text);
+    if (!best || (ok && !best.ok) || (ok === best.ok && cer < best.cer)) best = { audio, cer, ok };
+    if (ok && cer <= 0.1) break;
   }
   return best!;
 }
 
 // POST /api/tts  { text, lang: "hi"|"en"|"ta", gender?: "female"|"male", voiceId?: "svc-...", verify?: true }
 // Returns WAV audio. The browser caches it, so each phrase is fetched once.
-speech.post("/tts", async (req, res) => {
+speech.post("/tts", limit("tts", 200, 10 * MIN), async (req, res) => {
   if (!config.sarvamKey) return res.status(503).json(keyNotSet("Text-to-speech"));
   const { text, lang, gender, voiceId, verify } = req.body ?? {};
-  if (typeof text !== "string" || !text.trim() || !LANG_CODES[lang]) {
+  if (typeof text !== "string" || !text.trim() || text.length > 300 || !LANG_CODES[lang]) {
     return res.status(400).json({ error: "bad_request" });
   }
   try {
-    if (typeof voiceId === "string" && /^svc-[\w-]+$/.test(voiceId)) {
+    // The own voice speaks the phrase bank only; anything else is said in a stock voice.
+    if (typeof voiceId === "string" && /^svc-[\w-]+$/.test(voiceId) && CLONE_OK.has(normPhrase(text))) {
       try {
         if (verify) {
-          const { audio, cer } = await verifiedClone(text, lang, voiceId);
-          // If no take says the phrase correctly, the stock voice says it instead: never the wrong words.
-          if (cer <= 0.4) return res.type("audio/wav").set("X-Ankahi-Voice", "own").set("X-Ankahi-CER", cer.toFixed(2)).send(audio);
+          const { audio, cer, ok } = await verifiedClone(text, lang, voiceId);
+          // If no take says the phrase correctly (15% character errors at most, every "not" kept), the
+          // stock voice says it instead: never the wrong words in the patient's own voice.
+          if (ok) return res.type("audio/wav").set("X-Ankahi-Voice", "own").set("X-Ankahi-CER", cer.toFixed(2)).send(audio);
         } else {
           return res.type("audio/wav").set("X-Ankahi-Voice", "own").send(await clonedVoice(text, lang, voiceId));
         }
@@ -152,13 +175,14 @@ speech.post("/tts", async (req, res) => {
     }
     res.type("audio/wav").set("X-Ankahi-Voice", "stock").send(await stockVoice(text, lang, gender));
   } catch (err) {
-    res.status(502).json({ error: "tts_failed", detail: (err as { detail?: unknown }).detail ?? String(err) });
+    console.error("tts failed", (err as { detail?: unknown }).detail ?? err);
+    res.status(502).json({ error: "tts_failed" });
   }
 });
 
 // POST /api/voice  (multipart: audio=<10-15 s clip>, lang, name, consent=yes)
 // Creates the patient's own voice from a short recording (or an old voice note).
-speech.post("/voice", upload.single("audio"), async (req, res) => {
+speech.post("/voice", limit("voice", 6, 60 * MIN), uploadVoice.single("audio"), async (req, res) => {
   if (!config.sarvamKey) return res.status(503).json(keyNotSet("Own voice"));
   if (!req.file) return res.status(400).json({ error: "no_audio" });
   if (req.body?.consent !== "yes") return res.status(400).json({ error: "consent_required" });
@@ -177,25 +201,31 @@ speech.post("/voice", upload.single("audio"), async (req, res) => {
     });
     const data = (await r.json()) as { data?: { voice_id?: string; reference_text?: string }; voice_id?: string };
     const voiceId = data.data?.voice_id ?? data.voice_id;
-    if (!r.ok || !voiceId) return res.status(502).json({ error: "voice_failed", detail: data });
+    if (!r.ok || !voiceId) {
+      console.error("voice create failed", r.status, data);
+      return res.status(502).json({ error: "voice_failed" });
+    }
     res.json({ voiceId, transcript: data.data?.reference_text ?? "" });
   } catch (err) {
-    res.status(502).json({ error: "voice_failed", detail: String(err) });
+    console.error("voice create failed", err);
+    res.status(502).json({ error: "voice_failed" });
   }
 });
 
 // DELETE /api/voice/:id  — the family can remove the patient's voice at any time.
-speech.delete("/voice/:id", async (req, res) => {
+speech.delete("/voice/:id", limit("voice-delete", 20, 60 * MIN), async (req, res) => {
   if (!config.sarvamKey) return res.status(503).json(keyNotSet("Own voice"));
-  if (!/^svc-[\w-]+$/.test(req.params.id)) return res.status(400).json({ error: "bad_request" });
+  const id = String(req.params.id);
+  if (!/^svc-[\w-]+$/.test(id)) return res.status(400).json({ error: "bad_request" });
   try {
-    const r = await fetch(`${SARVAM}/voices/delete/${req.params.id}`, {
+    const r = await fetch(`${SARVAM}/voices/delete/${id}`, {
       method: "DELETE",
       headers: { "api-subscription-key": config.sarvamKey },
       signal: AbortSignal.timeout(20000),
     });
     res.status(r.ok ? 200 : 502).json({ ok: r.ok });
   } catch (err) {
-    res.status(502).json({ error: "delete_failed", detail: String(err) });
+    console.error("voice delete failed", err);
+    res.status(502).json({ error: "delete_failed" });
   }
 });

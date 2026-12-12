@@ -38,7 +38,7 @@ try {
 
   await phone.getByLabel("Question for the patient").fill("Paani chahiye?");
   await phone.getByRole("button", { name: "Ask", exact: true }).click();
-  await a.page.waitForFunction(() => document.querySelector(".heard-text")?.textContent?.includes("Paani"), null, { timeout: 20000 });
+  await a.page.waitForFunction(() => document.querySelector(".heard")?.textContent?.includes("Paani"), null, { timeout: 20000 });
   ok("question from the phone reached the bedside screen");
 
   await a.page.locator(".answer", { hasText: "I need water" }).first().click();
@@ -58,9 +58,9 @@ try {
   await phone.getByRole("button", { name: "Bed 7", exact: false }).first().click();
   await phone.getByLabel("Question for the patient").fill("Dard kahan hai?");
   await phone.getByRole("button", { name: "Ask", exact: true }).click();
-  await b.page.waitForFunction(() => document.querySelector(".heard-text")?.textContent?.includes("Dard"), null, { timeout: 20000 });
+  await b.page.waitForFunction(() => document.querySelector(".heard")?.textContent?.includes("Dard"), null, { timeout: 20000 });
   await a.page.waitForTimeout(3000);
-  const leaked = await a.page.evaluate(() => document.querySelector(".heard-text")?.textContent?.includes("Dard"));
+  const leaked = await a.page.evaluate(() => document.querySelector(".heard")?.textContent?.includes("Dard"));
   if (leaked) throw new Error("the question for Bed 7 also reached Bed 4");
   ok("a question to Bed 7 reached Bed 7 only");
 

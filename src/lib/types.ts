@@ -9,6 +9,8 @@ export interface Phrase extends Record<Lang, string> {
   category: Category;
   urgent: boolean;
   mouth: string; // what a Hindi-speaking patient silently mouths (romanised); others mouth the phrase in their language
+  /** Calls the nurse ("Help! Call the nurse", suction...): an alert below urgent. */
+  call?: boolean;
 }
 
 /** One recorded utterance: a sequence of mouth-feature frames. */
