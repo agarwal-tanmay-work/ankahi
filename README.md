@@ -1,132 +1,737 @@
 # Ankahi · अनकही (the unsaid)
 
-**A voice for hospital patients who cannot make a sound.** The nurse asks out loud; the patient silently mouths, whispers or blinks; Ankahi answers aloud in the nurse's language, in the patient's own voice.
+**A voice for hospital patients who cannot make a sound.**
+- The nurse asks out loud, in her language.
+- The patient mouths the answer silently, whispers or blinks.
+- Ankahi says the answer out loud in the nurse's language, in the patient's own voice, and the nurse's phone gets it too.
+
+[![CI](https://github.com/agarwal-tanmay-work/ankahi/actions/workflows/ci.yml/badge.svg)](https://github.com/agarwal-tanmay-work/ankahi/actions/workflows/ci.yml)
 
 | | |
 |---|---|
-| **Try it live** | https://ankahi-voice.vercel.app (Chrome; allow camera and microphone) |
-| **Run it yourself** | `docker compose up --build` → http://localhost:8080. **No API keys needed.** |
-| **Decks** | Finale: [`docs/Ankahi-finale-deck.pdf`](docs/Ankahi-finale-deck.pdf) · Round 2: [`docs/Ankahi-pitch-deck.pdf`](docs/Ankahi-pitch-deck.pdf) |
+| **Try it live** | https://ankahi-voice.vercel.app (Chrome on a laptop; allow the camera and microphone) |
+| **Run it yourself** | `docker compose up --build`, then open http://localhost:8080. **No API keys needed.** |
+| **Look inside** | https://ankahi-voice.vercel.app/#/inside: what we built, what we call, the fallback for each, and live checks anyone can run |
+| **Finale deck** | [`docs/Ankahi-finale-deck.pdf`](docs/Ankahi-finale-deck.pdf) (11 slides) · Round 2 deck: [`docs/Ankahi-pitch-deck.pdf`](docs/Ankahi-pitch-deck.pdf) |
 | **Hackathon** | Scaler × Wispr Flow "India Runs on Voice" · Theme: **Healthcare access** · Team **HeisenHertz** |
 
-### Highlights
-- **Lip reading that learns each patient, on the device.**
-  - A lip-signature encoder, pre-trained on 41,551 labelled training segments of full-face video from 90 speakers (GRID, CC BY 4.0; CREMA-D, ODbL), is combined with template matching (dynamic time warping) on the same features.
-  - It learns each patient from **3 silent examples per answer**, and keeps learning: every answer the patient confirms (a blink or a tap on the right card) becomes one more example, on the device.
-  - In the lab, on people it never trained on, it picks the right phrase **out of 10** first time **91%** of the time (MIRACL-VC1); the encoder alone manages 88% and template matching alone 84%. More choices are harder: out of 51 GRID words, 68%. These are healthy speakers on video, speaking aloud; real patients are what a pilot has to measure ([section 7](#7-lip-reading-engine-v2-and-honest-accuracy)).
-- **Safety rules built in** ([section 13](#13-privacy-safety-and-limitations)):
-  - an urgent answer the lips point to is never pushed down by the nurse's question;
-  - Ankahi speaks unasked only when the lips and the question agree and it is sure, and never a bare "yes" or "no";
-  - urgent alerts repeat on the nurse's phone until someone taps "I'm on it", and sound at the bedside if nobody answers within a minute;
-  - whispered or typed free text that mentions breathing, chest pain, bleeding or help is sent as urgent.
-- **The patient's own voice.** A 15-second recording (or an old voice note) becomes a voice that speaks any language (Sarvam voice cloning). Every answer in that voice is checked by speech recognition before it is played or saved; if it doesn't come out right, the stock voice says it instead.
-- **The nurse's phone, for a whole ward.**
-  - Scan a bed's QR code. Questions, answers and urgent alerts sync, with vibration, end-to-end encrypted. The nurse can ask out loud from the phone.
-  - **The nurse answers back:** "I'm on it", "Coming now", "Calling the doctor" are shown and spoken at the bedside in the patient's language, so the patient knows help is coming.
-  - **One phone, many beds:** each bed is paired separately, with its own key; alerts name the bed, and questions go to the bed you pick.
-- **11 languages.** English, Hindi, Tamil, Malayalam, Telugu, Kannada, Bengali, Marathi, Gujarati, Punjabi and Odia, for the patient and for the nurse, in any pair. Hindi, Tamil and English phrases are written by us. The other eight come from Sarvam translation: we checked every one by translating it back to English and corrected 115 of the 464 by hand ("back" had become "behind me", "call the doctor" had become "phone the doctor", pain levels were blurred; `scripts/build-i18n.py`). Native speakers have not reviewed them yet.
-- **44 answers**, including chest pain, bleeding, "something is wrong with my tube", "I can't swallow my saliva" and "Will my voice come back?".
-- **Try it with your own face, in 20 seconds.** A visitor mouths three answers twice each; the bedside then reads only their lips (the patient's examples are kept apart), and switches back when the try ends.
-- **Inside Ankahi.** A screen that shows what we built beyond the APIs, the fallback behind each one, and live checks anyone can run: relay round trip, translation, and a spoken round trip (our voice out, speech recognition back in).
-- **The nurse replies out loud.** "Hold to reply out loud" on the phone: transcribed, then said at the bedside in the patient's language.
-- **Stage view.** A live lip-contour overlay and a "How Ankahi decided" panel showing lips × question = answer.
-- **Patient-initiated calls** by raising the eyebrows; **pain-level** answers.
-- **End-to-end tests in a real browser:** real faces through a fake camera, a two-device relay, voice cloning, plus CI.
+> **In one paragraph.** After throat-cancer surgery or on a breathing tube, many patients are awake and thinking clearly but cannot make a sound, and in India their nurse often speaks a different language. Ankahi turns a laptop or tablet at the bedside into their voice. It reads the patient's silently mouthed answer from the lips with a model **we trained ourselves**, which learns each patient from three silent examples per answer and keeps learning from every answer they confirm. It uses the nurse's question to narrow the likely answers, and says the answer out loud in any of 11 Indian languages, in the patient's own cloned voice, checked word for word before it is played. Urgent needs ("I can't breathe") alarm the nurse's phone, end-to-end encrypted, until someone answers. The video never leaves the device.
+
+<p align="center">
+  <img src="docs/img/readme-start.jpg" alt="Ankahi's start screen: Start the bedside screen, Try it with your own face, Be the nurse, and three reasons voice wins" width="470">
+  &nbsp;
+  <img src="docs/img/readme-nurse.jpg" alt="The nurse's phone: hold to ask out loud, type or dictate, quick questions, replies to the patient" width="218">
+</p>
+
+---
+
+## Ankahi in one minute
+
+- **Who it is for:**
+  - patients who can't make a sound: after a laryngectomy, with a tracheostomy, in the ICU, or with only a whisper;
+  - the nurses and families who are trying to understand them.
+- **What it does:**
+  - **The nurse asks** out loud from her own phone.
+  - **The patient answers** however they can: silent lips, a whisper, a long blink or raised eyebrows.
+  - **Ankahi speaks** the answer in the nurse's language and the patient's own voice, and alerts the nurse's phone when it's urgent.
+- **What we built, beyond the APIs:**
+  - our own lip-reading model, trained by us on 41,551 video segments from 90 people, running in the browser and proven equal to PyTorch;
+  - fusion of what the lips said with what the question asked;
+  - safety rules, each with a test;
+  - a word-by-word check of the cloned voice;
+  - an end-to-end encrypted ward relay that catches up after a dropped connection;
+  - 11 languages, with 115 machine translations fixed by hand;
+  - a fallback for every API.
+- **Proof that it works:**
+
+  | Result | What it means |
+  |---|---|
+  | **91%** | right answer out of 10, first guess, on people the model never saw (lab video, 3 examples each) |
+  | **34 / 36** | held-out sentences read right first time, live in a real browser through a fake camera |
+  | **87 / 88** | answers came out word for word in a cloned voice |
+  | **12 / 12** | steps of the three-device relay test, also on the live site |
+  | **554 / 554** | self-test checks |
+
+  CI is green on every recent push.
+- **What we haven't proven yet** ([details](#16-limitations-stated-plainly)):
+  - All accuracy numbers come from healthy speakers on video. Real patients are what our pilot will measure.
+  - We found no Hindi lip-reading data we could legally use, so each patient's own examples carry the language.
+
+---
+
+## For judges: where each criterion is answered
+
+**Round 1 (mentors; decides the top 15)**
+
+| Criterion | Weight | What to look at | Check it yourself in a minute |
+|---|---|---|---|
+| **Build depth**: "the logic, data and fallbacks you built beyond the APIs" | 50% | [§6 Lip-reading engine](#6-the-lip-reading-engine), [§7 Understanding the question](#7-understanding-the-nurses-question), [§8 Safety](#8-safety-by-design), [§9 Own voice](#9-the-patients-own-voice), [§10 Ward relay](#10-the-nurses-phone-and-the-ward), [§12 Fallbacks](#12-offline-first-and-a-fallback-for-everything), [§13 Data](#13-data-what-we-trained-on-what-we-tested-on-what-we-fixed) | Open **Inside** (`#/inside`) and press **Run the live checks**. Then read the "What we built, and what we call" table. |
+| **Live reliability**: "mentors use it themselves, off-script" | 20% | [§4 Try it yourself](#4-try-it-yourself-in-three-minutes), [§12 Fallbacks](#12-offline-first-and-a-fallback-for-everything), [§17 Testing](#17-testing-and-verification) | Start screen → **Try it with your own face (20 s)**. Mouth three answers twice each, then mouth one: it's said out loud. |
+| **Voice-first flow**: "how much of the core task runs on voice" | 15% | [§3 What Ankahi does](#3-what-ankahi-does) | The nurse asks and replies **out loud** from her phone. The patient answers with **silent speech or a whisper**. Every answer is **spoken**. |
+| **User fit for voice**: "a clear user, a real pain point, why voice wins" | 15% | [§1 The problem](#1-the-problem), [§2 Users, and why voice wins](#2-the-users-and-why-voice-wins) | The start screen's "Why voice" panel. |
+
+**Round 2 (jury; top 15; 25% each)**
+
+| Criterion | README | Deck |
+|---|---|---|
+| Problem and market opportunity | [§1](#1-the-problem), [§21](#21-market-and-business-model) | slides 2–3 |
+| Competitive edge and adoption potential | [§2](#2-the-users-and-why-voice-wins), [§22](#22-competition-and-our-edge), [§21](#21-market-and-business-model) | slides 4, 8, 10 |
+| Technical depth and relevance | [§5](#5-architecture) to [§17](#17-testing-and-verification) | slides 5–7 |
+| Risks and challenges | [§16](#16-limitations-stated-plainly), [§23](#23-risks-and-how-we-handle-them) | slide 9 |
 
 ---
 
 ## Contents
+
 1. [The problem](#1-the-problem)
-2. [What Ankahi does](#2-what-ankahi-does)
-3. [How it works](#3-how-it-works)
-4. [Run it in one command](#4-run-it-in-one-command-no-keys-needed)
-5. [API keys (all optional)](#5-api-keys-all-optional)
-6. [Screens](#6-screens)
-7. [Lip reading engine v2 and honest accuracy](#7-lip-reading-engine-v2-and-honest-accuracy)
-8. [The patient's own voice](#8-the-patients-own-voice)
-9. [The nurse's phone: a whole ward, end-to-end encrypted](#9-the-nurses-phone-a-whole-ward-end-to-end-encrypted)
-10. [Testing and verification](#10-testing-and-verification)
-11. [Architecture and project layout](#11-architecture-and-project-layout)
-12. [HTTP API](#12-http-api)
-13. [Privacy, safety and limitations](#13-privacy-safety-and-limitations)
-14. [How Ankahi meets the finale's judging criteria](#14-how-ankahi-meets-the-finales-judging-criteria)
-15. [Built by voice with Wispr Flow](#15-built-by-voice-with-wispr-flow)
-16. [Credits and data licences](#16-credits-and-data-licences)
+2. [The users, and why voice wins](#2-the-users-and-why-voice-wins)
+3. [What Ankahi does](#3-what-ankahi-does)
+4. [Try it yourself in three minutes](#4-try-it-yourself-in-three-minutes)
+5. [Architecture](#5-architecture)
+6. [The lip-reading engine](#6-the-lip-reading-engine)
+7. [Understanding the nurse's question](#7-understanding-the-nurses-question)
+8. [Safety by design](#8-safety-by-design)
+9. [The patient's own voice](#9-the-patients-own-voice)
+10. [The nurse's phone, and the ward](#10-the-nurses-phone-and-the-ward)
+11. [Eleven languages](#11-eleven-languages)
+12. [Offline first, and a fallback for everything](#12-offline-first-and-a-fallback-for-everything)
+13. [Data: what we trained on, what we tested on, what we fixed](#13-data-what-we-trained-on-what-we-tested-on-what-we-fixed)
+14. [Honest accuracy](#14-honest-accuracy)
+15. [Inside Ankahi: the screen that opens the hood](#15-inside-ankahi-the-screen-that-opens-the-hood)
+16. [Limitations, stated plainly](#16-limitations-stated-plainly)
+17. [Testing and verification](#17-testing-and-verification)
+18. [Run it, configure it, deploy it](#18-run-it-configure-it-deploy-it)
+19. [HTTP API and its protections](#19-http-api-and-its-protections)
+20. [Privacy and security](#20-privacy-and-security)
+21. [Market and business model](#21-market-and-business-model)
+22. [Competition, and our edge](#22-competition-and-our-edge)
+23. [Risks, and how we handle them](#23-risks-and-how-we-handle-them)
+24. [What's next](#24-whats-next)
+25. [Project layout](#25-project-layout)
+26. [Built by voice with Wispr Flow](#26-built-by-voice-with-wispr-flow)
+27. [Credits, licences and references](#27-credits-licences-and-references)
 
 ---
 
 ## 1. The problem
 
-Many hospital patients in India are **awake and thinking clearly but cannot make a sound**:
+**Many hospital patients in India are awake and thinking clearly, but cannot make a sound.**
 
-- **After throat cancer surgery.** India records **35,169** new larynx cancers and **35,489** hypopharynx cancers a year (GLOBOCAN 2024, IARC). A laryngectomy removes the voice box: the lips and jaw still move, but no voice comes out.
-- **In the ICU on a breathing tube.** We estimate **2–5 lakh** alert, voiceless ICU patients a year in India:
-  - about 30,000–95,000 ICU beds (2020 estimates);
-  - a median stay of 6 days, with 24% ventilated (INDICAPS-II, 132 Indian ICUs, 2021);
-  - about half of ventilated patients alert enough to communicate (54%, Happ et al., *Heart & Lung* 2015).
-  - Patients with a **tracheostomy** can mouth words to Ankahi. With a tube in the mouth the lips can't move freely: those patients answer with **blinks**, on the same screen and the same nurse phone.
-- **After surgery or stroke**, some have only a whisper. Slurred speech affects 20–42% of stroke survivors (BMC Neurology 2022).
+- **After throat cancer surgery.**
+  - India records **35,169** new larynx cancers and **35,489** new hypopharynx cancers a year, both sexes ([GLOBOCAN 2024 India fact sheet](https://gco.iarc.who.int/media/globocan/factsheets/populations/356-india-fact-sheet.pdf), IARC).
+  - About **1.35 lakh** people are living within five years of one of those diagnoses (82,184 + 52,392, the same fact sheet's five-year prevalence).
+  - A laryngectomy removes the voice box: the lips and jaw still move, but no voice comes out.
+- **In the ICU, on a breathing tube.**
+  - India has an estimated 30,000–95,000 ICU beds ([Kapoor et al. 2020](https://www.medrxiv.org/content/10.1101/2020.06.16.20132787v1); a 2021 study estimated about 30,000).
+  - In 132 Indian ICUs, the median stay was **6 days** and **24%** of patients were on a ventilator ([INDICAPS-II, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8645819)).
+  - **54%** of ventilated patients were awake and alert enough to communicate (Happ et al., *Heart & Lung* 2015).
+  - At 75% bed occupancy, that is roughly **1.8–5.6 lakh** alert, voiceless ICU patients a year. This is our estimate; the arithmetic is in [§21](#21-market-and-business-model).
+  - Patients with a **tracheostomy** can mouth words. With a tube in the mouth the lips can't move freely, so those patients answer with **blinks**, on the same screen.
+- **After surgery or a stroke,** some people have only a whisper. Slurred speech affects 20–42% of stroke survivors (*BMC Neurology* 2022).
 
-Today they point at charts, write (many are too weak, or cannot read), use an electrolarynx (₹10–50k), or the nurse guesses. Voicelessness ranks among the most distressing ICU experiences, alongside thirst, breathlessness and pain (Brambilla et al., *Nursing in Critical Care* 2025).
+**What happens today:**
+- Patients point at charts, or try to write (many are too weak, or can't read).
+- Some use an electrolarynx (₹10,000–50,000).
+- Often the nurse simply guesses.
+
+Being unable to speak ranks among the most distressing parts of an ICU stay, alongside thirst, breathlessness and pain (Brambilla et al., *Nursing in Critical Care* 2025).
 
 **India adds two gaps:**
-- **Language.** Four southern states supply about 46% of the country's nurses (Rajya Sabha reply, Jul 2026), so the patient and the nurse often share no language.
-- **Time.** Only 9.7% of Indian ICUs keep one nurse per patient (ININ-2018 survey, Kashyap et al. 2020).
+- **Language.** Kerala, Karnataka, Andhra Pradesh and Tamil Nadu account for nearly half of India's registered hospital nursing workforce ([South First, on a Rajya Sabha reply of July 2026](https://thesouthfirst.com/health/south-india-leads-indias-nursing-workforce-as-national-ratio-remains-below-who-benchmark/)). Nurses work far from home, so the patient and the nurse often share no language.
+- **Time.** Only **9.7%** of Indian ICUs keep one nurse per patient ([ININ-2018, Kashyap et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7298589)). A nurse can't sit and decode a chart for every question.
 
-The only hospital lip-reading product, SRAVI (UK, English only), read every patient with one generic model. It scored 75% in a 14-patient pilot (*Critical Care* 2023), then 21.8% and 34.6% (its two versions) in a 31-patient study, after which a larger trial was judged "not currently feasible" (NHS Health Research Authority summary). Its maker Liopa went into liquidation in 2024. Ankahi never reads cold: it learns each patient first.
+**The one hospital lip-reading product didn't learn the patient.** SRAVI (UK, English only) read every patient with one generic model.
+- It scored 75% in a 14-patient pilot (Musalia et al., *Critical Care* 2023).
+- In a 31-patient study its two versions scored **21.8%** and **34.6%**, and a larger trial was judged "not currently feasible" (NHS Health Research Authority summary).
+- Its maker, Liopa, went into liquidation in 2024.
 
-## 2. What Ankahi does
+**Ankahi never reads a patient cold: it learns each patient first.**
 
-One screen faces the bed; the nurse uses a second tab or **their own phone**.
+## 2. The users, and why voice wins
 
-1. **The nurse asks out loud** in any of 11 languages, mixed is fine ("Dard kahan ho raha hai?"):
-   - from the nurse's phone (hold to ask),
-   - from the bedside screen,
-   - by typing or dictating with Wispr Flow,
-   - or with a quick question button.
-2. **Ankahi narrows the likely answers** from the question. "Where does it hurt?" brings up head, throat and chest; "How bad is the pain?" brings up a little, quite a lot, very bad.
-3. **The patient answers however they can:**
+**The people** (illustrative, drawn from the situations above):
 
-   | Patient can… | Ankahi uses |
-   |---|---|
-   | **move the lips, no sound** | on-device lip reading: a pre-trained **lip encoder fused with template matching** compares the mouthed phrase with the patient's own taught examples (3 per phrase) |
-   | **whisper** | hands-free whisper detection (adaptive noise floor), hold-to-whisper, or **Wispr Flow's whisper mode** typing into the whisper box; Sarvam speech-to-text |
-   | **only move the eyes** | answers light up one by one; a **half-second blink** selects; a normal blink is ignored |
-   | **raise the eyebrows** | "I want to say something": starts listening and alerts the nurse |
+| Who | Their day | What they need |
+|---|---|---|
+| **Raju**, 58, after a laryngectomy, speaks Hindi | Awake, frightened, can't call out; his hands are weak and he can't read well | To say "I can't breathe", "water", "pain in my throat", and to be heard as himself |
+| **Lakshmi**, ICU nurse, speaks Tamil and English | Gloves on, three patients, a line in one hand; she doesn't speak Hindi | To ask a question from across the room and understand the answer at once, in her language; to know immediately when it's urgent |
+| **The family** | Visiting hours; worried | To hear him, in his own voice |
 
-4. **Ankahi speaks the answer in the nurse's language**, in the patient's own voice if one was created: mouthed in Hindi, heard in Tamil.
-5. **Urgent needs** ("I can't breathe", chest pain, bleeding, a tube problem) alert the nurse panel and buzz the paired phone, even before they are confirmed, and keep alerting until someone answers. "Help! Call the nurse" and suction alert too.
+**Why voice wins here**, the "Why voice" panel on the start screen:
+1. **The nurse's hands are busy.** Gloves on, a line in one hand: she asks out loud, from anywhere in the room, from her own phone. A tablet of buttons needs her eyes and hands at the bedside.
+2. **An answer you hear crosses languages.** Mouthed in Hindi, heard in Tamil, across the room. There's no chart to read and nothing to point at.
+3. **It's still his own voice.** It's cloned from 15 seconds recorded before surgery, so the patient is heard as himself, not as a machine.
 
-More behaviour:
-- **Quiet by default:** Ankahi only reads the lips during a 20-second answer window after a question or a patient call, so chatting near the bed doesn't make it speak.
-- **Unsure? Confirm, or mouth it again.** Unless the lips and the question agree and the reading is clear, the top three are shown for a blink or tap, and Ankahi keeps watching the lips, so mouthing it again can settle it. A bare "yes" or "no" is always confirmed. Twitches (under 0.2 s of lip movement) are ignored. Two long blinks mean "that was wrong", and the nurse's phone is told.
-- **44 phrases** in 11 languages; any sentence also works by whisper or Wispr Flow.
-- **The nurse answers back** from the phone ("Coming now", "In 2 minutes", "Calling the doctor", or anything typed); the bedside shows it and says it in the patient's language, in a different voice from the patient's.
-- **Works offline:** lip reading, blinks, phrases and cached voices all run on the device.
+**The answer ladder.** Ankahi works with whatever voice a patient has left, and always answers out loud:
 
-## 3. How it works
+| The patient can… | Ankahi uses | Where |
+|---|---|---|
+| speak quietly or whisper | hands-free whisper detection, hold-to-whisper, or **Wispr Flow's whisper mode** typing into the whisper box | `src/lib/vad.ts`, `src/lib/match.ts` |
+| move the lips, with no sound | **on-device lip reading** that learns this patient | `src/lib/lipreader.ts` |
+| only move the eyes | answers light up one by one; a **half-second blink** picks one (ordinary blinks are ignored) | `src/lib/blink.ts` |
+| raise the eyebrows | "I want to say something": opens the answer window and tells the nurse | `src/screens/Patient.tsx` |
+
+## 3. What Ankahi does
+
+One screen faces the bed: a laptop or tablet. The nurse uses her own phone (or a second tab).
 
 ```mermaid
 flowchart LR
-    N[Nurse asks out loud<br/>phone or bedside] -->|Sarvam speech-to-text| Q[Question]
-    Q -->|Claude or offline ranker| C[Likely answers]
-    subgraph Patient answers
-      L[Silent lips] -->|MediaPipe → v2 features → lip encoder + template matching<br/>vs the patient's own examples| A
-      W[Whisper / Wispr Flow] -->|speech-to-text + phrase match| A
-      B[Long blink / eyebrows] --> A
+    N["Nurse asks out loud<br/>(her phone or the bedside)"] -->|"speech-to-text (Sarvam)"| Q[Question]
+    Q -->|"on-device ranker (Claude optional)"| C[Likely answers]
+    subgraph P[The patient answers]
+      L[Silent lips] -->|"MediaPipe → our features → our encoder + template matching<br/>against this patient's own examples"| A[Lip scores]
+      W["Whisper / Wispr Flow"] -->|"speech-to-text + phrase match"| A2[Answer]
+      B["Long blink / eyebrows"] --> A2
     end
-    C --> F{lips × question<br/>confident?}
+    C --> F{"lips × question:<br/>clear and agreeing?"}
     A --> F
-    F -->|yes| S[Speak in the nurse's language<br/>in the patient's own voice]
-    F -->|no| T[Top three → blink to confirm] --> S
-    S --> P[Nurse panel / phone<br/>end-to-end encrypted]
+    F -->|yes| S["Spoken in the nurse's language,<br/>in the patient's own voice"]
+    F -->|no| T["Top three as cards:<br/>blink or tap to confirm"] --> S
+    A2 --> S
+    S --> R["Nurse's phone<br/>(end-to-end encrypted)"]
 ```
 
-**The key idea: the nurse's question does half the work.** Lip reading alone is hard, but after "Where does it hurt?" only a few answers make sense. Ankahi multiplies *what the lips looked like* by *what answers the question* (`src/lib/ranking.ts`).
-- It speaks without asking only when the lips' own first choice is also the combined first choice, above 0.85 and ahead by 0.2, the segment is close to a taught phrase, and the answer is not a bare yes or no. Otherwise the patient confirms with a blink or tap.
-- The question can raise an answer but never lower an urgent one: if the lips point to "I can't breathe", it is offered first whatever was asked, and the nurse is alerted at once.
+**Step by step:**
+1. **The nurse asks** in any of 11 languages, code-mixed is fine ("Dard kahan ho raha hai?"). She can:
+   - hold "Hold to ask out loud" on her phone or on the bedside screen;
+   - type, or dictate with Wispr Flow;
+   - tap a **quick question** ("How bad is the pain?", "Where does it hurt?", "Who should I call?"…). Quick questions work offline.
+2. **The question is shown and said at the bedside in the patient's language,** and the likely answers move to the top. "Where does it hurt?" brings up head, throat and chest; "How bad is the pain?" brings up a little, quite a lot and very bad.
+3. **The patient answers** with silent lips, a whisper, a blink or a tap. Ankahi reads the lips only during a **20-second answer window** after a question (or after the patient raises their eyebrows), so chatting near the bed never makes it speak.
+4. **If the reading is clear and agrees with the question,** Ankahi says it at once. Otherwise it shows the top three answers as cards; a long blink or a tap picks one, or the patient can mouth it again.
+5. **Ankahi speaks the answer** in the nurse's language, in the patient's own voice if one was made: mouthed in Hindi, heard in Tamil.
+6. **The nurse's phone gets every answer.** Each answer is marked either "confirmed by the patient" or "read from the lips, not confirmed", with how sure the reading was.
+7. **Urgent answers alarm the phone at once,** even before the patient confirms them. They repeat every 15 seconds until someone taps **I'm on it**, and the patient then hears "help is coming".
+8. **The nurse replies out loud** ("Hold to reply out loud"), or taps a quick reply ("Coming now", "In 2 minutes", "Calling the doctor", "Got it", "Say it again"). The reply is spoken at the bedside in the patient's language.
 
-## 4. Run it in one command (no keys needed)
+**More behaviour, with the exact values from the code:**
+
+| Behaviour | Value | Code |
+|---|---|---|
+| Lips are read only in the answer window | 20 s after a question or a patient call | `ANSWER_WINDOW_MS`, `Patient.tsx` |
+| Patient starts the conversation | eyebrows raised (`browInnerUp` > 0.55) for 1 s while idle | `BROW_UP`, `BROW_HOLD_MS` |
+| A blink that selects | eyes closed for ≥ 0.5 s (normal blinks are shorter) | `BLINK.longMs`, `blink.ts` |
+| "That was wrong" (undo) | two long blinks within 2 s, within 10 s of an answer; the nurse's phone is told and the next best answers are offered | `UNDO_WINDOW_MS`, `BLINK.doubleWindowMs` |
+| Scanning the cards | each card lights for 2 s, for up to 3 rounds | `SCAN_MS`, `SCAN_ROUNDS` |
+| Twitches ignored | under 0.2 s of lip movement | `TUNING.minMotionMs`, `lips.ts` |
+| Face lost | after 3 s: "Face not visible. Move the screen or add light." | `NO_FACE_MS` |
+| Urgent alert unanswered | after 60 s the bedside itself sounds and asks anyone nearby to call a nurse | `ESCALATE_MS` |
+| Phone alerts repeat | every 15 s until "I'm on it" | `REPEAT_MS`, `Nurse.tsx` |
+| Whisper box (Wispr Flow) | spoken 1.2 s after typing pauses | `WHISPER_PAUSE_MS` |
+| The screen stays on | Screen Wake Lock while the bedside is open | `wakelock.ts` |
+
+**The 44 answers**, in six groups (`public/phrases.json`):
+
+| Group | Answers |
+|---|---|
+| **Urgent** (5, alert at once) | I can't breathe · The pain is very bad · My chest hurts · I am bleeding · Something is wrong with my tube |
+| **Needs** (16) | I need water · I am in pain · I need suction · I need the bathroom · Please turn me over · I feel cold · I feel hot · Raise the bed · I want to sleep · I am hungry · I need my medicine · Please turn on the fan · Please clean me · My mouth is dry · I can't swallow my saliva · I need to pass urine |
+| **Where it hurts** (8) | In my head · throat · chest · stomach · back · hand · leg · neck |
+| **People** (3) | Help! Call the nurse · Call my family · Call the doctor |
+| **Feelings** (5) | I am scared · I am okay · Thank you · I feel like vomiting · Will my voice come back? |
+| **Answers** (7) | Yes · No · I don't know · Please say that again · Stop, that is enough · A little pain · Quite a lot of pain |
+
+Four calls ("Help! Call the nurse", "Call the doctor", "I need suction", "I can't swallow my saliva") alert the phone one level below urgent. Anything outside the 44 can be whispered or typed (Wispr Flow), and is translated.
+
+## 4. Try it yourself in three minutes
+
+**On the live site, in Chrome:** https://ankahi-voice.vercel.app
+
+1. **Try it with your own face (20 s).**
+   - On the start screen, press **Try it with your own face**.
+   - Mouth the three answers it shows, silently, twice each ("Paani", "Dard", "Dhanyavaad" when the patient's language is Hindi).
+   - The bedside opens, reading **only your lips**: mouth one of the three and Ankahi says it out loud in the nurse's language.
+   - **End the try** goes back to the patient's lips. Your takes are kept apart from the patient's, so a visitor never spoils the patient's examples.
+2. **Be the nurse.** Open the nurse panel in a second tab, or on your phone: **Pair the nurse's phone** on the bedside screen, then scan the QR code.
+   - Hold **Hold to ask out loud** and ask in any language: the bedside shows the question and says it in the patient's language.
+   - Answer by tapping a card, or by mouthing it.
+3. **Make it urgent.** Tap or mouth "I can't breathe".
+   - The phone alarms and vibrates (Android) until you tap **I'm on it**.
+   - The bedside then says "help is coming" in the patient's language.
+4. **Open the hood.** The **Inside** tab → **Run the live checks**: server and keys, camera and microphone, the lip model, an encrypted relay round trip, a translation, and a spoken round trip. Each check shows its result and timing.
+
+**When something goes wrong, there is a way through:**
+- **Three cards instead of speech?** That's the safety design: when Ankahi isn't sure, the patient confirms with a blink or tap.
+- **Not reading your lips?** Face the camera with light on your face, 50–70 cm away, and mouth slowly.
+- **No speech recognition?** Type the question, or tap a quick question (these work offline).
+- **Phone silent?** The nurse tab on the same laptop needs no network at all.
+
+## 5. Architecture
+
+**Three pieces:**
+- **The browser does almost everything:**
+  - face tracking (MediaPipe, WebAssembly);
+  - our lip features, segmenter, encoder and template matching, in plain TypeScript;
+  - blink and eyebrow detection, whisper detection, the question ranker and the safety rules;
+  - end-to-end encryption, and the offline cache.
+- **A small Express API** holds the Sarvam and Claude keys server-side. The same code runs as one Vercel function (`api/index.ts`) or as the Docker server (`server/index.ts`).
+- **An ntfy relay** (open source) carries encrypted messages to the nurse's phone. It only ever sees ciphertext.
+
+```mermaid
+flowchart TB
+    subgraph Browser["Bedside browser (laptop / tablet)"]
+      CAM[Camera] --> MP["MediaPipe Face Landmarker<br/>(WASM, on device)"]
+      MP --> FEAT["110 features per frame<br/>lipfeat.ts"]
+      FEAT --> SEG["Segmenter<br/>lips.ts"]
+      SEG --> READ["Encoder + DTW, fused<br/>lipencoder.ts · lipreader.ts"]
+      MP --> BLINK["Blinks, eyebrows<br/>blink.ts"]
+      MIC[Microphone] --> VAD["Whisper detection<br/>vad.ts"]
+      READ --> DECIDE["Lips × question,<br/>safety rules<br/>ranking.ts"]
+      DECIDE --> SPEAK["Speak: cache → own voice →<br/>stock voice → browser voice<br/>speech.ts"]
+      IDB[("IndexedDB:<br/>examples, audio")] --- READ
+      SW["Service worker:<br/>offline app + models"]
+    end
+    subgraph API["Express API (Vercel bom1 or Docker)"]
+      STT["/api/stt"]
+      TTS["/api/tts (+ voice check)"]
+      VOICE["/api/voice"]
+      TR["/api/translate"]
+      RANK["/api/rank"]
+    end
+    subgraph Ext["Third parties"]
+      SARVAM["Sarvam AI<br/>saarika · bulbul · mayura · voice cloning"]
+      CLAUDE["Claude (optional)"]
+      NTFY["ntfy relay<br/>(sees ciphertext only)"]
+    end
+    VAD --> STT
+    SPEAK --> TTS
+    STT --> SARVAM
+    TTS --> SARVAM
+    VOICE --> SARVAM
+    TR --> SARVAM
+    TR -.-> CLAUDE
+    RANK -.-> CLAUDE
+    DECIDE <-->|"AES-GCM"| NTFY
+    NTFY <-->|"AES-GCM"| PHONE["Nurse's phone<br/>#/nurse"]
+```
+
+**What runs where:**
+
+| Runs on the device | Runs on our server | Third-party APIs |
+|---|---|---|
+| Face tracking, lip features, segmenter, encoder, template matching, fusion, safety rules, blinks, eyebrows, whisper detection, question ranker, phrase matching, encryption, examples and audio cache | Key-holding proxy, origin check, rate limits, the cloned-voice check (transcribe back, compare), the rule that a cloned voice only says the phrase bank | Sarvam (speech-to-text, voices, translation, voice cloning), Claude (optional, off on the live site), ntfy (relay) |
+
+**One silent answer, from camera to the nurse's phone:**
+
+```mermaid
+sequenceDiagram
+    participant Nurse as Nurse's phone
+    participant Relay as ntfy relay
+    participant Bed as Bedside browser
+    participant API as Ankahi API
+    participant Sarvam
+    Nurse->>API: hold-to-ask audio (16 kHz WAV)
+    API->>Sarvam: speech-to-text (saarika:v2.5)
+    Sarvam-->>API: Paani chahiye?
+    API-->>Nurse: transcript
+    Nurse->>Relay: question (AES-GCM)
+    Relay->>Bed: question (AES-GCM)
+    Bed->>Bed: rank answers for the question, open the 20 s answer window
+    Bed->>Bed: camera → MediaPipe → features → segment → encoder + DTW → × question
+    Bed->>Bed: clear and agreeing, so speak (otherwise show three cards)
+    Bed->>Bed: play the cached own-voice audio (verified when it was prepared)
+    Bed->>Relay: answer, confirmed or not, and confidence (AES-GCM)
+    Relay->>Nurse: answer (if urgent, an alarm until someone taps I am on it)
+```
+
+**The stack:**
+- **Frontend:** React 19, TypeScript and Vite.
+- **Backend:** Express 5 on Node 22.
+- **Libraries:** MediaPipe Tasks Vision, idb-keyval, qrcode-generator and lucide-react.
+- **Training:** PyTorch on a CPU. Browser inference runs with no ML runtime: the encoder is about 200 lines of TypeScript (`src/lib/lipencoder.ts`).
+
+## 6. The lip-reading engine
+
+This is the part no API offers: reading silently mouthed answers, in any language, for one specific person. Everything in this section is our own code, and it runs in the browser.
+
+### 6.1 Features: 110 numbers per video frame
+
+Computed identically in the browser (`src/lib/lipfeat.ts`) and in training (`ml/lipfeat.py`); `npm run check:feat` compares them on a fixture (max difference 2.4 × 10⁻⁷).
+
+- **43 landmarks** from MediaPipe Face Landmarker: 20 on the outer lip, 20 on the inner lip, 3 on the chin.
+- **An eye-aligned frame.** The landmarks are re-expressed relative to the eyes:
+  - the origin is the midpoint between the outer eye corners (landmarks 33 and 263);
+  - the x axis runs along the eye line, and the unit is the distance between the eyes.
+
+  Head roll, position in the frame and distance from the camera drop out. That's 86 coordinates.
+- **24 mouth blendshapes** from MediaPipe (`jawOpen` plus 23 `mouth*` shapes).
+- **Per segment** (one mouthed answer), the frames are prepared like this:
+  1. resampled to 24 frames;
+  2. the segment's mean lip shape is subtracted, which removes the speaker's resting mouth shape;
+  3. the result is standardised with the training mean and standard deviation;
+  4. frame-to-frame differences are appended. The encoder's input is 24 × 220.
+
+### 6.2 The segmenter: finding where a mouthed answer starts and ends
+
+A live camera never says "the phrase starts now". `src/lib/lips.ts` (`Segmenter`) decides from the lip motion itself. The motion is the mean absolute change of the 86 coordinates per frame, the same measure as `ml/lipdata.py`.
+
+| Rule | Value | Why |
+|---|---|---|
+| "Moving" | motion > 0.0035 | Calibrated on GRID: median motion is 0.0013 in silences and 0.0048 in speech |
+| Armed | the face has been still for 0.3 s | After stillness, the next movement can start a segment. Talking that never pauses never arms it |
+| Start | 3 moving frames; holds shorter than 0.15 s don't reset the count | People hold a lip shape as they start a word |
+| End | 0.55 s of stillness | Long enough to bridge a pause inside a phrase |
+| Too short | under 0.2 s of movement, or under 6 frames | 99% of deliberate single words in MIRACL-VC1 move the lips for at least 0.267 s |
+| Too long | 4 s | |
+| Trim | the movement plus 2 still frames each side | The same as the taught examples (`Record.tsx`) and training (`trim_still`) |
+
+**Replay check.** `ml/replay_segmenter.py` replays held-out CREMA-D takes through a port of this logic and reads the first segment with the fused reader, as the bedside would. Each take is padded with 2 s of stillness before and 3 s after, plus tracker jitter. On 756 takes from 21 unseen actors (angry, disgusted and fearful deliveries):
+
+| Start rule | At 30 fps: segment found / first segment read right | At 15 fps |
+|---|---|---|
+| **Ankahi's rule (armed + hold-tolerant)** | **98.4% / 85.7%** | **100% / 85.4%** |
+| Hold-tolerant only | 84.8% / 73.0% | 85.8% / 73.1% |
+| The earlier rule | 72.0% / 62.7% | 68.5% / 58.6% |
+
+That replay is how the start rule was chosen.
+
+### 6.3 The encoder: a lip signature we trained ourselves
+
+`ml/train_encoder.py` (PyTorch) produces the model; `src/lib/lipencoder.ts` runs it in the browser.
+
+- **Architecture:**
+  - three 1-D temporal convolutions (220→128, kernel 5; 128→128, kernel 5; 128→128, kernel 3), each with BatchNorm and ReLU, and dropout 0.15 after the first two;
+  - mean and max pooling over time (256 numbers);
+  - a linear layer to a **128-number signature**, L2-normalised.
+- **Size:** **305,152 parameters** (BatchNorm folded into the convolutions at export). That's `public/model/lipenc.bin`, 1.2 MB of float32.
+- **Loss:** CosFace, a cosine-margin softmax (s = 20, m = 0.3). Signatures of the same phrase cluster together, whoever says it.
+- **Training data:** 41,551 segments in 216 classes, from 90 speakers (details in [§13](#13-data-what-we-trained-on-what-we-tested-on-what-we-fixed)).
+  - **GRID:** single words and word pairs, cut with the official word timings.
+  - **CREMA-D:** 12 sentences, in several emotions.
+- **Optimisation:**
+  - 4,000 steps of class-balanced batches (192);
+  - AdamW (learning rate 2 × 10⁻³, weight decay 10⁻³), one-cycle schedule;
+  - about 15 minutes on a laptop CPU.
+- **Augmentation:**
+  - random segment boundaries, up to 15% off each end;
+  - rotation ±4° and scale ±6%;
+  - blendshape gain ×0.85–1.15;
+  - Gaussian noise (σ 0.03).
+- **The browser equals PyTorch.** `npm run check:enc` runs the TypeScript encoder on a fixture saved at export and compares it with PyTorch: maximum difference **2.9 × 10⁻⁶**.
+
+### 6.4 Template matching (DTW)
+
+Dynamic time warping aligns the new segment frame by frame with each taught example. It uses the same standardised features, a Sakoe–Chiba band of 10 frames, and a length-normalised cost. A phrase's distance is the mean of its **3 closest** examples, and the probabilities are softmax(−(d − min) / (0.1 × median d)). DTW is very precise when the patient repeats an answer the way they taught it.
+
+### 6.5 Fusion, and knowing when it isn't sure
+
+- **Encoder probabilities:**
+  - Each answer has a prototype: the mean signature of its examples, with the patient's own examples counting double.
+  - Probability = softmax(cosine to each prototype / 0.06).
+- **Fused probability:** **0.5 × encoder + 0.5 × DTW** (`src/lib/lipreader.ts`).
+  - The two make different mistakes. When one is unsure its probabilities are flat, and the other decides.
+  - The 50/50 weight was fixed before this model was tested. On the first model, a sweep of 90 alternatives (weights, temperatures, product instead of average) found none more than half a point better.
+- **Equivalence check:** `npm run check:fused` compares the browser's fused probabilities with Python's on real held-out clips. Maximum difference 9.2 × 10⁻⁷; the same first guess on 10/10.
+- **"Unsure" threshold.** If the best cosine to any taught answer is **below 0.65**, the segment probably isn't a taught answer. It's then offered as cards, never spoken. The threshold was calibrated on MIRACL-VC1, with taught answers against untaught ones, from the same people:
+
+  | Threshold | Taught answers accepted | Untaught answers rejected |
+  |---|---|---|
+  | 0.55 | 95.1% | 68.4% |
+  | 0.60 | 89.1% | 81.1% |
+  | **0.65 (used)** | **81.6%** | **92.7%** |
+  | 0.70 | 69.8% | 96.9% |
+
+### 6.6 Learning each patient, and keeping on learning
+
+- **Teach in 60 seconds** (`#/record`):
+  - the patient mouths 6 key answers (yes, no, water, pain, call the nurse, I can't breathe), 3 silent takes each;
+  - any other answer can be taught too, with 3–5 takes;
+  - takes are 2.5 s each, after a countdown;
+  - **Test accuracy** then quizzes the patient on 10 random taught answers and shows the top three for each.
+- **Learning from every confirmed answer** (new in the finale build):
+  1. When a reading is unsure, the bedside shows cards.
+  2. The patient picks the right one: a long blink, a tap, or a group under "Something else".
+  3. That silent take is saved as one more example of that answer, for that person, on the device. The next reading uses it.
+
+  The rules (`withLearned` in `src/lib/people.ts`):
+  - at most **4 learned examples per answer and person**, and the oldest drops out, so one wrong pick soon fades;
+  - only a take read within the last minute is ever labelled;
+  - taught examples and other people's examples are never touched;
+  - learned examples never count as "taught" when choosing whose examples to read with.
+
+  The bedside shows "learned from N confirmed answers". `scripts/e2e-learn.mjs` checks this end to end, locally and on the live site.
+- **Whose lips.**
+  - One device can hold several people's examples: the patient's, or a visitor's from the 20-second try.
+  - Reading one face against another person's examples costs accuracy, so the bedside reads **one person at a time** (`examplesFor`).
+  - A guest's examples never stand in for the patient's.
+- **Why this approach suits Indian languages.** The encoder learns what lip movement looks like, not English words. The patient's own examples carry the language, so the answers can be in Hindi, Tamil, Bengali or a mix.
+
+### 6.7 Cold start
+
+Before anything has been taught, a small CNN on grey mouth crops can offer hints, never spoken without confirmation, for 12 of its words. It was trained on the Sindhi Lip Reading Dataset (SLRD, CC BY 4.0: 30 speakers, 15 laryngectomy-relevant words).
+
+On 4 unseen speakers it gets 21% first guess and 46% top three (chance: 7% and 20%). On SLRD's one real laryngectomy patient: 3 of 15 first guess, 9 of 15 top three (`ml/metrics.json`). It steps aside as soon as anything is taught.
+
+## 7. Understanding the nurse's question
+
+**The key idea: the nurse's question does half the work.** Lip reading alone is hard, but after "Where does it hurt?" only a few answers make sense.
+
+**The on-device ranker** (`keywordRanking`, `src/lib/ranking.ts`) needs no network. It understands romanised Hindi and Tamil, English, and native script, code-mixed:
+
+| Question type | Example | Effect |
+|---|---|---|
+| Where / which body part | "Dard kahan hai?", "எங்கே வலி?" | Body answers ×10 |
+| Who | "Kisko bulaun?" | People ×10 |
+| How do you feel | "Kaisa lag raha hai?" | Feelings ×10 |
+| A need | "Kya chahiye?", "Need anything?" | Needs ×10 |
+| A named item | "Paani chahiye?", "Doctor ko bulaun?" | That item ×40; **yes and no weigh the same as the item**, so the lips decide, never a leading question |
+| Pain level | "Dard kitna hai?" | The three levels get equal weight, so the question never pushes towards "severe" or "mild" |
+
+Questions in the other eight languages are first translated to English (Sarvam). If `ANTHROPIC_API_KEY` is set, Claude can rank free-form questions (3-second timeout, no retries). The key is not set on the live site.
+
+**Fusion with the lips:** final = lips × question, over the answers the lips scored.
+
+**When Ankahi speaks by itself** (`mayAutoSpeak`), only when all of these hold:
+1. the lips alone and lips × question agree on the same first answer;
+2. that answer is above **0.85** and ahead of the next by **0.2**;
+3. the segment is close to a taught answer (cosine ≥ 0.65);
+4. the answer is not a bare "yes" or "no" (those are always confirmed).
+
+Otherwise the top three are shown as cards, and the patient confirms.
+
+## 8. Safety by design
+
+Each rule lives in code and has a self-test in `scripts/selftest.ts` (`npm run selftest`).
+
+| # | Rule | How it works | Code |
+|---|---|---|---|
+| 1 | **The question can never lower an urgent answer** | In fusion, an urgent answer is multiplied by the question's *top* weight, not its own. "An emergency is, by definition, the answer nobody asked for." | `fuse` |
+| 2 | **Urgent alerts go out before confirmation** | If an urgent answer is in the lips' top two, or above 25%, it's offered first and the nurse is alerted at once. If the patient then picks something else, the alert is withdrawn on the phone. | `urgentFromLips` |
+| 3 | **Nothing is spoken unasked unless lips and question agree and it's clear** | The four conditions in [§7](#7-understanding-the-nurses-question) | `mayAutoSpeak` |
+| 4 | **Never a bare "yes" or "no" without confirmation** | They always go to cards | `mayAutoSpeak` |
+| 5 | **Alerts repeat until someone answers** | Every 15 s on the phone until "I'm on it"; after 60 s the bedside itself sounds | `Nurse.tsx`, `Patient.tsx` |
+| 6 | **Free text about breathing, chest pain, bleeding or help is urgent** | Whispers and typed text are screened in 11 languages ("saans nahi aa rahi", "chest pain", "khoon"…) | `soundsUrgent` |
+| 7 | **The patient's own voice never says the wrong words** | Every take is transcribed back and must keep every "not" ([§9](#9-the-patients-own-voice)) | `server/routes/speech.ts` |
+| 8 | **The cloned voice can only say Ankahi's own phrases** | The server checks the text against the phrase bank; anything else is said in a stock voice | `CLONE_OK` |
+| 9 | **Undo** | Two long blinks within 10 s of an answer: the phone is told "that was wrong" | `Patient.tsx` |
+| 10 | **Quiet by default** | Lips are read only in the answer window | `ANSWER_WINDOW_MS` |
+
+## 9. The patient's own voice
+
+Voice and message banking before a laryngectomy is recommended practice (Royal College of Speech and Language Therapists), and patients describe their voice as their identity. On **Setup → The patient's own voice** (`src/components/OwnVoice.tsx`):
+
+1. **The clip.** Record 15 seconds (a paragraph to read is shown, in the patient's language) or upload an old voice note.
+2. **Consent.** The patient's own consent (a nod or a long blink is enough), with the nurse as witness; the family decides only if the patient cannot. The server refuses to create a voice without `consent=yes`.
+3. **Create the voice.** Sarvam instant voice cloning returns a voice that can speak any of its languages: a Hindi recording answers the Tamil nurse.
+4. **Prepare all answers in this voice.** Every answer is rendered in the nurse's language, and every take is **transcribed back** with speech recognition (`verifiedClone`):
+   - a take passes only with **at most 15% wrong characters** and **every negation kept** (नहीं, nahi, not, can't, இல்லை… in all 11 languages);
+   - "I can't breathe" must never become "I can breathe";
+   - a failing take is regenerated, up to 3 times; if none passes, a stock voice says that answer instead;
+   - the audio is cached on the device, for instant, offline playback.
+5. **Delete this voice** removes it from Sarvam and its answers from the device. If Sarvam can't be reached, the app says so and keeps the voice listed, so nothing is silently left behind.
+
+**Tested with real Sarvam calls** (`scripts/e2e-voice.mjs`), with the strict check: 43 of 44 answers passed in the cloned voice on the first run (the other was said in the stock voice), and 44 of 44 on the second. That's 87 of 88.
+
+**Order of voices for any answer** (`src/lib/speech.ts`):
+1. cached audio;
+2. the patient's own voice (only for phrase-bank answers, verified);
+3. a stock Indian voice (Sarvam `bulbul:v3`, falling back to `bulbul:v4-flash` if that model fails);
+4. the browser's own speech synthesis.
+
+The nurse's replies are always said in a stock voice of the other gender, so they never sound like the patient.
+
+## 10. The nurse's phone, and the ward
+
+**Pairing.**
+- **Pair the nurse's phone** on the bedside shows a QR code and a link.
+- The link carries a random **128-bit room ID** and a **256-bit key**, after the `#`. That part of a URL is never sent to any server.
+- The bed's name ("Bed 4 · Raju", set on Setup) travels with the link and with every message.
+
+**Encryption and transport** (`src/lib/channel.ts`):
+- Every message is **AES-GCM** encrypted in the browser (Web Crypto, a fresh 96-bit IV per message).
+- It goes through an open-source **ntfy** relay under a random topic name. The relay only ever sees ciphertext.
+- A hospital can run its own ntfy server (`VITE_ANKAHI_RELAY`).
+- Tabs in the same browser use `BroadcastChannel`, with no network at all.
+
+**Reliability.** These rules came from a real failure we found and fixed: a question sent while the bedside was reconnecting used to be lost.
+- **Catch-up:** every subscription asks the relay for the last 30 s, and polls once when it opens.
+- **Reconnect:** with backoff up to 15 s; the status shows an error after 3 failures in a row.
+- **No duplicates:** every message has a unique id, and the last 300 ids seen are kept across reloads (sessionStorage).
+
+**On the phone** (`#/nurse`):
+- **Urgent answers and patient calls** vibrate the phone and chime, with the bed's name.
+  - Android only: iPhones don't let web pages vibrate.
+  - They stay at the top, most serious first, and sound again every 15 s until someone taps **I'm on it**.
+- **Latest answer** shows how each answer was given: confirmed by the patient (tap, blinks, whisper), or read from the lips and not confirmed, with the confidence.
+- **Hold to ask out loud** and **Hold to reply out loud**: transcribed, translated if needed, and said at the bedside.
+- **Quick questions** ("How bad is the pain?", the answer groups) work offline.
+- **Quick replies:** "Coming now", "In 2 minutes", "Calling the doctor", "Got it", "Say it again". Each is prepared in all 11 languages.
+- **A ward on one phone.**
+  - Scan each bed's QR code. Every bed is its own encrypted room with its own key.
+  - The phone keeps one connection per bed and shows a bed bar.
+  - Questions and replies go to the bed you pick, and the conversation is grouped by bed.
+
+**Tested end to end** (`scripts/e2e-relay.mjs`, 12 steps, three separate browser profiles: two bedsides and one phone, through the public relay). The test covers:
+- pairing;
+- a question from the phone;
+- the answer, in Tamil, on the phone;
+- the nurse's reply in Hindi at the bedside;
+- a second bed;
+- a question to that bed only;
+- **a question sent while that bed was reconnecting** (the relay was held back for 4 s);
+- an urgent alert, "I'm on it" and "help is coming";
+- an acknowledged alert that stays acknowledged after the phone reloads.
+
+**12/12, locally and on the live site.**
+
+## 11. Eleven languages
+
+- **Languages:** English, Hindi, Tamil, Malayalam, Telugu, Kannada, Bengali, Marathi, Gujarati, Punjabi and Odia, for the patient and the nurse, in **any pair**.
+- **Where the text comes from:**
+  - **Hindi, Tamil and English** are written by us.
+  - **The other eight** come from Sarvam translation, made at build time (`scripts/build-i18n.py`), so they ship with the app and work offline.
+- **We checked every machine translation** by translating it back to English, then corrected **115 of the 464** by hand. For example:
+  - "back" (the body part) had become "behind me";
+  - "call the doctor" had become "phone the doctor";
+  - the pain levels were blurred together.
+- **A self-test checks every patient-facing text is in its own script.** No Latin fallback, and no letters from another Indian script; machine translation did that twice.
+- **484 whisper-matching checks** confirm that each of the 44 answers, written in each of the 11 languages, matches back to itself.
+- **Not yet done:** native speakers have not yet reviewed the eight machine-translated languages ([§16](#16-limitations-stated-plainly)).
+
+## 12. Offline first, and a fallback for everything
+
+After one visit, the service worker (`public/sw.js`) serves the app, the face model, both lip models and the phrase bank from cache. Lip reading, blinks, eyebrows, the phrase bank, quick questions, cached voices and the same-browser nurse tab all work with **no internet**.
+
+| If this fails | Ankahi does this |
+|---|---|
+| **No API keys at all** (a fresh clone) | The app starts and works. The browser's voice speaks; questions are typed or tapped; lips, blinks, ranking and safety rules all run on the device |
+| **Sarvam speech-to-text** | The nurse types or taps a quick question; the patient's whisper box takes Wispr Flow typing |
+| **Sarvam voices** | Cached audio → `bulbul:v4-flash` → the browser's speech synthesis |
+| **The cloned voice fails its check** | A stock voice says that answer; never the wrong words in the patient's voice |
+| **Translation** | Claude first if configured, then Sarvam; if both fail, a typed reply is shown and said as typed, and a whisper is said as whispered |
+| **Claude** (optional) | The on-device ranker; if it can't understand the question, the default order, urgent answers first |
+| **The relay** | Catch-up and reconnect; the same-browser nurse tab needs no network; an unanswered urgent alert sounds at the bedside after a minute |
+| **The lip reader is unsure** | Three cards for a long blink or a tap |
+| **The face is lost** | "Face not visible" after 3 s; blinks and taps still work |
+| **The camera or microphone is blocked** | A help screen (`#/permissions`) shows how to allow them; everything else keeps working |
+| **The encoder model can't load** | Template matching (DTW) alone |
+
+## 13. Data: what we trained on, what we tested on, what we fixed
+
+**Training data** (full-face video, multi-speaker, licensed):
+
+| Dataset | Licence | People | Used for |
+|---|---|---|---|
+| **GRID audio-visual corpus** (Cooke et al. 2006) | CC BY 4.0 | 24 speakers: **20 for training, 4 held out** | Single words and word pairs, cut with the official word timings. 200 videos per speaker: the first 100 in each archive plus 100 spread over the other sentence types, so all 51 words appear |
+| **CREMA-D** (Cao et al. 2014) | ODbL 1.0 + DbCL 1.0 | 91 actors: **70 for training, 21 held out** | 12 fixed sentences, several emotions |
+| **MIRACL-VC1** (Rekik et al. 2014) | Research use | 15 speakers | **Testing only, never trained on.** 10 words and 10 phrases, 10 repetitions each |
+
+**What we fixed in the data:**
+- **GRID's speaker mix-up.** In the public Zenodo copy, 13 of the 24 speakers' video archives and word-timing folders carry different speaker numbers:
+  - s5/s6, s14/s15, s18/s19 and s22/s23 are swapped;
+  - s10–s13 are rotated;
+  - the s20 videos match the s21 timings.
+
+  Every GRID speaker has their own random set of 1,000 sentences, so `grid_alignment_owner` (`ml/lipdata.py`) pairs each archive with the timing folder whose sentence ids match. Before this fix, those speakers produced no training segments at all.
+- **GRID's alphabetical archives.** The first 100 videos of every archive are all "bin …" sentences, covering 46 of the 51 words. We fetch 100 more, spread over the other sentence types, with HTTP range requests into the remote zip (`ml/fetch_grid_partial.py`).
+- **115 of 464 translations** corrected by hand ([§11](#11-eleven-languages)).
+
+**Why there's no Hindi in training.**
+- The encoder needs **full-face** video, because its features are aligned to the eyes.
+- It also needs a licence that allows a product.
+
+We searched Zenodo, Figshare, Hugging Face, Mendeley Data and the papers (December 2026):
+
+| Dataset | Language | What we found |
+|---|---|---|
+| LRW, LRS2 (BBC) | English | Non-commercial research only, under an agreement with the BBC |
+| LRS3 (TED) | English | Non-commercial (CC BY-NC-ND) |
+| vVISWa | Hindi, Marathi, English (10 speakers) | Not publicly downloadable |
+| MARC (Zero-AVSR, 2025) | 82 languages, Hindi included | Assembled from LRS3, MuAViC, VoxCeleb2 and AVSpeech, under their licences |
+| LipBengal | Bengali (150 speakers) | 62 GB, behind a sign-up |
+| ID-LR | Indonesian (230 words) | CC BY 4.0, but the archive is password-protected (we checked) |
+| LRRo | Romanian | CC BY 4.0, but only 64 × 64 mouth crops (we downloaded it) |
+| SLRD | Sindhi | Mouth crops only; used for the cold-start model |
+| Kannada set (Mendeley, 2026), LRW-B (Bangla) | Kannada, Bangla | CC BY 4.0; possible test sets. Downloads need a browser by hand |
+
+**What this means:**
+- There's no Hindi lip-reading data we could download and use.
+- So the language comes from each patient: three silent takes per answer, plus every answer they confirm.
+- A consented silent-lip dataset in Hindi and Tamil, stored as landmark numbers and never video, is our pilot's job.
+- To test any new language, `ml/extract_tree.py` extracts features from any speaker/class video collection, and `ml/eval_language.py` scores the encoder on it with the same protocol as training. Checked: it reproduces our MIRACL-VC1 numbers.
+
+## 14. Honest accuracy
+
+**Protocol.** Every number is on **people never used in training** (`ml/encoder_metrics.json`, written by `ml/train_encoder.py`). The encoder, DTW and the fused reader are scored on **identical** query tasks (up to 400 per condition).
+- **"Same person enrolled"** is the bedside situation: the patient teaches k takes of each answer, and their other takes are read.
+- **CREMA-D and GRID rows test new speakers** saying sentences and words that were also in the training vocabulary, spoken by other people.
+- **MIRACL-VC1 tests new speakers and new phrases.** That matches a patient's own answers.
+
+| Test | Examples per answer | **Ankahi (fused)**: first guess / top three | Encoder only | Template matching (DTW) only |
+|---|---|---|---|---|
+| MIRACL-VC1, **unseen phrases**, same person | 1 | 81% / 94% | 74% / 88% | 73% / 91% |
+| MIRACL-VC1, **unseen phrases**, same person | **3** | **91% / 99%** | 88% / 98% | 84% / 96% |
+| MIRACL-VC1, **unseen phrases**, same person | 5 | 92% / 99% | 89% / 98% | 90% / 99% |
+| MIRACL-VC1, **unseen words**, same person | 3 | 91% / 99% | 90% / 98% | 82% / 95% |
+| MIRACL-VC1 phrases, **other people's examples only** | 3 | 51% / 83% | 49% / 77% | 36% / 71% |
+| CREMA-D, 12 sentences, 21 unseen actors, same person (different emotions) | 3 | 86% / 95% | 86% / 95% | 28% / 52% |
+| GRID, 51 words, 4 unseen speakers, same person | 3 | 68% / 84% | 67% / 84% | 47% / 66% |
+
+**How to read this:**
+- **Learning the person matters most.** With the same person's examples, out of 10 answers: 91%. With only other people's: 51%. That's why Ankahi learns each patient, and why SRAVI's one-model-for-all approach struggled.
+- **Fusion helps on new phrases.** The fused reader beats both methods alone on MIRACL-VC1. Where DTW is weak (CREMA-D, when the examples were in a different emotion), fusion equals the encoder rather than beating it.
+- **More answers is harder.** With 51 GRID words to choose from, it's 68% first guess. The question narrows the choices in practice ([§7](#7-understanding-the-nurses-question)).
+
+**Live, in a real browser** (`npm run e2e`):
+- **Setup:** held-out CREMA-D actors' videos play through a fake camera in Microsoft Edge. The app's own code does everything else: MediaPipe, features, segmenter, the fused reader and the fusion with the question.
+- **Examples and queries:** each actor's other recordings are the examples; their angry take of each sentence is the query.
+- **Result:** **34 of 36** sentences read right first time, and **35 of 36** in the top three (3 actors × 12).
+- **Re-checked after the safety and learning changes:** on one actor, 11 of 12 first time and 12 of 12 in the top three.
+
+**For reference, not comparison:** SRAVI reported 75% first guess and 86% top three on 14 ICU tracheostomy patients, then 21.8% and 34.6% in a 31-patient study. Those are real patients; ours are lab video.
+
+## 15. Inside Ankahi: the screen that opens the hood
+
+`#/inside` (`src/screens/Inside.tsx`) is there for mentors and judges. 
+![Inside Ankahi after pressing "Run the live checks": all six checks pass, with their timings](docs/img/readme-inside.jpg)
+
+*Above: the local build. The relay round trip took 1.2 s, "Paani chahiye?" was translated into Tamil in 1.8 s, and the spoken round trip came back a 100% match.*
+
+The screen shows:
+
+- **Run the live checks.** Six checks, each with its timing:
+  1. the server and which keys are set;
+  2. camera and microphone;
+  3. the lip model, and whose examples are loaded;
+  4. **an encrypted relay round trip**: a random token through a fresh topic and back;
+  5. **a translation** ("Paani chahiye?" into the nurse's language);
+  6. **a spoken round trip**: our voice says "मुझे पानी चाहिए", the audio is decoded, resampled to 16 kHz and sent to speech recognition, and the transcript is compared with the original.
+- **What we built, and what we call.** For each layer: what's ours, the API or library used, and what happens if it fails.
+- **How one silent answer is decided:** face → segment → read → fuse → decide → speak → learn.
+- **Measured, not claimed:** the evidence numbers above.
+- **The data, and why not Hindi (yet).**
+
+## 16. Limitations, stated plainly
+
+- **No clinical study yet.** Every accuracy number is from healthy speakers on video, speaking aloud. Patients mouth silently, and models trained on voiced speech lose accuracy on silent speech (Petridis et al., ICASSP 2018). That's why each patient's own examples are recorded silently.
+- **No Hindi training data** ([§13](#13-data-what-we-trained-on-what-we-tested-on-what-we-fixed)). Each patient's examples carry their language. We haven't yet measured accuracy on silent Hindi from many people.
+- **Some patients are harder:** weak patients, poor light, oxygen masks and facial swelling. Patients with a tube in the mouth answer with blinks.
+- **The live browser test** uses held-out actors, but its 12 sentences also occur in training, spoken by other people. MIRACL-VC1 is the measure for new phrases.
+- **Eight languages are machine-translated.** They are back-checked and hand-corrected, but not yet reviewed by native speakers.
+- **Alerts reach a phone only while the nurse page is open.** There are no push notifications to a locked phone yet. The public ntfy relay has rate limits, so hospitals should run their own.
+- **iPhones can't vibrate from a web page.** Android can.
+
+## 17. Testing and verification
+
+| Check | Command | Result |
+|---|---|---|
+| Type check, logic self-test, model equivalence | `npm test` | **554/554** self-test checks: 70 named checks of the logic and texts (safety rules, ranking, segmenter, blinks, negation, whisper variants, whose lips, learning from confirmed answers, every text in its own script) plus 484 whisper-matching checks (44 answers × 11 languages). Browser encoder = PyTorch (max difference 2.9 × 10⁻⁶); browser features = Python (2.4 × 10⁻⁷); browser fused reader = Python (9.2 × 10⁻⁷, same first guess 10/10); cold-start model = PyTorch (2.4 × 10⁻⁶) |
+| Lip reading, live browser, real faces | `npm run e2e -- <assets>` (assets from `ml/make_e2e.py`) | 34 of 36 held-out sentences right first time, 35 of 36 in the top three |
+| Teach screen with a camera | `node scripts/e2e-teach.mjs <video.y4m>` | examples captured, 110 features per frame |
+| "Try it with your own face" | `node scripts/e2e-try.mjs <video.y4m> <examples.json>` | the visitor's takes are saved apart from the patient's; the bedside reads only the visitor's lips, then goes back: 6/6 |
+| Learning from confirmed answers | `node scripts/e2e-learn.mjs <video.y4m> [url]` | an unsure reading puts up cards; tapping one saves that take as the patient's example; taught examples untouched; still there after a reload: 5/5, locally and on the live site |
+| The nurse's voice, both ways | `node scripts/e2e-voice-loop.mjs <spoken .wav>` | a question spoken in Tamil on the phone is shown and said at the bedside in Hindi; a spoken reply is said in Hindi: 3/3, locally and on the live site |
+| Encrypted relay, three devices | `node scripts/e2e-relay.mjs [url]` | 12/12, locally and on the live site (including a message sent during a reconnect) |
+| Own voice with real Sarvam calls | `node scripts/e2e-voice.mjs <clip.wav>` | 43/44 and 44/44 answers verified word for word in the cloned voice; voice deleted afterwards |
+| API protections | `curl` against the server | another site's request → 403; a 70 KB body → 413; speech text over 300 characters → 400; the 61st call in 10 minutes → 429 with `Retry-After` |
+| Fresh clone, no `.env`, `docker compose up` | CI (`.github/workflows/ci.yml`) | type check, self-tests, equivalence checks, build, then the Docker image must come up and serve the app with **no keys**. Green on every recent push |
+
+**The end-to-end tests use a real browser.** Microsoft Edge with Chrome's fake media devices plays real face videos (`.y4m`) as the camera and real speech (`.wav`) as the microphone. The app's own code runs unmodified.
+
+## 18. Run it, configure it, deploy it
+
+**One command, no keys:**
 
 ```bash
 git clone https://github.com/agarwal-tanmay-work/ankahi
@@ -134,272 +739,245 @@ cd ankahi
 docker compose up --build
 ```
 
-Open **http://localhost:8080**, allow the camera and microphone, click **Start**, then open the nurse panel in a second tab, or pair a phone from the patient screen.
+Open **http://localhost:8080**, allow the camera and microphone, press **Start the bedside screen**, then open the nurse panel in a second tab (or pair a phone from the bedside).
+- **Port busy?** `ANKAHI_PORT=8090 docker compose up --build` (PowerShell: `$env:ANKAHI_PORT=8090; docker compose up --build`).
+- **No `.env` needed.** Without keys, the browser's own voice speaks and questions are typed or tapped; everything on the device works.
 
-- **Port busy?** Run `ANKAHI_PORT=8090 docker compose up --build` (PowerShell: `$env:ANKAHI_PORT=8090; docker compose up --build`).
-- **No `.env` needed.** The app starts with no keys. Without them, the browser's own voice speaks and questions are understood on the device.
-
-**Development** (Node 22):
+**Development** (Node 22 or later):
 
 ```bash
 npm install
 npm run dev      # API on :8080 + Vite on :5173
 npm test         # type check + self-test + model equivalence checks
+npm run build    # static app (dist/) + server (dist-server/)
 ```
 
-## 5. API keys (all optional)
-
-Copy `.env.example` to `.env`:
+**Configuration** (copy `.env.example` to `.env`; every key is optional):
 
 | Variable | Turns on | Without it |
 |---|---|---|
-| `SARVAM_API_KEY` | Speech-to-text, Indian voices (`bulbul:v3`, with automatic fallback to `bulbul:v4-flash`), translation (`mayura:v1`), **the patient's own voice** (Instant Voice Cloning) | Type or tap questions; the Wispr Flow box works; the browser voice speaks |
-| `ANTHROPIC_API_KEY` | Claude ranks answers for free-form questions (not set on the live site) | The on-device ranker handles common Hindi, Tamil and English questions; questions in the other languages are translated to English first (Sarvam) |
+| `SARVAM_API_KEY` | Speech-to-text (`saarika:v2.5`), Indian voices (`bulbul:v3`, falling back to `bulbul:v4-flash`), translation (`mayura:v1`), **the patient's own voice** (instant voice cloning) | Type or tap questions; the Wispr Flow whisper box works; the browser voice speaks |
+| `ANTHROPIC_API_KEY` | Claude ranks free-form questions and can translate (`ANKAHI_LLM_MODEL`, default `claude-opus-5-5`). Not set on the live site | The on-device ranker; other languages are translated to English first (Sarvam) |
+| `SARVAM_STT_MODEL`, `SARVAM_TTS_MODEL`, `SARVAM_MALE_VOICE`, `SARVAM_FEMALE_VOICE`, `SARVAM_TRANSLATE_MODEL` | Override the Sarvam models and voices | The defaults above |
 | `ALLOWED_ORIGINS` | Other sites allowed to call the API (comma-separated) | Only the app's own pages can call it |
-| `VITE_ANKAHI_RELAY` (build time) | Use your own ntfy server for the nurse's phone | The public ntfy.sh relay (end-to-end encrypted) |
+| `VITE_ANKAHI_RELAY` (build time) | Your own ntfy server for the nurse's phone | The public `ntfy.sh` relay (end-to-end encrypted) |
+| `PORT` | The server's port | 8080 |
 
-## 6. Screens
+**Deployment:**
+- **Live site:** Vercel (`vercel.json`). The static app, plus one serverless function for `/api/*` in the **Mumbai region (`bom1`)**.
+- **Hospitals:** the Docker image (`Dockerfile`, Node 22, runs as a non-root user) can run on a hospital's own server, with its own ntfy relay.
 
-| Route | What it is |
-|---|---|
-| `#/setup` | What Ankahi is and how to try it ("Start the bedside screen", "Be the nurse"); languages (11), bed name, voice, system check, **the patient's own voice** (record or upload, consent, create, prepare all answers, delete), **New patient** (clears this device: examples, voice, bed name, pairing, cached answers) |
-| `#/patient` | The bedside screen: the nurse's question, answer cards, watching-lips bar, "How Ankahi decided", spoken result, conversation log, whisper box, hold-to-ask, blink mode, **pair the nurse's phone (QR)**, live lip contour |
-| `#/stage` | The same, laid out for a projector: big camera with lip overlay, decision panel, big type |
-| `#/nurse` | Nurse panel, also on a phone: hold to ask out loud, type or Wispr Flow, quick questions (including pain level), **replies to the patient** (quick replies, typed, or **hold to reply out loud**; spoken at the bedside in the patient's language), alerts with sound, vibration and the bed's name until acknowledged, **several beds** (bed bar), log grouped by bed |
-| `#/record` | Teach: **"Try it with your own face"** (3 answers × 2, about 20 s, for a visitor), "Teach in 60 seconds" (6 key answers × 3), any phrase × 3–5, "Whose lips" (the bedside reads one person at a time), live accuracy test, export and import |
-| `#/inside` | **Inside Ankahi:** built by us vs the APIs we call vs the fallback for each; how one silent answer is decided; measured results; **Run the live checks** (server and keys, camera and microphone, lip model, relay round trip, translation, spoken round trip) |
-
-## 7. Lip reading engine v2 and honest accuracy
-
-**Features**, computed the same way in the browser (`src/lib/lipfeat.ts`) and in training (`ml/lipfeat.py`); `npm run check:feat` proves they match:
-- 43 lip and chin landmarks from MediaPipe Face Landmarker, re-expressed in an eye-aligned frame: origin between the outer eye corners, x along the eye line, unit = eye distance. This removes head roll, position and camera distance.
-- The 24 mouth blendshapes.
-- Each mouthed segment is resampled to 24 frames, the speaker's resting lip shape is subtracted, and frame-to-frame changes are appended.
-
-**Encoder** (41,551 training segments; GRID word pairs overlap single words, so segments share frames; `ml/train_encoder.py`, runs in the browser in plain TypeScript, `src/lib/lipencoder.ts`; `npm run check:enc` proves the browser equals PyTorch):
-- **Model:** 3 temporal convolution layers, then mean+max pooling, then a 128-number signature.
-- **Training:** a cosine-margin loss on 216 classes: GRID words and word pairs, plus CREMA-D sentences.
-- **Augmentation:** random segment boundaries, rotation, scale and noise.
-
-**Fusion: why two readers.**
-- The encoder recognises a phrase even when it is mouthed differently from how it was taught (another day, mood or pace), and it can use other people's examples.
-- Template matching (DTW: the new segment aligned frame by frame with each taught example) is very precise when the patient repeats a phrase the way they taught it.
-- They make different mistakes, so Ankahi averages their probabilities (`src/lib/lipreader.ts`). When one is unsure, its probabilities are flat and the other decides.
-- The equal weighting was set before this model was tested. On the first model, a sweep of 90 alternatives (weights, temperatures, product instead of average) found none more than half a point better, so we kept the simplest. `npm run check:fused` proves the browser computes exactly what was evaluated.
-- Where template matching is weak (CREMA-D, a different emotion from the examples), fusion equals the encoder rather than beating it.
-
-**Data.** All full-face, multi-speaker, licensed:
-- **GRID audio-visual corpus** (Cooke et al. 2006): CC BY 4.0, Zenodo 10.5281/zenodo.3625687.
-  - 24 speakers: 20 for training, 4 held out for testing.
-  - 200 videos each: the first 100 in each archive ("bin …" sentences) plus 100 spread over the "lay / place / set …" sentences, so all 51 GRID words appear.
-  - In the Zenodo copy, 13 of these 24 speakers' video archives and word-timing folders carry different speaker numbers (for example s22 ↔ s23). Ankahi pairs them by their sentence ids (`ml/lipdata.py`).
-- **CREMA-D** (Cao et al. 2014): ODbL 1.0 + DbCL 1.0. 70 training actors; 21 actors held out for testing.
-- **MIRACL-VC1** (Rekik et al. 2014): research use, **benchmark only**, never trained on. 15 speakers, 10 words and 10 phrases, 10 repetitions each.
-
-**In the app:**
-- The encoder compares a new segment with each phrase's prototype (the mean signature of its examples); template matching compares it with the examples themselves; the two probabilities are averaged.
-- A segment far from every taught phrase is treated as "unsure" (threshold calibrated on MIRACL: see `ml/encoder_metrics.json`).
-- **Cutting live video into segments** (`src/lib/lips.ts`):
-  - **Start:** once the face has been still for 0.3 s, the next lip movement starts a segment, even if the lips hold a shape as they start. Talking that never pauses never starts one.
-  - **End:** a segment ends after 0.55 s of stillness and keeps only the movement plus 2 frames, like the taught examples.
-  - **Twitches** (under 0.2 s of movement) are ignored.
-  - **Replay check:** 756 held-out takes (21 actors; angry, disgusted and fearful deliveries) through a port of this logic (`ml/replay_segmenter.py`, 30 fps).
-    - 98% produced a segment, and the first segment was read right 86% of the time.
-    - The earlier start rule: 71% and 62%.
-- The earlier SLRD mouth-crop word model now only helps before anything has been taught.
-
-**Honest results.** Every test uses **speakers never seen in training** (`ml/encoder_metrics.json`).
-- CREMA-D sentences and GRID words were also in the training vocabulary (spoken by other people), so those rows test new speakers.
-- **MIRACL-VC1 tests new speakers and new phrases**, the situation of a patient's own phrases.
-
-| Test | Examples per phrase | **Ankahi (fused)**: first guess / top three | Encoder only | Template matching (DTW) only |
-|---|---|---|---|---|
-| MIRACL-VC1, **unseen phrases**, same person enrolled | 1 | 81% / 94% | 74% / 88% | 73% / 91% |
-| MIRACL-VC1, **unseen phrases**, same person enrolled | 3 | **91% / 99%** | 88% / 98% | 84% / 96% |
-| MIRACL-VC1, **unseen phrases**, same person enrolled | 5 | 92% / 99% | 89% / 98% | 90% / 99% |
-| MIRACL-VC1, **unseen words**, same person enrolled | 3 | 91% / 99% | 90% / 98% | 82% / 95% |
-| MIRACL-VC1 phrases, **other people's** examples only | 3 | 51% / 83% | 49% / 77% | 36% / 71% |
-| CREMA-D, 12 sentences, 21 unseen actors, same person (different emotions) | 3 | 86% / 95% | 86% / 95% | 28% / 52% |
-| GRID, 51 words, 4 unseen speakers, same person | 3 | 68% / 84% | 67% / 84% | 47% / 66% |
-
-**Live in a real browser** (`npm run e2e`): 34 of 36 held-out sentences recognised first try, 35 of 36 in the top three (3 actors × 12 sentences). Re-checked on one actor after the safety changes: 11 of 12 first try, 12 of 12 in the top three.
-- **Setup:** held-out CREMA-D actors' videos play through a fake camera in Microsoft Edge, and the app's own code does the rest: MediaPipe, features, segmenter, the fused lip reader, fusion with the question.
-- **Enrollment:** the actor's other recordings (different emotions).
-- **Queries:** their angry take of each sentence.
-
-**For reference, not comparison:** the UK's SRAVI reported 75% first guess and 86% top three on 14 ICU tracheostomy patients (Musalia et al., *Critical Care* 2023), and 21.8% / 34.6% for its two versions in a later 31-patient study (NHS Health Research Authority summary). Those are real patients; our numbers are lab video.
-
-**Limits we state openly:**
-- The datasets are voiced English speech, while patients mouth silently, and models trained on voiced speech degrade on silent speech (Petridis et al., ICASSP 2018). That's why each patient's examples are recorded silently.
-- The live browser test uses held-out actors, but its 12 sentences also occur in training (spoken by other people); MIRACL-VC1 is the measure for new phrases.
-- No clinical study has been done yet.
-- No Hindi training data: we found no Hindi lip-reading dataset we could download and use (searched Zenodo, Figshare, Hugging Face, Mendeley Data and the papers; vVISWa, with Hindi words from 10 speakers, isn't public). Each patient's own examples carry the language; a consented silent-Hindi dataset is the pilot's job.
-
-**Reproduce** (full commands in [`ml/README.md`](ml/README.md)):
-- Download data: `ml/fetch_grid_partial.py` (and `--mix`), `ml/fetch_cremad.py`; MIRACL via its official Google Drive link.
-- Extract features: `ml/extract_grid.py`, `ml/extract_dir.py`, `ml/extract_miracl.py`; merge the two GRID batches with `ml/merge_feats.py`.
-- Train and evaluate: `python ml/train_encoder.py --grid-dir … --align … --crema-dir … --miracl-dir … --out …` (`--eval-only` re-scores a saved model).
-
-## 8. The patient's own voice
-
-Voice and message banking before laryngectomy is recommended practice (RCSLT), and patients describe their voice as their identity. On **Setup → The patient's own voice**:
-1. **Clip:** record 15 seconds (a paragraph to read is shown) or upload an old voice note.
-2. **Consent:** the patient's own consent (a nod or a long blink is enough), with the nurse as witness; family decides only if the patient cannot.
-3. **Create the voice:** Sarvam Instant Voice Cloning returns a voice that can speak **any** of its languages. A Hindi recording answers the Tamil nurse.
-4. **Prepare all answers in this voice:** every phrase is rendered in the nurse's language and **transcribed back with speech recognition**. A take passes only with at most 15% wrong characters and every "not" kept ("I can't breathe" must never become "I can breathe"). A failing take is regenerated, up to 3 times; if none passes, the stock voice says it. Answers made later (for example after changing the nurse's language) go through the same check. All of it is cached on the device for instant, offline playback.
-5. **Delete this voice** removes it from Sarvam and its saved answers from the device; if Sarvam can't be reached, it says so and keeps the voice listed.
-6. The server only speaks Ankahi's own phrases and replies in a patient's cloned voice; any other text is said in a stock voice.
-
-Tested end to end with real Sarvam calls (`scripts/e2e-voice.mjs`), with the strict check: on the first run 43 of 44 answers passed in the cloned voice (the other was said in the stock voice), on the second 44 of 44.
-
-## 9. The nurse's phone: a whole ward, end-to-end encrypted
-
-On the patient screen, **Pair the nurse's phone** shows a QR code and a link. Give each bed a name on Setup ("Bed 4 · Raju"); it travels with the link and with every message.
-
-**Security:**
-- The link carries a random room ID and a 256-bit key **after the `#`**, the part browsers never send to any server.
-- Every message is AES-GCM encrypted in the browser and passed through an open-source **ntfy** relay. The relay only ever sees ciphertext under a random topic.
-- A hospital can run its own ntfy server (`VITE_ANKAHI_RELAY`).
-- Same-device tabs still use `BroadcastChannel`, with no network at all.
-
-**On the phone:**
-- Urgent answers and patient calls **vibrate** the phone (Android; iPhones don't let web pages vibrate) and chime, with the bed's name. They stay at the top, most serious first, and sound again every 15 seconds until someone taps **I'm on it**.
-- A **Latest answer** card shows how it was given: confirmed by the patient (tap, blinks, whisper) or read from the lips and not confirmed, with the confidence.
-- The nurse can **hold to ask out loud** from it, and **hold to reply out loud**: the reply is transcribed, translated and said at the bedside.
-- **Answering back:** "I'm on it" on an alert, or a quick reply ("Coming now", "In 2 minutes", "Calling the doctor", "Got it", "Say it again"), or anything typed or dictated. The bedside shows it in large type and says it in the patient's language, in a stock voice (never the patient's own). Typed replies are translated (Sarvam).
-- **A ward:** scan each bed's QR code with the same phone. Every bed is its own encrypted room with its own key; the phone keeps one connection per bed, shows a bed bar, sends questions and replies to the bed you pick, and groups the conversation by bed.
-
-Tested end to end (`scripts/e2e-relay.mjs`) with three separate browser profiles (two bedsides, one phone), through the public relay:
-- pairing (the link carries the bed name);
-- a question from the phone reaching the bedside screen;
-- the answer, in Tamil, reaching the phone;
-- the nurse's "Coming now" reaching the bedside in Hindi;
-- a second bed pairing with the same phone;
-- a question to that bed reaching only that bed, and its answer arriving labelled with its name;
-- a question sent while that bed's screen was reconnecting still arriving (each device asks the relay for what it missed);
-- an urgent answer alarming the phone with the bed's name, "I'm on it" telling the patient help is coming, and the acknowledged alert staying acknowledged after the phone reloads.
-
-## 10. Testing and verification
-
-| Check | Command | Result |
-|---|---|---|
-| Type check, logic self-test, model equivalence | `npm test` | **554/554** self-test checks: 70 named checks of the logic and texts (safety rules, ranking, segmenter, blinks, negation, whisper variants, learning from confirmed answers, every text in its own script) plus 484 whisper-matching checks (44 phrases × 11 languages). Browser lip encoder = PyTorch (max diff ≈ 2×10⁻⁶); browser features = Python features (≈ 2×10⁻⁷); browser fused reader = Python (probabilities ≈ 10⁻⁵, same first guess on 10/10 held-out clips) |
-| Lip reading, live browser with real faces | `npm run e2e -- <assets>` (assets from `ml/make_e2e.py`) | 34 of 36 held-out sentences recognised first try, 35 of 36 in the top three (3 actors × 12 sentences) |
-| Teach screen with a camera | `node scripts/e2e-teach.mjs <video.y4m>` | examples captured, 110 features per frame |
-| "Try it with your own face" | `node scripts/e2e-try.mjs <video.y4m> <examples.json>` | a visitor's takes saved apart from the patient's; the bedside reads only the visitor's lips, then goes back: 6/6 pass |
-| Learning from confirmed answers | `node scripts/e2e-learn.mjs <video.y4m>` | an unsure reading puts up cards; tapping one saves that mouthed take as the patient's example of the answer, taught examples untouched, still there after a reload: 5/5 pass |
-| The nurse's voice, both ways, with real speech | `node scripts/e2e-voice-loop.mjs <spoken .wav>` | a question spoken in Tamil on the phone is shown and said at the bedside in Hindi; a spoken reply is said in Hindi: 3/3 pass |
-| Encrypted relay, three devices | `node scripts/e2e-relay.mjs` | pair → ask → answer → phone → nurse reply → second bed, targeted question → message during a reconnect → urgent alert → "I'm on it" → reload: 12/12 pass, locally and on the live site |
-| Own voice with real Sarvam calls | `node scripts/e2e-voice.mjs <clip.wav>` | two runs: 43/44 and 44/44 answers verified word for word in the cloned voice (the miss was said in the stock voice); voice deleted |
-| Sarvam round trip (speech → text) | manual script | 6/6 sentences heard back word for word |
-| API protections | `curl` against the server | another site's request → 403; over the rate limit → 429; oversized body → 413 |
-| Fresh clone, no `.env`, `docker compose up` | CI (`.github/workflows/ci.yml`) | main screen served with no keys |
-
-## 11. Architecture and project layout
-
-- **Frontend:** React + TypeScript (Vite). All face, lip and blink processing runs in the browser.
-- **Backend:** a small Express API for Sarvam and Claude, so keys stay server-side.
-- **Deployment:** Docker Compose or Vercel (static app + one serverless function).
-
-```
-src/lib/lipfeat.ts      v2 lip features (identical to ml/lipfeat.py)
-src/lib/lipencoder.ts   lip-signature encoder (inference in plain TypeScript) + few-shot classifier
-src/lib/lipreader.ts    fused reader: encoder + template matching (DTW); "unsure" threshold
-src/lib/lips.ts         segmenter (calibrated on GRID silences vs words) and DTW
-src/lib/face.ts         MediaPipe Face Landmarker, v2 features, lip points for the overlay
-src/lib/channel.ts      BroadcastChannel + end-to-end encrypted relay (AES-GCM, ntfy); one room per bed, a ward per nurse phone
-src/lib/i18n.ts         patient-facing words in 11 languages (generated by scripts/build-i18n.py)
-src/lib/ranking.ts      question → likely answers (offline ranker, pain levels), fusion, confidence
-src/lib/speech.ts       cached audio → own voice → stock voice → browser voice; pre-rendering
-src/components/         OwnVoice (cloning UI), PairNurse (QR), Weave (conversation)
-src/screens/            Setup · Patient (+ stage view) · Nurse · Record (Teach)
-server/routes/speech.ts Sarvam speech-to-text, voices (+ v4 fallback), voice cloning (+ verification)
-ml/                     data fetching, feature extraction, encoder training and evaluation
-scripts/                self-test, model/feature checks, end-to-end browser tests, evaluation
-public/model/           lipenc.* (encoder), lipword.* (cold-start SLRD model)
-```
-
-## 12. HTTP API
+## 19. HTTP API and its protections
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
 | GET | `/api/health` | none | `{ ok, keys: { sarvam, llm }, llmModel }` |
 | POST | `/api/stt` | multipart `audio` (16 kHz WAV) | `{ transcript, language }` |
-| POST | `/api/tts` | `{ text, lang, gender, voiceId?, verify? }` | `audio/wav`; header `X-Ankahi-Voice: own | stock` |
+| POST | `/api/tts` | `{ text, lang, gender, voiceId?, verify? }` | `audio/wav`; header `X-Ankahi-Voice: own` or `stock` (and `X-Ankahi-CER` when verified) |
 | POST | `/api/voice` | multipart `audio`, `lang`, `name`, `consent=yes` | `{ voiceId, transcript }` |
 | DELETE | `/api/voice/:id` | none | `{ ok }` |
-| POST | `/api/rank` | `{ question, history, phrases }` | `{ ranking }` |
-| POST | `/api/translate` | `{ text, to }` | `{ text }` (Claude, then Sarvam) |
+| POST | `/api/rank` | `{ question, history, phrases }` | `{ ranking: [{ id, p }] }` |
+| POST | `/api/translate` | `{ text, to }` | `{ text }` (Claude if configured, else Sarvam) |
 
-Without `SARVAM_API_KEY`, the speech and voice routes answer `503 key_not_set`.
+Without `SARVAM_API_KEY`, the speech and voice routes answer `503 key_not_set`, and the UI says so.
 
-**Protections:** every `POST` and `DELETE` must come from the app's own pages (or `ALLOWED_ORIGINS`); each route is rate-limited per client and per server instance (429 with `Retry-After`); bodies are capped (JSON 64 KB, speech 3 MB, voice clip 6 MB; `/api/tts` text ≤ 300 characters); errors never echo upstream details.
+**Protections** (`server/guard.ts`, `server/app.ts`), all checked with `curl`:
+- **Same origin only.** Every `POST` and `DELETE` must come from the app's own pages (by `Origin`, or `Sec-Fetch-Site: same-origin`), or from `ALLOWED_ORIGINS`. Requests with no origin are accepted only from the machine itself. Anything else gets **403**.
+- **Rate limits per client:**
+  - speech-to-text 60 and voices 200 per 10 minutes;
+  - ranking 60 and translation 80 per 10 minutes;
+  - voice creation 6 and voice deletion 20 per hour.
 
-## 13. Privacy, safety and limitations
+  On top of that, a ceiling of **2,000 paid calls per hour per server instance**. Over a limit: **429** with `Retry-After`.
+- **Size caps:**
+  - JSON 64 KB (**413**);
+  - speech audio 3 MB, a voice clip 6 MB;
+  - text to speak ≤ 300 characters, text to translate ≤ 500 characters;
+  - a question to rank ≤ 300 characters and ≤ 80 answers.
+- **Errors** never echo upstream details. Upstream calls have timeouts.
 
-**Where data goes**
+## 20. Privacy and security
 
 | Data | Where it goes |
 |---|---|
-| Camera video, face and lip landmarks | Nowhere: processed in the browser only |
-| Taught lip examples | Stored in this browser only, until exported or cleared with **New patient** |
-| The nurse's spoken question, a whisper | Sarvam (an Indian company) for speech recognition, through our API in Vercel's Mumbai region (`bom1`); not stored by Ankahi |
-| Text to translate or speak | Sarvam (translation, voices); Claude only if `ANTHROPIC_API_KEY` is set (it is not on the live site) |
+| Camera video, face and lip landmarks | **Nowhere.** Processed in the browser only |
+| Taught and learned lip examples | This browser only (IndexedDB), until exported or cleared with **New patient** |
+| The nurse's spoken question, a whisper | Sarvam (an Indian company) for speech recognition, through our API in Vercel's Mumbai region; not stored by Ankahi |
+| Text to translate or speak | Sarvam; Claude only if `ANTHROPIC_API_KEY` is set (it isn't on the live site) |
 | The patient's voice clip | Sarvam, to create the cloned voice, with consent; deleted from Sarvam with **Delete this voice** |
 | Messages to the nurse's phone | The ntfy relay, AES-GCM encrypted in the browser; the key exists only in the pairing link and QR code |
 
-**Safety rules** (tested in `scripts/selftest.ts`):
-1. The nurse's question can raise an answer but never lower an urgent one; if the lips point to an urgent answer, it is offered first and the nurse is alerted before the patient confirms.
-2. Ankahi speaks unasked only when the lips and the question agree on a clear answer, never a bare "yes" or "no"; everything else is confirmed with a blink or tap.
-3. Urgent alerts and calls repeat on the nurse's phone until someone taps "I'm on it"; after a minute with no answer the bedside screen sounds and asks anyone nearby to call a nurse.
-4. Whispered or typed free text that mentions breathing, chest pain, bleeding or help is sent as urgent; the patient's own voice is used only for answers verified word for word.
+- **New patient** clears everything of the previous patient from the device: lip examples, the own voice, cached answers, the bed name and the pairing.
+- **The DPDP Act angle.** "Video never leaves the device" is a property of the design, not a setting.
+- **Regulation.** We treat Ankahi as a low-risk assistive communication aid that sits beside the nurse call bell and the monitors, and never replaces them.
+  - SRAVI, which had a similar purpose, was certified as a Class I medical device (CE marked, 2021).
+  - Before any paid use, we will get a regulatory opinion under India's Medical Devices Rules, 2017 and CDSCO's guidance on software.
+  - The pilot will run under ethics committee approval, registered with the Clinical Trials Registry of India.
 
-**Consent:** the patient's voice is created only with the patient's own consent (a nod or long blink), with the nurse as witness. **New patient** clears everything of the previous patient from the device.
+## 21. Market and business model
 
-**Regulation:** we treat Ankahi as a low-risk assistive communication aid that sits beside the nurse call bell and monitors, never replacing them. SRAVI, with a similar purpose, was certified as a Class I medical device (CE marked, 2021). Before any paid use we will get a regulatory opinion under India's Medical Devices Rules, 2017 and CDSCO's guidance on software; a pilot would run under ethics committee approval with registration in the Clinical Trials Registry of India.
+**The users, sized** (our estimate, from public figures):
 
-**Limitations:**
-- Accuracy on real patients has not been measured; all numbers above are from healthy speakers on video.
-- Weak patients, poor light and oxygen masks reduce accuracy; patients with a tube in the mouth use blinks.
-- The pre-training data is voiced speech, mostly English; silent Indian-language lip data is the next thing to collect, with consent.
-- Eight of the eleven languages are machine-translated and back-checked, not yet reviewed by native speakers.
-- The public relay has rate limits; hospitals should run their own. Alerts reach a phone only while the nurse page is open (no push notifications yet).
+| Step | Figure | Source |
+|---|---|---|
+| ICU beds in India | 30,000–95,000 | [Kapoor et al. 2020](https://www.medrxiv.org/content/10.1101/2020.06.16.20132787v1) (model: 94,961, of which 59,262 private) and a 2021 estimate of about 30,000 |
+| ICU admissions a year | ≈ 13.7–43.3 lakh | at 75% occupancy and a 6-day median stay: beds × 0.75 × 365 / 6 |
+| On a ventilator | ≈ 3.3–10.4 lakh | 24% ([INDICAPS-II](https://pmc.ncbi.nlm.nih.gov/articles/PMC8645819)) |
+| **Alert, but voiceless** | **≈ 1.8–5.6 lakh a year** | 54% can communicate (Happ et al. 2015) |
+| Plus: new larynx and hypopharynx cancers | 70,658 a year | [GLOBOCAN 2024](https://gco.iarc.who.int/media/globocan/factsheets/populations/356-india-fact-sheet.pdf) |
 
-## 14. How Ankahi meets the finale's judging criteria
+**Who pays.** The nursing superintendent or ICU director of a private hospital, buying "a call bell that says why".
+- **Price:** per ICU bed per month, on hardware the ward already has. Our working number is ₹1,500, **to be validated in the pilot**.
+- **Size at that price:**
+  - India's private ICU beds alone (≈ 59,000) come to about ₹107 crore a year;
+  - all ≈ 95,000 come to about ₹171 crore a year.
+- **Government wards:** free, funded by CSR.
 
-**Round 1 (mentors, every team):**
+**Budgets that exist today:**
+- **India's nurse-call systems:** about **US$53–58 million a year**, forecast to grow **9–15% a year**:
+  - MarketsandMarkets: $57.8M in 2024, 9.1% a year to 2029;
+  - Mordor Intelligence: $52.9M in 2025, 15% a year to 2030.
 
-| Criterion | Where to see it |
+  Ankahi replaces "a bell" with "a bell that says why".
+- **Communication aids worldwide (AAC):** about **US$2–3 billion in 2024**, depending on what is counted:
+  - The Business Research Company: $2.09B, growing 11.7% a year;
+  - Verified Market Research: $2.31B;
+  - Data Horizzon Research: $3.1B, growing 12.8% a year.
+
+**How we start:**
+- **Start where voices are lost on a schedule:** head-and-neck cancer centres. The speech therapist sees the patient before surgery, so the voice is banked and the patient is taught before the operation.
+- **Then expand:**
+  - one hospital's ICU → the chain;
+  - step-down wards, then home use after discharge.
+
+**Adoption is designed in:**
+- no new hardware;
+- one QR code per bed;
+- 60 seconds to teach;
+- the nurse's own phone;
+- free for government wards.
+
+## 22. Competition, and our edge
+
+| Product | What it does | Gap |
+|---|---|---|
+| **SRAVI** (Liopa, UK) | Hospital lip reading with one model for all | English; 21.8% and 34.6% in a 31-patient study; maker in liquidation in 2024 |
+| **LiRA** (US) | Phone lip reading for voiceless patients | English; in development |
+| **EyeControl** | Eye-tracking headset for ventilated ICU patients | Dedicated hardware |
+| **Netravaad** (Amrita, Kochi) | Eye signs to speech, with a USB camera | ₹1.65 lakh; eyes only |
+| **Voiceitt, Whispp** | Atypical speech, or whisper, to voice | Need some sound |
+| **Google Project Relate, Apple Personal Voice** | Recognition of atypical speech; a typed-text voice | Need sound, or typing |
+| **Avaz, Jellow** | Tap-based picture boards | Tap only; not the patient's own voice |
+
+**Our edge:**
+- **We learn the patient.** The table in [§14](#14-honest-accuracy) shows why: 91% with the person's own examples against 51% without, out of 10.
+- **Silent, Indian, on hardware the ward already has.** Silent lips, 11 Indian languages, the patient's own voice, the nurse's own phone.
+- **Built into the ward workflow.** The voice is banked before surgery; every bed is paired to the nurses' phones; replies come back by voice.
+- **Our moat as we grow:**
+  - consented silent lip landmarks in Indian languages, as numbers and never video. We found no such dataset published anywhere ([§13](#13-data-what-we-trained-on-what-we-tested-on-what-we-fixed));
+  - safety rules and verification built in, a step ahead on regulation.
+
+## 23. Risks, and how we handle them
+
+| Risk | How we handle it |
 |---|---|
-| **Build depth (50%)**: logic, data and fallbacks beyond the APIs | The **Inside** screen: our lip encoder (trained by us on 41,551 segments from 90 speakers) fused with template matching, in plain TypeScript and checked equal to PyTorch; the question ranker and lips × question fusion; the safety rules; the voice verification loop; the encrypted ward relay with catch-up; 115 of 464 translations fixed by hand; the GRID speaker fix. Every API has a fallback (table on the Inside screen). |
-| **Live reliability (20%)**: mentors use it themselves, off-script | "Try it with your own face" (20 s) for any visitor; hand them the nurse phone; live checks on the Inside screen; offline lip reading, phrases and voices; relay catch-up; alerts that repeat until acknowledged; browser tests of every flow (section 10). |
-| **Voice-first flow (15%)** | The nurse asks out loud and replies out loud from the phone; the patient answers with silent speech or a whisper; every answer is spoken, in the patient's own voice. Taps and blinks are the fallback, not the flow. |
-| **User fit for voice (15%)** | Voiceless patients (laryngectomy, tracheostomy) and their nurses. Voice wins because the nurse's hands are busy, a spoken answer crosses languages and rooms, and it can still be the patient's own voice. |
+| Accuracy on real patients, and in Hindi, is unproven | Ankahi learns each patient in their own language, and from every confirmed answer; the question narrows the choices; "unsure" means a blink to confirm. The pilot measures it |
+| A wrong message harms a patient | Urgent never suppressed; no unasked yes or no; alerts repeat until answered; the bedside calls for help after a minute. Each rule is tested ([§8](#8-safety-by-design)) |
+| Regulation | A low-risk communication aid beside the call bell; regulatory opinion before paid use; ethics approval and CTRI registration for the pilot |
+| Privacy (DPDP Act) | Video never leaves the device; end-to-end encryption; consent for the voice; New patient wipes the device |
+| Hospital Wi-Fi and outages | Lip reading, blinks, phrases and cached voices work offline; the same-browser nurse tab; the relay catches up after a drop |
+| Vendor cost or outage (Sarvam) | Answers cached after first use; stock and browser voice fallbacks; open Indian speech models as plan B |
+| Voice-clone misuse | The patient's own consent; the server speaks only Ankahi's phrases in a cloned voice; delete at any time |
+| Busy nurses won't adopt | Their own phone, alerts named by bed, replies by voice; the pilot measures nurse time saved |
 
-**Round 2 (jury, top 15), 25% each:** problem and market (section 1; deck slides 2–3), competitive edge and adoption (deck slides 4, 8, 10), technical depth and relevance (sections 3, 7–10; deck slides 5–7), risks and challenges (section 13; deck slide 9).
+## 24. What's next
 
-## 15. Built by voice with Wispr Flow
+- **A clinical pilot** in one head-and-neck cancer centre and one ICU:
+  - 30 voiceless patients for 4 weeks, against paper boards, with a speech therapist;
+  - under ethics committee approval, registered with CTRI;
+  - targets: a need understood in **under 10 s**, and **80%** right first time or after one confirmation.
+- **Silent Indian lip data from consented volunteers** through the Teach screen, as landmark numbers only, never video.
+- **Push alerts to a locked phone;** a 0–10 pain scale and picture cards.
+- **A muscle-sensor necklace** (open-source BioAmp) for patients under an oxygen mask.
 
-We built Ankahi by voice: prompts, commit messages and documentation were dictated with Wispr Flow.
+## 25. Project layout
 
-Inside the product, Flow is the first rung of the answer ladder:
-- patients who can whisper use Flow's whisper mode to type into Ankahi;
-- nurses dictate questions with Flow;
+```
+src/
+  screens/
+    Setup.tsx          start screen: try it, languages, bed name, own voice, system check, New patient
+    Patient.tsx        the bedside screen (and #/stage for a projector): answer window, lips, blinks,
+                       whisper, fusion, safety rules, speaking, learning from confirmed answers
+    Nurse.tsx          the nurse's phone: hold to ask / reply out loud, quick questions, alerts, ward
+    Record.tsx         Teach: try with your own face, teach in 60 s, whose lips, test, export/import
+    Inside.tsx         Inside Ankahi: built vs called vs fallback, live checks, evidence, data
+    PermissionHelp.tsx how to allow the camera and microphone
+  lib/
+    lipfeat.ts         110 features per frame (identical to ml/lipfeat.py)
+    lips.ts            segmenter and DTW
+    lipencoder.ts      the lip encoder in plain TypeScript + few-shot prototypes
+    lipreader.ts       encoder + DTW fused; the "unsure" threshold
+    lipword.ts         cold-start word model (SLRD)
+    people.ts          whose lips; learning from confirmed answers
+    ranking.ts         question → likely answers; lips × question; when to speak; urgent tripwire
+    match.ts           whisper/typed text → phrase; urgent words in 11 languages
+    blink.ts           long blink, double blink
+    vad.ts             hands-free whisper detection (adaptive noise floor)
+    speech.ts          cached audio → own voice → stock voice → browser voice
+    channel.ts         BroadcastChannel + AES-GCM relay (ntfy), rooms, catch-up, de-duplication
+    face.ts, useFace.ts  MediaPipe Face Landmarker; lip contour and mouth crop
+    i18n.ts            patient-facing words in 11 languages (generated)
+    store.ts           IndexedDB: examples and audio, on the device only
+  components/          OwnVoice (cloning UI), PairNurse (QR), Weave (conversation), Brand
+server/
+  app.ts, index.ts     Express API (also api/index.ts on Vercel)
+  guard.ts             same-origin check and rate limits
+  routes/speech.ts     speech-to-text, voices (+ fallback), voice cloning, the cloned-voice check
+  routes/llm.ts        ranking (Claude, optional), translation (Claude → Sarvam)
+  phrase-texts.ts      the only texts a cloned voice may say (generated)
+ml/                    data fetching, feature extraction, encoder training and evaluation (see ml/README.md)
+scripts/               self-test, model/feature equivalence checks, end-to-end browser tests, deck builder
+public/
+  model/               lipenc.* (our encoder), lipword.* (cold-start model)
+  phrases.json         44 answers × 11 languages
+  sw.js                offline cache
+docs/                  finale playbook, team checklist, decks
+```
+
+## 26. Built by voice with Wispr Flow
+
+We dictated our prompts and notes for this project with Wispr Flow, and Flow is part of the product's answer ladder:
+- patients who can whisper use **Flow's whisper mode** to type into Ankahi's whisper box, which speaks it once they pause;
+- nurses dictate questions and replies with Flow;
 - for patients with no sound at all, Ankahi reads the lips.
 
 **Speak: Wispr Flow. Whisper: Wispr Flow. No sound: Ankahi.**
 
-## 16. Credits and data licences
+## 27. Credits, licences and references
 
+**Data:**
 - **GRID audio-visual corpus:** Cooke, Barker, Cunningham, Shao (2006), CC BY 4.0, doi:10.5281/zenodo.3625687.
 - **CREMA-D:** Cao, Cooper, Keutmann, Gur, Nenkova, Verma (2014), ODbL 1.0 + DbCL 1.0.
 - **MIRACL-VC1:** Rekik, Ben-Hamadou, Mahdi (2014), research use, evaluation only.
-- **SLRD, Sindhi Lip Reading Dataset:** Ishaque, Baloch, Memon (Mehran University), CC BY 4.0. Used for the cold-start word model.
-- **Software:**
-  - Google MediaPipe (Apache 2.0)
-  - ntfy (open source)
-  - Sarvam AI (speech, voices, translation, voice cloning)
-  - Anthropic Claude (optional ranking)
-  - Mukta fonts (SIL OFL)
+- **SLRD, Sindhi Lip Reading Dataset:** Ishaque, Baloch, Memon (Mehran University), CC BY 4.0. Used for the cold-start model.
+
+**Software and services:**
+- Google MediaPipe (Apache 2.0);
+- ntfy (open source);
+- Sarvam AI (speech, voices, translation, voice cloning);
+- Anthropic Claude (optional ranking and translation);
+- React, Vite, Express;
+- Mukta fonts (SIL OFL).
+
+**References:**
+- GLOBOCAN 2024, India fact sheet, IARC Global Cancer Observatory.
+- Kapoor G. et al. (2020), *State-wise estimates of current hospital beds, ICU beds and ventilators in India*, medRxiv.
+- INDICAPS-II (2021), the second Indian intensive care case-mix and practice patterns study.
+- Happ M.B. et al. (2015), mechanically ventilated ICU patients who meet communication criteria, *Heart & Lung*.
+- Kashyap R. et al. (2020), Critical care practice in India: the ININ-2018 survey, *World Journal of Critical Care Medicine*.
+- Musalia M. et al. (2023), SRAVI lip reading in ICU tracheostomy patients, *Critical Care*; NHS Health Research Authority summary of the 31-patient study.
+- Petridis S. et al. (2018), *Visual-only recognition of normal, whispered and silent speech*, ICASSP.
+- Brambilla et al. (2025), *Nursing in Critical Care*.
+- Market estimates: MarketsandMarkets and Mordor Intelligence (India nurse-call systems); The Business Research Company, Verified Market Research and Data Horizzon Research (AAC devices).
 
 Team **HeisenHertz** · Scaler × Wispr Flow "India Runs on Voice", 2026.

@@ -54,9 +54,9 @@ Mentors score build depth at 50% and "use it themselves, off-script" at 20%. So:
 
 **0:00 Opener (Patient, real voice):** "I'm ___. For the next three minutes, my voice box is gone." Then silence.
 
-**0:10 Problem (25%):** "India has a billion voices. Lakhs of them make no sound. Imagine Raju: surgeons removed his voice box. His nurse speaks Tamil; he speaks Hindi. Today he points at a chart and she guesses. About 70,000 Indians a year get throat cancer, and we estimate 2 to 5 lakh ICU patients a year are awake but voiceless on a breathing tube."
+**0:10 Problem (25%):** "India has a billion voices. Lakhs of them make no sound. Imagine Raju: surgeons removed his voice box. His nurse speaks Tamil; he speaks Hindi. Today he points at a chart and she guesses. About 70,000 Indians a year get throat cancer, and we estimate 2 to 6 lakh ICU patients a year are awake but voiceless on a breathing tube."
 
-**0:30 Market:** "Hospitals already pay for call bells: that's a ₹450-crore-plus market in India, growing 14% a year. Ankahi is a call bell that says why. At ₹1,500 per ICU bed per month, India's ICU beds alone are up to ₹170 crore a year, and communication aids are a $2–3 billion market worldwide."
+**0:30 Market:** "Hospitals already pay for call bells: that's a ₹450-crore-plus market in India, growing 9 to 15% a year. Ankahi is a call bell that says why. At ₹1,500 per ICU bed per month, India's ICU beds alone are up to ₹170 crore a year, and communication aids are a $2–3 billion market worldwide."
 
 **0:45 LIVE DEMO (75 s):** section 3.
 
@@ -140,7 +140,7 @@ At the bedside it learns each patient from three silent takes per answer, plus e
 
 **Breathing tube in the mouth?** Lip reading is for tracheostomy and after laryngectomy. With a tube in the mouth, the same screen works by blinks.
 
-**How big can this get?** India first: up to ~95,000 ICU beds (2020 estimate), ~60% private; at ₹1,500 per bed per month (to validate) that is up to ~₹170 crore a year, before step-down wards and home use. Hospitals already spend on nurse-call systems (≈ $55–60M a year in India, +14% a year). Worldwide, communication aids are ≈ $2–3B a year. Silent speech in any language is the expansion.
+**How big can this get?** India first: up to ~95,000 ICU beds (2020 estimate), ~60% private; at ₹1,500 per bed per month (to validate) that is up to ~₹170 crore a year, before step-down wards and home use. Hospitals already spend on nurse-call systems (≈ $53–58M a year in India, growing 9–15% a year). Worldwide, communication aids are ≈ $2–3B a year. Silent speech in any language is the expansion.
 
 **Why now?** A browser can now run face tracking and our lip encoder in real time on an ordinary laptop or phone; Indian-language speech AI (Sarvam) became good enough in the last two years; every nurse already carries a phone; the DPDP Act makes "video never leaves the device" a selling point.
 

@@ -15,6 +15,9 @@ res = m["results"]
 # Reuse the market funnel and the conversation flow drawn for the Round 2 deck.
 funnel = deck[deck.index('<svg viewBox="0 0 600 292"'):]
 funnel = funnel[: funnel.index("</svg>") + 6]
+# The funnel's own arithmetic (30,000-95,000 beds x 75% x 365/6 x 24% x 54%) gives 1.8-5.6 lakh.
+funnel = funnel.replace('font-size="20" fill="#FFFFFF">≈2–5 lakh<', 'font-size="16" fill="#FFFFFF">≈1.8–5.6 lakh<')
+assert "1.8–5.6 lakh" in funnel
 flow = deck[deck.index('<svg viewBox="0 0 1210 130"'):]
 flow = flow[: flow.index("</svg>") + 6]
 flow = flow.replace("in the nurse's language;", "nurse's language, own voice;")
