@@ -237,7 +237,7 @@ export function Record() {
           <div>
             <b>New face? Try it with your own lips in 20 seconds.</b>
             <span className="muted small">
-              Mouth {GUEST_PHRASES.map((id) => `“${phrases.find((p) => p.id === id)?.mouth ?? id}”`).join(", ")} twice each, silently.
+              Mouth {GUEST_PHRASES.map((id) => phrases.find((p) => p.id === id)).filter((p): p is Phrase => !!p).map((p) => `“${cue(p)}”`).join(", ")} twice each, silently.
               Then Ankahi reads only your lips; the patient's examples are kept apart.
             </span>
           </div>

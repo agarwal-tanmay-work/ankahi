@@ -907,7 +907,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
     <div className="try-banner" role="status">
       <Sparkles aria-hidden="true" />
       <span className="grow">
-        <b>Your turn.</b> Mouth {GUEST_PHRASES.map((id) => `“${e.phrases.find((p) => p.id === id)?.mouth ?? id}”`).join(", ")} silently, the way you
+        <b>Your turn.</b> Mouth {GUEST_PHRASES.map((id) => e.phrases.find((p) => p.id === id)).filter((p): p is Phrase => !!p).map((p) => `“${P === "hi" ? p.mouth : p[P]}”`).join(", ")} silently, the way you
         taught it. Ankahi says it in {LANG_LABEL[N].split(" · ")[0]}.
       </span>
       <button className="btn sm" onClick={() => { openWindow("patient"); setStatus("Watching your lips. Mouth one of the three, silently."); }}>
