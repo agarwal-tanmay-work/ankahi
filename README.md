@@ -270,7 +270,9 @@ Tested end to end (`scripts/e2e-relay.mjs`) with three separate browser profiles
 - the answer, in Tamil, reaching the phone;
 - the nurse's "Coming now" reaching the bedside in Hindi;
 - a second bed pairing with the same phone;
-- a question to that bed reaching only that bed, and its answer arriving labelled with its name.
+- a question to that bed reaching only that bed, and its answer arriving labelled with its name;
+- a question sent while that bed's screen was reconnecting still arriving (each device asks the relay for what it missed);
+- an urgent answer alarming the phone with the bed's name, "I'm on it" telling the patient help is coming, and the acknowledged alert staying acknowledged after the phone reloads.
 
 ## 10. Testing and verification
 
@@ -279,7 +281,7 @@ Tested end to end (`scripts/e2e-relay.mjs`) with three separate browser profiles
 | Type check, logic self-test, model equivalence | `npm test` | **543/543** self-test checks: 59 named checks of the logic and texts (safety rules, ranking, segmenter, blinks, negation, whisper variants, every text in its own script) plus 484 whisper-matching checks (44 phrases × 11 languages). Browser lip encoder = PyTorch (max diff ≈ 2×10⁻⁶); browser features = Python features (≈ 2×10⁻⁷); browser fused reader = Python (probabilities ≈ 10⁻⁵, same first guess on 10/10 held-out clips) |
 | Lip reading, live browser with real faces | `npm run e2e -- <assets>` (assets from `ml/make_e2e.py`) | 34 of 36 held-out sentences recognised first try, 35 of 36 in the top three (3 actors × 12 sentences) |
 | Teach screen with a camera | `node scripts/e2e-teach.mjs <video.y4m>` | examples captured, 110 features per frame |
-| Encrypted relay, three devices | `node scripts/e2e-relay.mjs` | pair → ask → answer → phone → nurse reply → second bed, targeted question: 8/8 pass |
+| Encrypted relay, three devices | `node scripts/e2e-relay.mjs` | pair → ask → answer → phone → nurse reply → second bed, targeted question → message during a reconnect → urgent alert → "I'm on it" → reload: 12/12 pass, locally and on the live site |
 | Own voice with real Sarvam calls | `node scripts/e2e-voice.mjs <clip.wav>` | two runs: 43/44 and 44/44 answers verified word for word in the cloned voice (the miss was said in the stock voice); voice deleted |
 | Sarvam round trip (speech → text) | manual script | 6/6 sentences heard back word for word |
 | API protections | `curl` against the server | another site's request → 403; over the rate limit → 429; oversized body → 413 |

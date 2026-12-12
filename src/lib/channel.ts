@@ -37,14 +37,33 @@ const ROOM_KEY = "ankahi-room"; // this bedside's own room
 const WARD_KEY = "ankahi-ward"; // the beds this nurse device has paired with
 
 const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("ankahi") : null;
-const seen = new Set<string>();
+// Messages this tab has already handled. Kept across a reload (sessionStorage), so the relay's
+// catch-up after a reload delivers only what was missed: an acknowledged alert never sounds again.
+const SEEN_KEY = "ankahi-seen";
+const seen = new Set<string>(
+  (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(SEEN_KEY) ?? "[]") as string[];
+    } catch {
+      return [];
+    }
+  })(),
+);
+function markSeen(uid: string) {
+  seen.add(uid);
+  try {
+    sessionStorage.setItem(SEEN_KEY, JSON.stringify([...seen].slice(-300)));
+  } catch {
+    /* private mode or storage full: duplicates are still dropped within this page */
+  }
+}
 const listeners = new Set<(m: Wire) => void>();
 const states = new Set<(s: RelayState) => void>();
 export type RelayState = "off" | "connecting" | "on" | "error";
 
 function deliver(w: Wire) {
   if (!w?.uid || seen.has(w.uid)) return;
-  seen.add(w.uid);
+  markSeen(w.uid);
   listeners.forEach((fn) => fn(w));
 }
 bc?.addEventListener("message", (e) => deliver(e.data as Wire));
@@ -150,7 +169,13 @@ async function open(room: Room, text: string): Promise<Wire | null> {
 }
 
 // ---------------------------------------------------------------- relay connections (one per room)
-const conns = new Map<string, { es: EventSource; state: RelayState }>();
+// ntfy only streams messages published after a subscription is up, so a message sent while this
+// device was still connecting (or reconnecting after a network blip) would be lost. Every
+// subscription therefore asks for what it missed ("since": the last message it got, or the last
+// 30 s on first connect), and polls once after connecting. Duplicates are dropped by their uid.
+const CATCH_UP_S = 30;
+type Conn = { es: EventSource | null; state: RelayState; since: string; fails: number; timer?: ReturnType<typeof setTimeout> };
+const conns = new Map<string, Conn>();
 let relayState: RelayState = "off";
 function updateState() {
   const all = [...conns.values()].map((c) => c.state);
@@ -165,40 +190,65 @@ const rooms = (): Room[] => {
   return own && !ward.some((r) => r.id === own.id) ? [own, ...ward] : ward;
 };
 
+/** One relay message (from the live stream or a catch-up poll): decrypt and deliver it. */
+async function receive(room: Room, c: Conn, raw: string) {
+  try {
+    const data = JSON.parse(raw) as { id?: string; event?: string; message?: string };
+    if (data.event && data.event !== "message") return;
+    if (data.id) c.since = data.id; // a reconnect asks for everything after this one
+    if (!data.message) return;
+    const w = await open(room, data.message);
+    if (w) deliver({ ...w, room: room.id });
+  } catch {
+    /* keepalives and noise */
+  }
+}
+
+function subscribe(room: Room, c: Conn) {
+  const since = c.since;
+  const es = new EventSource(`${RELAY}/ankahi-${room.id}/sse?since=${encodeURIComponent(since)}`);
+  c.es = es;
+  es.onopen = () => {
+    c.fails = 0;
+    c.state = "on";
+    updateState();
+    // Belt and braces: anything published just before the stream was registered.
+    void fetch(`${RELAY}/ankahi-${room.id}/json?poll=1&since=${encodeURIComponent(since)}`)
+      .then((r) => (r.ok ? r.text() : ""))
+      .then(async (text) => {
+        for (const line of text.split("\n")) if (line.trim()) await receive(room, c, line);
+      })
+      .catch(() => {});
+  };
+  es.onerror = () => {
+    // Reconnect ourselves (the browser's own retry would ask for the stale "since").
+    es.close();
+    if (conns.get(room.id) !== c) return;
+    c.fails++;
+    c.state = c.fails >= 3 ? "error" : "connecting";
+    updateState();
+    clearTimeout(c.timer);
+    c.timer = setTimeout(() => conns.get(room.id) === c && subscribe(room, c), Math.min(1000 * 2 ** c.fails, 15000));
+  };
+  es.onmessage = (ev) => void receive(room, c, ev.data);
+}
+
 /** Connects to every room this device belongs to (its own bed, and the beds it nurses). */
 export function connect() {
   if (typeof EventSource === "undefined") return;
   const want = new Map(rooms().map((r) => [r.id, r]));
   for (const [id, c] of conns) {
     if (!want.has(id)) {
-      c.es.close();
+      clearTimeout(c.timer);
+      c.es?.close();
       conns.delete(id);
     }
   }
   for (const room of want.values()) {
     if (conns.has(room.id)) continue;
-    const es = new EventSource(`${RELAY}/ankahi-${room.id}/sse`);
-    const c = { es, state: "connecting" as RelayState };
+    const c: Conn = { es: null, state: "connecting", since: String(Math.floor(Date.now() / 1000) - CATCH_UP_S), fails: 0 };
     conns.set(room.id, c);
-    es.onopen = () => {
-      c.state = "on";
-      updateState();
-    };
-    es.onerror = () => {
-      c.state = es.readyState === EventSource.CLOSED ? "error" : "connecting";
-      updateState();
-    };
-    es.onmessage = async (ev) => {
-      try {
-        const data = JSON.parse(ev.data) as { event?: string; message?: string };
-        if (data.event && data.event !== "message") return;
-        if (!data.message) return;
-        const w = await open(room, data.message);
-        if (w) deliver({ ...w, room: room.id });
-      } catch {
-        /* keepalives and noise */
-      }
-    };
+    subscribe(room, c);
   }
   updateState();
 }
@@ -237,7 +287,7 @@ async function relaySend(room: Room, w: Wire) {
  *  this bedside's own room, or else (a nurse device with no bed chosen) to every paired bed. */
 export function send(msg: ChannelMessage, opts: { to?: string; bed?: string } = {}) {
   const w = { ...msg, at: Date.now(), uid: b64u(randomBytes(9)), ...(opts.bed ? { bed: opts.bed } : {}) } as Wire;
-  seen.add(w.uid);
+  markSeen(w.uid); // our own message, echoed back by the relay
   bc?.postMessage(w);
   const own = getRoom();
   const targets = opts.to ? rooms().filter((r) => r.id === opts.to) : own ? [own] : getWard();
