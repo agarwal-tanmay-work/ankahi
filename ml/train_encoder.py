@@ -28,7 +28,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 sys.path.insert(0, os.path.dirname(__file__))
-from lipdata import cremad_segments, grid_segments, miracl_segments  # noqa: E402
+from lipdata import cremad_segments, fill_missing, grid_segments, miracl_segments, trim_still  # noqa: E402
 from lipfeat import N_COORD, N_FRAME, T, center, prepare, resample  # noqa: E402
 
 torch.set_num_threads(4)
@@ -111,6 +111,33 @@ def dtw(a: np.ndarray, b: np.ndarray, band: int = 10) -> float:
 
 def dtw_feats(seq: np.ndarray, mean: np.ndarray, std: np.ndarray) -> np.ndarray:
     return (center(seq) - mean) / std
+
+
+def extra_segments(feat_dir: str, prefix: str, still: float, max_per_class: int = 0, center_share: float = 1.0):
+    """Training takes from ml/extract_tree.py features: <speaker>.npz with keys c<class>_<n>."""
+    segs, per = [], defaultdict(int)
+    for f in sorted(os.listdir(feat_dir)):
+        if not f.endswith(".npz"):
+            continue
+        data = np.load(os.path.join(feat_dir, f))
+        for key in data.files:
+            cls = key.rsplit("_", 1)[0]
+            if max_per_class and per[cls] >= max_per_class:
+                continue
+            seq = fill_missing(data[key])
+            if seq is None:
+                continue
+            if center_share < 1.0:  # in-the-wild word clips carry the neighbouring words at both ends
+                n = len(seq)
+                cut = int(round(n * (1 - center_share) / 2))
+                seq = seq[cut:n - cut] if n - 2 * cut >= 6 else seq
+            else:
+                seq = trim_still(seq, still)
+            if len(seq) < 6:
+                continue
+            per[cls] += 1
+            segs.append((seq, f"{prefix}:{cls}", f"{prefix}-{f[:-4]}"))
+    return segs
 
 
 # ------------------------------------------------------------- evaluation
@@ -286,6 +313,9 @@ def main():
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--still", type=float, default=0.004, help="motion threshold for trimming still frames")
     ap.add_argument("--eval-only", action="store_true", help="re-evaluate <out>/lipenc.pt without training")
+    ap.add_argument("--extra", action="append", default=[], help="more training data from ml/extract_tree.py: DIR=PREFIX")
+    ap.add_argument("--extra-max", type=int, default=0, help="at most this many takes per extra class (0 = all)")
+    ap.add_argument("--extra-center", type=float, default=1.0, help="keep this central share of each extra take")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
@@ -312,6 +342,13 @@ def main():
         train += grid_segments(args.grid_dir, args.align, grid_train)
     if crema_train:
         train += [s[:3] for s in cremad_segments(args.crema_dir, crema_train, args.still)]
+    extra_info = {}
+    for spec in args.extra:
+        d, prefix = spec.rsplit("=", 1)
+        segs = extra_segments(d, prefix, args.still, args.extra_max, args.extra_center)
+        extra_info[prefix] = {"dir": os.path.basename(os.path.normpath(d)), "takes": len(segs), "classes": len({s[1] for s in segs})}
+        print(f"extra {prefix}: {len(segs)} takes, {extra_info[prefix]['classes']} classes", flush=True)
+        train += segs
     counts = defaultdict(int)
     for s in train:
         counts[s[1]] += 1
@@ -347,7 +384,7 @@ def main():
         sched.step()
         if step % 250 == 0 or step == args.steps - 1:
             print(f"step {step} loss {loss.item():.3f} ({time.time() - t0:.0f}s)", flush=True)
-    info = {"trained_on": {"grid_speakers": grid_train, "crema_actors": len(crema_train)}, "classes": len(labels),
+    info = {"trained_on": {"grid_speakers": grid_train, "crema_actors": len(crema_train), **({"extra": extra_info} if extra_info else {})}, "classes": len(labels),
             "segments": len(train), "steps": args.steps}
     torch.save({"enc": enc.state_dict(), "mean": mean, "std": std, "labels": labels}, os.path.join(args.out, "lipenc.pt"))
     export(enc, mean, std, args.out, info)

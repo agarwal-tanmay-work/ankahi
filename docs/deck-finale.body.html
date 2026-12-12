@@ -141,13 +141,13 @@
   <div class="body">
     <table>
       <tr><th style="width:19%">Layer</th><th>Built by us</th><th style="width:27%">If the API fails</th></tr>
-      <tr><td>Silent lip reading</td><td>Our encoder, trained on 41,551 segments from {{TRAIN_SPEAKERS}} speakers, fused with template matching; calibrated "unsure"; twitch-proof segmenter. Plain TypeScript, checked equal to PyTorch</td><td>Unsure → three cards for a blink or tap</td></tr>
+      <tr><td>Silent lip reading</td><td>Our encoder, trained on 41,551 segments from {{TRAIN_SPEAKERS}} speakers, fused with template matching; keeps learning from every answer the patient confirms; calibrated "unsure". Plain TypeScript, checked equal to PyTorch</td><td>Unsure → three cards for a blink or tap</td></tr>
       <tr><td>The question</td><td>On-device ranker for code-mixed Hindi, Tamil, English; lips × question, where an urgent answer can never be lowered</td><td>No LLM → on-device ranker → urgent first</td></tr>
       <tr><td>Own voice</td><td>Every take transcribed back: ≤ 15% wrong characters and every "not" kept, or it isn't played</td><td>Stock Indian voice → browser voice</td></tr>
       <tr><td>Nurse's phone</td><td>AES-GCM end to end, a room per bed, catch-up after reconnects, alerts repeat until "I'm on it"</td><td>Same browser needs no network; bedside calls for help</td></tr>
       <tr><td>11 languages</td><td>44 answers; 464 machine translations back-checked, 115 fixed by hand</td><td>All answers ship offline</td></tr>
     </table>
-    <p class="small">Live in the app: Inside Ankahi runs these checks on demand (relay round trip, translation, a spoken round trip). Built by voice with Wispr Flow; CI runs 548 self-tests on every push.</p>
+    <p class="small">Live in the app: Inside Ankahi runs these checks on demand (relay round trip, translation, a spoken round trip). Built by voice with Wispr Flow; CI runs 554 self-tests on every push.</p>
   </div>
   <div class="foot"><span>Ankahi · अनकही</span><span>06</span></div>
 </section>
@@ -213,7 +213,7 @@
   <div class="body">
     <table>
       <tr><th style="width:27%">Risk</th><th>How we handle it</th></tr>
-      <tr><td>Accuracy on real patients is unproven</td><td>Learns each patient; the question narrows it; unsure means a blink to confirm. A January pilot measures "need understood in under 10 s"</td></tr>
+      <tr><td>Accuracy on real patients, and in Hindi, is unproven</td><td>We found no Hindi lip data we could use, so each patient teaches theirs and every confirmed answer adds one; the question narrows it; unsure means a blink. The January pilot measures it</td></tr>
       <tr><td>A wrong message harms a patient</td><td>Urgent never suppressed; no unasked yes or no; alerts repeat until answered; the bedside calls for help after a minute. Each rule is tested</td></tr>
       <tr><td>Regulation</td><td>A low-risk communication aid (SRAVI was Class I); regulatory opinion under the Medical Devices Rules before paid use; pilot under ethics approval, registered with CTRI</td></tr>
       <tr><td>Privacy (DPDP Act)</td><td>Video never leaves the device; end-to-end encryption; consent for the voice; "New patient" wipes the device</td></tr>

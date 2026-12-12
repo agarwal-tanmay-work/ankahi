@@ -55,6 +55,32 @@ Everything runs in the browser in plain TypeScript, offline, with no ML runtime:
 
 **Features:** extracted with the same `face_landmarker.task` the browser uses (`ml/extract_grid.py`, `ml/extract_dir.py`, `ml/extract_miracl.py`).
 
+## Data we looked for, and why there is no Hindi in training
+
+The encoder needs **full-face** video: its features are aligned to the eyes, so mouth-only crops can't be used. It also needs a licence that allows a product. Searched in December 2026 on Zenodo, Figshare, Hugging Face, Mendeley Data and in the papers:
+
+| Dataset | Language | What we found | Used? |
+|---|---|---|---|
+| LRW, LRS2 (BBC) | English | Non-commercial research only, under an agreement with the BBC | No |
+| LRS3 (TED) | English | CC BY-NC-ND | No |
+| vVISWa | Hindi, Marathi, English (10 speakers) | Not publicly downloadable | No |
+| MARC (Zero-AVSR, 2025) | 82 languages, Hindi included | Assembled from LRS3, MuAViC, VoxCeleb2 and AVSpeech, under their licences | No |
+| LipBengal | Bengali (150 speakers) | 62 GB, gated on Hugging Face | No |
+| Kannada lip-reading set (Mendeley, 2026) | Kannada (8 speakers, 27 words and phrases) | CC BY 4.0; downloads sit behind a browser check | Test set, once downloaded by hand (`ml/extract_tree.py`, `ml/eval_language.py`) |
+| LRW-B (Mendeley) | Bangla | CC BY 4.0; same | Same |
+| ID-LR | Indonesian (230 words) | CC BY 4.0, but the archive is password-protected | No |
+| LRRo | Romanian | CC BY 4.0, but 64×64 mouth crops only | No |
+| SLRD | Sindhi (30 speakers, laryngectomy words) | CC BY 4.0, mouth crops only | Only the cold-start word model |
+
+**What this means:** no Hindi lip-reading data we could download and use. So the language comes from each patient: three silent takes per answer, plus every answer they confirm at the bedside (`withLearned` in `src/lib/people.ts`, at most 4 per answer). A consented silent-lip dataset in Hindi and Tamil, stored as landmark numbers and never video, is the pilot's job.
+
+**Testing on a new language** (any speaker/class video collection, folders or zips):
+```bash
+python ml/extract_tree.py <download> feats/kannada public/mediapipe/face_landmarker.task
+python ml/eval_language.py <model dir with lipenc.pt> feats/kannada kannada --out kannada.json
+```
+`--extra feats/kannada=kn` adds such a set to training in `ml/train_encoder.py`.
+
 ## Evaluation
 `ml/encoder_metrics.json`: every number is measured on speakers never used in training.
 - **Same tasks for every method.** The encoder, DTW and the fused reader are scored on identical query tasks (up to 400 per condition).
