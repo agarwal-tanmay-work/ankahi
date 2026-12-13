@@ -36,11 +36,15 @@ export function similarity(a: string, b: string): number {
 
 export const MATCH_THRESHOLD = 0.75;
 
-/** Best phrase for this text across all languages and romanised Hindi, or null. */
+/** Best phrase for this text across all languages and romanised Hindi, or null.
+ *  A text and a phrase must agree on negation: "No thank you" is never "Thank you", and
+ *  "I can breathe" is never "I can't breathe". */
 export function matchPhrase(text: string, phrases: Phrase[]): { phrase: Phrase; score: number } | null {
   let best: { phrase: Phrase; score: number } | null = null;
+  const neg = negated(text);
   for (const p of phrases) {
     for (const candidate of [...LANGS.map((l) => p[l]), p.mouth]) {
+      if (negated(candidate) !== neg) continue;
       const score = similarity(text, candidate);
       if (!best || score > best.score) best = { phrase: p, score };
     }
@@ -52,7 +56,18 @@ export function matchPhrase(text: string, phrases: Phrase[]): { phrase: Phrase; 
 // "mujhe paani chahiye", "i need some water": a short sentence that contains a
 // phrase's key words. Skipped when the sentence is negated ("paani nahi chahiye").
 // Whole words only (after norm() removes apostrophes, "don't" becomes "don t").
-const NEGATION = new Set(["nahi", "nahin", "nai", "mat", "not", "don", "dont", "no", "never", "नहीं", "मत", "வேண்டாம்", "இல்லை"]);
+const NEGATION = new Set(["nahi", "nahin", "nai", "mat", "not", "don", "dont", "no", "never", "नहीं", "मत", "வேண்டாம்", "இல்லை",
+  // after norm() removes the apostrophe, "can't" is "can t", "won't" is "won t"
+  "t", "cannot", "nope", "नही", "नहि", "नाही", "नाहीये", "না", "নেই", "ના", "નથી", "નહિ", "ਨਹੀਂ", "ਨਾ", "ନା", "ନାହିଁ", "ഇല്ല", "లేదు",
+  "వద్దు", "తెలియదు", "ಇಲ್ಲ", "ಬೇಡ"]);
+/** Negations written into a word in Tamil, Malayalam, Telugu, Kannada and Odia ("முடியவில்லை", "ಆಗ್ತಿಲ್ಲ"). */
+const NEGATION_PARTS = ["இல்லை", "ில்லை", "முடியா", "ഇല്ല", "ില്ല", "లేదు", "లేక", "ಇಲ್ಲ", "ಿಲ್ಲ", "ନାହିଁ", "ପାରୁନି", "ହେଉନି", "ଜାଣିନି"];
+
+/** True when the text says "no" / "not" in any of the 11 languages. */
+export function negated(text: string): boolean {
+  const t = norm(text);
+  return t.split(" ").some((w) => NEGATION.has(w)) || NEGATION_PARTS.some((w) => t.includes(w));
+}
 const FILLER = new Set(["i", "a", "the", "some", "please", "me", "my", "is", "am", "mujhe", "mera", "meri", "hai", "ho", "chahiye", "enakku", "எனக்கு", "मुझे", "है", "चाहिए"]);
 
 function keyWordMatch(text: string, phrases: Phrase[]): { phrase: Phrase; score: number } | null {

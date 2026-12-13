@@ -15,7 +15,7 @@ import { loadLipWord, wordScores, type LipWordModel } from "../lib/lipword";
 import { matchPhrase, MATCH_THRESHOLD, similarity, soundsUrgent } from "../lib/match";
 import { examplesFor, GUEST, GUEST_PHRASES, learnedCount, phrasesTaught, withLearned } from "../lib/people";
 import { loadPhrases } from "../lib/phrases";
-import { defaultRanking, fromRanking, fuse, keywordRanking, mayAutoSpeak, normalise, topN, understands, urgentFromLips } from "../lib/ranking";
+import { categoryRanking, defaultRanking, fromRanking, fuse, keywordRanking, mayAutoSpeak, normalise, topN, understands, urgentFromLips } from "../lib/ranking";
 import { QuestionRecorder } from "../lib/recorder";
 import { loadSettings } from "../lib/settings";
 import { chime, speak } from "../lib/speech";
@@ -401,9 +401,7 @@ export function Patient({ stage = false }: { stage?: boolean }) {
         await say(() => speak(local, P, settings.gender === "male" ? "female" : "male", undefined, { ownVoice: false }));
       });
       if (fromCategory) {
-        const boosted: Scores = {};
-        for (const p of e.phrases) boosted[p.id] = (p.category === fromCategory ? 5 : 1) * (p.urgent ? 2 : 1);
-        e.context = normalise(boosted);
+        e.context = categoryRanking(fromCategory, e.phrases);
         setTick((t) => t + 1);
         setStatus("Watching the lips. Mouth the answer now.");
         return;

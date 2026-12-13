@@ -74,6 +74,21 @@ export function urgentFromLips(lip: Scores, urgent: ReadonlySet<string>): string
     .find((id) => top2.includes(id) || (lip[id] ?? 0) >= DECIDE.urgentLip);
 }
 
+/** Short replies to "Do you need something?" besides a need itself. A need is the likely answer, but
+ *  "No", "I am okay", "Thank you" or "Yes" must stay among the choices, so the lips decide. */
+const NEEDS_REPLIES = ["no", "yes", "okay", "thanks"];
+/** Their weight as a share of one need's: needs still come first, but a clear "No" is never buried. */
+const REPLY_SHARE = 0.8;
+
+/** The nurse tapped a quick question ("Do you need something?", "Where does it hurt?"...): that group
+ *  of answers is raised; urgent answers keep double weight. */
+export function categoryRanking(cat: Phrase["category"], phrases: Phrase[]): Scores {
+  const out: Scores = {};
+  for (const p of phrases) out[p.id] = (p.category === cat ? 5 : 1) * (p.urgent ? 2 : 1);
+  if (cat === "needs") for (const id of NEEDS_REPLIES) if (id in out) out[id] = 5 * REPLY_SHARE;
+  return normalise(out);
+}
+
 // ---- offline fallback: understand common questions without any API key ----
 // Romanised Hindi/Tamil, English and native script. Not perfect, but it means
 // "Dard kahan hai?" offers body parts even when Claude is not configured.
@@ -138,6 +153,10 @@ export function keywordRanking(question: string, phrases: Phrase[]): Scores {
   // "Kya" is both "what" and the yes/no marker in Hindi: "Aapko kya chahiye?" (what do you need?)
   // names no item, so it asks for a need, not yes or no. "Kya aapko paani chahiye?" names one.
   const needsAsked = has(CATEGORY_WORDS.needs ?? []);
+  if (!wh && needsAsked && !matchedItem) {
+    const need = Math.max(...phrases.filter((p) => p.category === "needs").map((p) => out[p.id] ?? 0));
+    for (const id of NEEDS_REPLIES) if (id in out) out[id] = Math.max(out[id], REPLY_SHARE * need);
+  }
   if (!wh && (matchedItem || (has(YES_NO) && !needsAsked))) {
     const top = Math.max(...Object.values(out));
     // Yes and no weigh the same as the named item: the lips decide, never a leading question.

@@ -5,7 +5,7 @@ import { BlinkDetector } from "../src/lib/blink";
 import { classify, Segmenter } from "../src/lib/lips";
 import { matchPhrase, soundsUrgent } from "../src/lib/match";
 import { CATEGORY_LABEL, ELSE_LABEL, READ_ALOUD, REPLIES } from "../src/lib/i18n";
-import { defaultRanking, fuse, isConfident, keywordRanking, mayAutoSpeak, topN, understands, urgentFromLips } from "../src/lib/ranking";
+import { categoryRanking, defaultRanking, fuse, isConfident, keywordRanking, mayAutoSpeak, topN, understands, urgentFromLips } from "../src/lib/ranking";
 import { examplesFor, GUEST, GUEST_PHRASES, LEARNED_PER_PHRASE, learnedCount, withLearned } from "../src/lib/people";
 import { LANGS, type Example, type Lang, type Phrase } from "../src/lib/types";
 
@@ -157,6 +157,29 @@ for (const q of ["Aapko kya chahiye?", "आपको क्या चाहि�
   const needs = got.filter((id) => phrases.find((p) => p.id === id)?.category === "needs").length;
   check(`question "${q}" asks for a need`, !got.includes("yes") && !got.includes("no") && needs >= 2, `top3 ${got.join(", ")}`);
 }
+
+// "Do you need something?": a need is likely, but "No" (or okay / thank you) must stay among the cards.
+{
+  const urgentIds = new Set(phrases.filter((p) => p.urgent).map((p) => p.id));
+  const lip = { no: 0.4, yes: 0.12, water: 0.12, pain: 0.12, call_nurse: 0.12, cant_breathe: 0.12 };
+  for (const [name, ctx] of [
+    ["the quick question", categoryRanking("needs", phrases)],
+    ["\"Do you need something?\"", keywordRanking("Do you need something?", phrases)],
+    ["\"Aapko kya chahiye?\"", keywordRanking("Aapko kya chahiye?", phrases)],
+  ] as const) {
+    const cards = topN(fuse(lip, ctx, urgentIds), 3);
+    check(`after ${name}, lips that say "No" put No on the cards`, cards[0] === "no", cards.join(", "));
+  }
+  const quick = topN(categoryRanking("needs", phrases), 3);
+  check("the needs quick question still offers needs first", quick.every((id) => phrases.find((p) => p.id === id)?.category === "needs"), quick.join(", "));
+}
+
+// A whisper must agree with the phrase on negation: "No thank you" is not "Thank you".
+for (const [text, wrong] of [["No thank you", "thanks"], ["नहीं धन्यवाद", "thanks"], ["paani nahi chahiye", "water"], ["I can breathe", "cant_breathe"]] as const) {
+  const m = matchPhrase(text, phrases);
+  check(`whisper "${text}" is never taken as "${wrong}"`, m?.phrase.id !== wrong, m ? m.phrase.id : "no match: translated whole");
+}
+check("negated whispers still match negated phrases", matchPhrase("I can't breathe", phrases)?.phrase.id === "cant_breathe" && matchPhrase("No", phrases)?.phrase.id === "no" && matchPhrase("I don't know", phrases)?.phrase.id === "dont_know");
 
 // 3. Blinks: normal blink ignored, 0.6 s blink selects, two long blinks = undo
 {
