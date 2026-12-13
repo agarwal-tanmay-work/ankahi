@@ -4,9 +4,9 @@
 import { Download, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FaceFrame } from "../lib/face";
-import { motion, TUNING } from "../lib/lips";
+import { Segmenter } from "../lib/lips";
 import { loadPhrases } from "../lib/phrases";
-import { addPersonalExample } from "../lib/store";
+import { getPersonalExamples, replacePersonalExamples } from "../lib/store";
 import type { Example, Phrase } from "../lib/types";
 import { useFace } from "../lib/useFace";
 
@@ -18,18 +18,8 @@ const EN_CUE: Record<string, string> = {
 };
 const TAKES = 3;
 const COUNTDOWN_MS = 1500;
-const CAPTURE_MS = 2500;
+const LISTEN_MS = 5000; // time to mouth the word once; the take ends when the lips stop, as at the bedside
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** Keeps the mouthing plus 2 still frames each side (as Teach and training do). */
-function trim(frames: number[][]): number[][] {
-  const moving = (i: number) => i > 0 && motion(frames[i], frames[i - 1]) > TUNING.motionStart;
-  let a = 1;
-  while (a < frames.length && !moving(a)) a++;
-  let b = frames.length - 1;
-  while (b > a && !moving(b)) b--;
-  return frames.slice(Math.max(0, a - 2), Math.min(frames.length, b + 3));
-}
 
 export function Collect() {
   const [phrases, setPhrases] = useState<Phrase[]>([]);
@@ -38,13 +28,21 @@ export function Collect() {
   const [progress, setProgress] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string[]>([]);
-  const capture = useRef<number[][] | null>(null);
+  // Each take is cut exactly as the bedside cuts what a patient mouths: the same segmenter.
+  const seg = useRef<{ s: Segmenter; got: (frames: number[][]) => void } | null>(null);
   const faceSeen = useRef(false);
+  const [level, setLevel] = useState(0);
   useEffect(() => void loadPhrases().then(setPhrases), []);
 
   const { videoRef, state } = useFace((f: FaceFrame) => {
     faceSeen.current = f.found;
-    if (f.found && capture.current && f.feat.length) capture.current.push(f.feat);
+    if (!f.found || !f.feat.length) return;
+    const c = seg.current;
+    if (c) {
+      setLevel(Math.min(1, c.s.lastMotionAt === f.t ? 1 : 0.15));
+      const out = c.s.push(f.feat, f.t);
+      if (out) c.got(out);
+    }
   });
 
   const run = async () => {
@@ -67,22 +65,24 @@ export function Collect() {
           setCue({ word, hi: hint, phase: "ready" });
           await wait(COUNTDOWN_MS);
           setCue({ word, hi: hint, phase: "now" });
-          capture.current = [];
-          await wait(CAPTURE_MS);
-          const frames = trim(capture.current ?? []);
-          capture.current = null;
+          const frames = await new Promise<number[][]>((resolve) => {
+            const timer = setTimeout(() => resolve([]), LISTEN_MS);
+            seg.current = { s: new Segmenter(), got: (fr) => { clearTimeout(timer); resolve(fr); } };
+          });
+          seg.current = null;
           if (frames.length >= 8 && faceSeen.current) {
             takes.push({ phraseId: p.id, frames, by: `starter:${who}`, variant });
             got++;
             n++;
           } else {
-            setProgress("Didn't see the lips move: once more, a little bigger");
-            await wait(900);
+            setProgress("Didn't see one clear word. Keep still, then mouth it bigger and slower, then stop.");
+            await wait(1800);
           }
         }
       }
-      // On this device straight away, and as a file to ship with the app.
-      for (const t of takes) await addPersonalExample(t);
+      // On this device straight away (replacing this person's earlier takes), and as a file for the app.
+      const kept = (await getPersonalExamples()).filter((x) => x.by !== `starter:${who}`);
+      await replacePersonalExamples([...kept, ...takes]);
       const blob = new Blob([JSON.stringify(takes)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -102,7 +102,8 @@ export function Collect() {
       <h1>Record the ready-made lip library</h1>
       <p className="muted">
         For the team, once, before the demo, so the patient never has to train anything. Each person mouths 8 answers in Hindi and in
-        English, 3 times each, silently (about 4 minutes). Face the camera with light on your face.
+        English, 3 times each, silently (about 4 minutes). Sit close to the camera with light on your face. For each word: keep still, mouth it once,
+        big and slow, like talking through a window, then stop.
       </p>
       <div className="collect-stage">
         <div className="collect-cam">
@@ -112,9 +113,10 @@ export function Collect() {
         <div className={`collect-cue ${cue?.phase ?? ""}`}>
           {cue ? (
             <>
-              <span className="collect-step">{cue.phase === "ready" ? "Get ready…" : "Mouth it now, no sound"}</span>
+              <span className="collect-step">{cue.phase === "ready" ? "Keep still… get ready" : "Now: mouth it once, big and slow, then stop"}</span>
               <span className="collect-word">{cue.word}</span>
               <span className="collect-hi" lang="hi">{cue.hi}</span>
+              {cue.phase === "now" && <span className="collect-meter"><i style={{ width: `${Math.round(level * 100)}%` }} /></span>}
               <span className="muted">{progress}</span>
             </>
           ) : (
