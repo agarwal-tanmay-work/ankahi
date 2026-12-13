@@ -12,7 +12,7 @@ import { isV2 } from "../lib/lipencoder";
 import { loadLipReader, prepareExamples, readLips, UNSURE_BELOW } from "../lib/lipreader";
 import { Segmenter } from "../lib/lips";
 import { matchPhrase, MATCH_THRESHOLD, soundsUrgent } from "../lib/match";
-import { examplesFor, withLearned } from "../lib/people";
+import { GUEST, withLearned } from "../lib/people";
 import { loadPhrases } from "../lib/phrases";
 import { isConfident, topN, urgentFromLips } from "../lib/ranking";
 import { QuestionRecorder } from "../lib/recorder";
@@ -84,7 +84,9 @@ export function Talk() {
       const [ph, ex] = await Promise.all([loadPhrases(), getAllExamples(), loadLipReader()]);
       e.phrases = ph;
       e.urgentIds = new Set(ph.filter((p) => p.urgent).map((p) => p.id));
-      e.examples = examplesFor(ex.filter(isV2), whose);
+      // No training needed: everyone's takes (the ready-made lip library, recorded once by several
+      // people), plus anything this patient confirmed, which makes it personal over time.
+      e.examples = ex.filter((x) => isV2(x) && x.by !== GUEST);
       setTaught(new Set(e.examples.map((x) => x.phraseId)).size);
       void prepareExamples(e.examples);
     })();
@@ -165,7 +167,7 @@ export function Talk() {
       const seg = f.feat.length ? e.segmenter.push(f.feat, f.t) : null;
       if (!seg) return;
       if (!e.examples.length) {
-        setStatus("Lips are not taught yet: use the voice, or teach the lips first (Teach lips, below).");
+        setStatus("The lip library is not recorded on this device yet: use the voice for now.");
         setStep("choose");
         return;
       }
@@ -178,7 +180,10 @@ export function Talk() {
       e.lastSeg = seg;
       const urgent = urgentFromLips(reading.scores, e.urgentIds);
       const top = ids[0];
-      const sure = reading.method === "fused" && reading.best >= UNSURE_BELOW && isConfident(reading.scores) && top !== "yes" && top !== "no";
+      // Read against other people's lips, it always asks: the patient taps the right one. It speaks by
+      // itself only for answers this patient has already confirmed or taught.
+      const own = e.examples.some((x) => x.phraseId === top && (x.learned || (whose && x.by === whose)));
+      const sure = own && reading.method === "fused" && reading.best >= UNSURE_BELOW && isConfident(reading.scores) && top !== "yes" && top !== "no";
       if (sure && (!urgent || urgent === top)) {
         void learnAndSay(top, false);
         return;
@@ -363,12 +368,12 @@ export function Talk() {
       <footer className="talk-foot">
         <span>{LANG_LABEL[P]} → {LANG_LABEL[N]}{settings.bedName ? ` · ${settings.bedName}` : ""}</span>
         <span>
-          {camState === "denied" ? "Camera blocked" : taught === null ? "" : taught ? `Lips taught: ${taught} answers` : "Lips not taught yet"}
+          {camState === "denied" ? "Camera blocked" : taught === null ? "" : taught ? `Lip reading ready: ${taught} answers` : "Lip library not recorded yet"}
         </span>
         <span className="talk-links">
-          <a href="#/record">Teach lips</a>
           <button className="link" onClick={() => setShowPair((v) => !v)}><Smartphone aria-hidden="true" width={14} height={14} /> Nurse's phone</button>
           <a href="#/setup">Settings</a>
+          <a href="#/patient">Advanced</a>
         </span>
       </footer>
       {showPair && <PairAlerts onClose={() => setShowPair(false)} />}

@@ -1,7 +1,8 @@
-import { BellRing, Cpu, GraduationCap, Hand, MonitorPlay, Moon, Settings2, Stethoscope, Sun, UserRound } from "lucide-react";
+import { Cpu, GraduationCap, Hand, MonitorPlay, Moon, Settings2, Stethoscope, Sun, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BrandMark } from "./components/Brand";
 import { Alerts } from "./screens/Alerts";
+import { Collect } from "./screens/Collect";
 import { Inside } from "./screens/Inside";
 import { Nurse } from "./screens/Nurse";
 import { Patient } from "./screens/Patient";
@@ -10,10 +11,10 @@ import { Record } from "./screens/Record";
 import { Setup } from "./screens/Setup";
 import { Talk } from "./screens/Talk";
 
-export type Route = "talk" | "alerts" | "setup" | "patient" | "stage" | "nurse" | "record" | "inside" | "permissions";
-const ROUTES: Route[] = ["talk", "alerts", "setup", "patient", "stage", "nurse", "record", "inside", "permissions"];
+export type Route = "talk" | "alerts" | "collect" | "setup" | "patient" | "stage" | "nurse" | "record" | "inside" | "permissions";
+const ROUTES: Route[] = ["talk", "alerts", "collect", "setup", "patient", "stage", "nurse", "record", "inside", "permissions"];
 /** The two simple screens: the patient's one big button, and the nurse's phone that just buzzes. */
-const SIMPLE: Route[] = ["talk", "alerts"];
+const SIMPLE: Route[] = ["talk", "alerts", "collect"];
 
 // "#/nurse?room=..." (pairing link) -> "nurse": the query part is not part of the route.
 const routeFromHash = (): Route => {
@@ -26,6 +27,7 @@ export const go = (r: Route) => (window.location.hash = `/${r}`);
 const TITLES: Record<Route, string> = {
   talk: "Patient",
   alerts: "Nurse alerts",
+  collect: "Lip library",
   setup: "Setup",
   patient: "Patient",
   stage: "Stage view",
@@ -80,14 +82,7 @@ export function App() {
           <span className="brand-gloss" lang="hi">अनकही · the unsaid</span>
         </a>
         {SIMPLE.includes(route) ? (
-          <nav className="tabs simple-nav" aria-label="Screens">
-            {route === "talk" ? (
-              <a href="#/alerts"><BellRing aria-hidden="true" /><span>Nurse alerts</span></a>
-            ) : (
-              <a href="#/talk"><Hand aria-hidden="true" /><span>Patient</span></a>
-            )}
-            <a href="#/setup"><Settings2 aria-hidden="true" /><span>Full app</span></a>
-          </nav>
+          <span className="simple-spacer" />
         ) : (
         <nav className="tabs" aria-label="Screens">
           {NAV.map(({ route: r, label, Icon }) => (
@@ -110,6 +105,7 @@ export function App() {
       <main>
         {route === "talk" && <Talk />}
         {route === "alerts" && <Alerts />}
+        {route === "collect" && <Collect />}
         {route === "setup" && <Setup />}
         {route === "patient" && <Patient key={`patient?${query}`} />}
         {route === "stage" && <Patient stage key={`stage?${query}`} />}

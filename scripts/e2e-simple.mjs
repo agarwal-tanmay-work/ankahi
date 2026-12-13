@@ -41,7 +41,7 @@ try {
   await bed.getByRole("button", { name: /I want to say something/ }).waitFor({ timeout: 15000 });
   ok("the default screen is one big button");
   passed++;
-  await bed.waitForFunction(() => /Lips taught: \d+/.test(document.body.innerText), null, { timeout: 30000 });
+  await bed.waitForFunction(() => /Lip reading ready: \d+/.test(document.body.innerText), null, { timeout: 30000 });
   await bed.waitForTimeout(2000); // let the face tracker settle
 
   // 1. The patient presses the button: the nurse's phone is told at once.
