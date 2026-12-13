@@ -13,19 +13,19 @@ const ok = (m) => console.log(`PASS  ${m}`);
 try {
   const page = await (await browser.newContext({ permissions: ["camera", "microphone"], viewport: { width: 1280, height: 900 } })).newPage();
   await page.goto(`${base}/`);
-  await page.getByText("Lip reading ready: 16 answers").waitFor({ timeout: 30000 });
-  ok("a fresh device is ready for lip reading with no training: 16 answers from the shipped library");
+  await page.getByText("Lip reading ready: 5 answers").waitFor({ timeout: 30000 });
+  ok("a fresh device is ready for lip reading with no training: 5 answers from the shipped library");
   await page.waitForTimeout(2000);
   await page.getByRole("button", { name: "Mouth it, no sound" }).click();
-  await page.getByText("Can't breathe").first().waitFor({ timeout: 10000 });
-  ok("the lips screen shows the 16 words it can read");
+  await page.getByText("Dry mouth").first().waitFor({ timeout: 10000 });
+  ok("the lips screen shows the 5 words it can read");
   await page.locator(".talk-card").first().waitFor({ timeout: 30000 });
   ok(`lips read, cards offered: ${(await page.locator(".talk-card .talk-sub").allTextContents()).join(" / ")}`);
   await page.getByRole("button", { name: /show all/ }).click();
   const n = await page.locator(".talk-card").count();
   if (n !== 54) throw new Error(`show all gave ${n} cards`);
   ok("“None of these: show all” lists all 54 answers");
-  await page.locator(".talk-card", { hasText: "I need water" }).click();
+  await page.locator(".talk-card", { hasText: "My mouth is dry" }).click();
   ok(`a tap says it: ${(await page.locator(".talk-said-nurse").textContent({ timeout: 15000 }))?.trim()}`);
   console.log("\n5/5 passed");
 } catch (err) {
