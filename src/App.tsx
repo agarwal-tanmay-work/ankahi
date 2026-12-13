@@ -9,12 +9,15 @@ import { Patient } from "./screens/Patient";
 import { PermissionHelp } from "./screens/PermissionHelp";
 import { Record } from "./screens/Record";
 import { Setup } from "./screens/Setup";
+import { SimpleSettings } from "./screens/SimpleSettings";
 import { Talk } from "./screens/Talk";
 
-export type Route = "talk" | "alerts" | "collect" | "setup" | "patient" | "stage" | "nurse" | "record" | "inside" | "permissions";
-const ROUTES: Route[] = ["talk", "alerts", "collect", "setup", "patient", "stage", "nurse", "record", "inside", "permissions"];
+export type Route = "talk" | "alerts" | "collect" | "settings" | "setup" | "patient" | "stage" | "nurse" | "record" | "inside" | "permissions";
+const ROUTES: Route[] = ["talk", "alerts", "collect", "settings", "setup", "patient", "stage", "nurse", "record", "inside", "permissions"];
 /** The two simple screens: the patient's one big button, and the nurse's phone that just buzzes. */
-const SIMPLE: Route[] = ["talk", "alerts", "collect"];
+/** Screens with their own minimal top bar (no app header). */
+const BARE: Route[] = ["talk", "alerts", "settings"];
+const SIMPLE: Route[] = ["talk", "alerts", "collect", "settings"];
 
 // "#/nurse?room=..." (pairing link) -> "nurse": the query part is not part of the route.
 const routeFromHash = (): Route => {
@@ -28,6 +31,7 @@ const TITLES: Record<Route, string> = {
   talk: "Patient",
   alerts: "Nurse alerts",
   collect: "Lip library",
+  settings: "Settings",
   setup: "Setup",
   patient: "Patient",
   stage: "Stage view",
@@ -74,7 +78,8 @@ export function App() {
   }, [night]);
 
   return (
-    <div className="app">
+    <div className={`app ${BARE.includes(route) ? "bare" : ""}`}>
+      {!BARE.includes(route) && (
       <header className="bar">
         <a className="brand" href="#/talk" aria-label="Ankahi home">
           <BrandMark />
@@ -102,10 +107,12 @@ export function App() {
           {night ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
         </button>
       </header>
+      )}
       <main>
         {route === "talk" && <Talk />}
         {route === "alerts" && <Alerts />}
         {route === "collect" && <Collect />}
+        {route === "settings" && <SimpleSettings />}
         {route === "setup" && <Setup />}
         {route === "patient" && <Patient key={`patient?${query}`} />}
         {route === "stage" && <Patient stage key={`stage?${query}`} />}

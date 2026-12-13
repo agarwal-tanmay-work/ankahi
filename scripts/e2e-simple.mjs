@@ -39,20 +39,17 @@ try {
   await nurse.getByText(/Waiting\. This phone will buzz/).waitFor({ timeout: 15000 });
 
   await bed.goto(`${base}/`);
-  await bed.getByRole("button", { name: /I want to say something/ }).waitFor({ timeout: 15000 });
-  ok("the default screen is one big button");
+  await bed.getByRole("button", { name: "Mouth it, no sound" }).waitFor({ timeout: 15000 });
+  ok("the default screen: Lips and the mic, nothing else to learn");
   passed++;
   await bed.waitForFunction(() => /Lip reading ready: \d+/.test(document.body.innerText), null, { timeout: 30000 });
   await bed.waitForTimeout(2000); // let the face tracker settle
 
-  // 1. The patient presses the button: the nurse's phone is told at once.
-  await bed.getByRole("button", { name: /I want to say something/ }).click();
+  // 1-2. The patient presses Lips: the nurse's phone is told at once, then the lips are read.
+  await bed.getByRole("button", { name: "Mouth it, no sound" }).click();
   await nurse.getByText("The patient wants to say something").waitFor({ timeout: 15000 });
-  ok("pressing it tells the nurse's phone: the patient wants to say something");
+  ok("pressing Lips tells the nurse's phone: the patient wants to say something");
   passed++;
-
-  // 2. Lips: say it by mouthing.
-  await bed.getByRole("button", { name: /Mouth it, no sound/ }).click();
   const outcome = await bed
     .waitForFunction(() => (document.querySelector(".talk-said") ? "said" : document.querySelector(".talk-card") ? "pick" : null), null, { timeout: 30000 })
     .then((h) => h.jsonValue());
@@ -66,10 +63,9 @@ try {
 
   // 3. Voice: say it out loud (the fake microphone plays real speech).
   if (wav) {
-    await bed.getByRole("button", { name: /Say something else/ }).click();
-    await bed.getByRole("button", { name: /Say it or whisper/ }).click();
+    await bed.getByRole("button", { name: "Say it or whisper" }).click();
     await bed.waitForTimeout(5000);
-    await bed.getByRole("button", { name: /Done/ }).click();
+    await bed.getByRole("button", { name: "Done" }).click();
     const s2 = await bed.locator(".talk-said-nurse").textContent({ timeout: 30000 });
     ok(`voice: heard and said: ${s2?.trim()}`);
     passed++;

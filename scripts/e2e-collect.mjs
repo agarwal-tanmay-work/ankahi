@@ -30,10 +30,9 @@ try {
   await page.getByText(/Lip reading ready: \d+ answers/).waitFor({ timeout: 30000 });
   ok("the simple screen is ready with no patient training");
   if (await page.locator("nav.tabs").count()) throw new Error("the simple screen shows the full navigation");
-  ok("no tabs: just the big button");
+  ok("no tabs: just Lips and the mic");
   await page.waitForTimeout(1500);
-  await page.getByRole("button", { name: /I want to say something/ }).click();
-  await page.getByRole("button", { name: /Mouth it, no sound/ }).click();
+  await page.getByRole("button", { name: "Mouth it, no sound" }).click();
   await page.locator(".talk-card").first().waitFor({ timeout: 30000 });
   const cards = await page.locator(".talk-card .talk-sub").allTextContents();
   ok(`read against the library, it asks: ${cards.join(" / ")}`);

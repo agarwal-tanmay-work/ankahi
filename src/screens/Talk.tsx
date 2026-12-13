@@ -1,7 +1,7 @@
-// The simple bedside screen: one big button. The patient chooses how to say it (silent lips, or
-// voice / whisper); Ankahi says it out loud in the nurse's language and the nurse's phone is told.
-// Everything underneath is the same engine as the full bedside screen (Patient.tsx).
-import { ArrowLeft, Mic, RotateCcw, ScanFace, Smartphone, Square } from "lucide-react";
+// The simple bedside screen. Two ways in, at the bottom: Lips (silent) and the big mic (voice or
+// whisper). Pressing either tells the nurse's phone at once; Ankahi says the answer out loud in the
+// nurse's language and the phone shows it. Same engine as the full bedside screen (Patient.tsx).
+import { ArrowLeftRight, BellRing, Copy, Menu, Mic, RotateCcw, ScanFace, Smartphone, Square, Volume2, X } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { transcribe, translate } from "../lib/api";
@@ -19,43 +19,40 @@ import { QuestionRecorder } from "../lib/recorder";
 import { loadSettings } from "../lib/settings";
 import { chime, speak, unlockAudio } from "../lib/speech";
 import { getAllExamples, getPersonalExamples, replacePersonalExamples } from "../lib/store";
-import { LANG_LABEL, type Example, type Lang, type Phrase } from "../lib/types";
+import type { Example, Lang, Phrase } from "../lib/types";
 import { useFace } from "../lib/useFace";
 import { useWakeLock } from "../lib/wakelock";
 import { CORE } from "./Collect";
 import { drawLips } from "./Patient";
 
-type Step = "home" | "choose" | "lips" | "voice" | "pick" | "said";
+type Step = "home" | "lips" | "voice" | "pick" | "said";
 
-// The patient reads these: in their language (Hindi and Tamil written by us), with English underneath.
+// The patient reads these: in their language (Hindi written by us), with English underneath.
 const T: Record<string, Partial<Record<Lang, string>> & { en: string }> = {
-  want: { en: "I want to say something", hi: "मुझे कुछ कहना है", ta: "நான் ஒன்று சொல்ல வேண்டும்" },
-  how: { en: "How do you want to say it?", hi: "कैसे कहना चाहेंगे?", ta: "எப்படிச் சொல்ல விரும்புகிறீர்கள்?" },
-  lips: { en: "Mouth it, no sound", hi: "होंठ हिलाकर, बिना आवाज़", ta: "சத்தம் இல்லாமல், உதட்டால்" },
-  voice: { en: "Say it or whisper", hi: "बोलकर या फुसफुसाकर", ta: "பேசி அல்லது கிசுகிசுத்து" },
-  mouthNow: { en: "Mouth one of these, big and slow", hi: "इनमें से एक शब्द होंठों से बोलिए, बड़ा और धीरे", ta: "இவற்றில் ஒன்றை உதட்டால் சொல்லுங்கள்" },
-  speakNow: { en: "Speak or whisper now, then tap Done", hi: "अब बोलिए या फुसफुसाइए, फिर ‘हो गया’ दबाइए", ta: "இப்போது பேசுங்கள், பிறகு ‘முடிந்தது’ அழுத்துங்கள்" },
-  done: { en: "Done", hi: "हो गया", ta: "முடிந்தது" },
-  which: { en: "Is it this? Tap the right one", hi: "क्या यही कहना है? सही वाला छुइए", ta: "இதுவா? சரியானதைத் தொடுங்கள்" },
-  none: { en: "Try again", hi: "फिर से", ta: "மீண்டும்" },
-  all: { en: "None of these: show all", hi: "इनमें से कोई नहीं: सब दिखाइए", ta: "இவை இல்லை: அனைத்தையும் காட்டு" },
-  back: { en: "Back", hi: "वापस", ta: "பின்செல்" },
-  again: { en: "Say something else", hi: "कुछ और कहना है", ta: "வேறு ஏதாவது சொல்ல" },
+  want: { en: "Want to say something?", hi: "कुछ कहना है?" },
+  howTo: { en: "Tap Lips to mouth it silently, or the mic to say or whisper it", hi: "होंठों से बोलने के लिए ‘Lips’, आवाज़ या फुसफुसाहट के लिए माइक दबाइए" },
+  mouthNow: { en: "Mouth one of these, big and slow", hi: "इनमें से एक शब्द होंठों से बोलिए, बड़ा और धीरे" },
+  speakNow: { en: "Listening… say it or whisper it, then tap stop", hi: "सुन रहे हैं… बोलिए या फुसफुसाइए, फिर रोकिए" },
+  which: { en: "Is it one of these?", hi: "क्या इनमें से कोई है?" },
+  all: { en: "None of these: show all", hi: "कोई नहीं: सब दिखाइए" },
+  none: { en: "Try again", hi: "फिर से" },
+  lips: { en: "Lips", hi: "होंठ" },
+  voice: { en: "Say it or whisper", hi: "बोलिए" },
+  phone: { en: "Nurse's phone", hi: "नर्स" },
 };
+const LANG_NAME: Record<string, string> = { hi: "Hindi", en: "English" };
 
 /** What the lips can read without training: the words the lip library was recorded with. */
 const LIP_WORDS = ["Water", "Pain", "Yes", "No", "Can't breathe", "Nurse", "Bathroom", "Thank you"];
-const LISTEN_LIPS_MS = 12000; // no lip movement in this time: offer to try again or use the voice
+const LISTEN_LIPS_MS = 12000;
 const BROW_UP = 0.55;
-const BROW_HOLD_MS = 1000; // eyebrows held up for a second on the home screen = the big button
+const BROW_HOLD_MS = 1000; // eyebrows held up for a second on the home screen = Lips
 
 export function Talk() {
   const settings = useRef(loadSettings()).current;
   const P = settings.patientLang;
   const N = settings.nurseLang;
-  const say2 = (k: keyof typeof T) => ({ main: T[k][P] ?? T[k].en, en: T[k].en });
-  /** A small button label: the patient's language, then English. */
-  const both = (k: keyof typeof T) => (say2(k).main === T[k].en ? T[k].en : `${say2(k).main} · ${T[k].en}`);
+  const tx = (k: keyof typeof T) => T[k][P] ?? T[k].en;
   useWakeLock();
 
   const [step, setStepState] = useState<Step>("home");
@@ -72,11 +69,11 @@ export function Talk() {
     step: "home" as Step,
     phrases: [] as Phrase[],
     examples: [] as Example[],
+    readEx: [] as Example[], // the examples as read: each way of saying an answer is its own pattern
     urgentIds: new Set<string>(),
     segmenter: new Segmenter(),
     lipsSince: 0,
     lastSeg: null as number[][] | null,
-    readEx: [] as Example[], // the examples as read: each way of saying an answer is its own pattern
     browSince: 0,
   }).current;
   const setStep = useCallback((s: Step) => {
@@ -91,8 +88,6 @@ export function Talk() {
       const [ph, ex] = await Promise.all([loadPhrases(), getAllExamples(), loadLipReader()]);
       e.phrases = ph;
       e.urgentIds = new Set(ph.filter((p) => p.urgent).map((p) => p.id));
-      // No training needed: everyone's takes (the ready-made lip library, recorded once by several
-      // people), plus anything this patient confirmed, which makes it personal over time.
       // No training needed: the ready-made lip library (the team's takes of 8 everyday English words,
       // which read far better than the short Hindi ones), plus every answer this patient confirms.
       const seen = new Set<string>();
@@ -110,10 +105,7 @@ export function Talk() {
     })();
   }, [e, whose]);
 
-  const post = useCallback(
-    (msg: ChannelMessage) => send(msg, { bed: loadSettings().bedName?.trim() || undefined }),
-    [],
-  );
+  const post = useCallback((msg: ChannelMessage) => send(msg, { bed: loadSettings().bedName?.trim() || undefined }), []);
 
   // The nurse's phone answered ("I'm on it"): say it here in the patient's language.
   useEffect(
@@ -145,52 +137,67 @@ export function Talk() {
     [N, P, settings, post, setStep],
   );
 
-  // ---- the big button -----------------------------------------------------
-  const start = useCallback(() => {
+  /** Lips or the mic was pressed: the nurse's phone is told at once. */
+  const begin = useCallback(() => {
     unlockAudio();
     setSaid(null);
     setNurseSays("");
-    setStep("choose");
+    setStatus("");
     post({ type: "status", text: "The patient wants to say something" });
-  }, [post, setStep]);
+  }, [post]);
 
   // ---- lips ----------------------------------------------------------------
-  const startLips = () => {
+  const startLips = useCallback(() => {
+    begin();
     e.segmenter.reset();
     e.lipsSince = performance.now();
-    setStatus("");
     setStep("lips");
+  }, [begin, e, setStep]);
+
+  /** A confirmed lip reading becomes one more example of that answer, for this person, then is said. */
+  const learnAndSay = async (id: string, confirmed: boolean) => {
+    const p = byId(id);
+    if (!p) return;
+    if (confirmed && e.lastSeg) {
+      const ex: Example = { phraseId: id, frames: e.lastSeg, by: whose || undefined, learned: true };
+      e.examples = withLearned(e.examples, ex);
+      e.readEx = byVariant(e.examples);
+      void prepareExamples([ex]);
+      void getPersonalExamples().then((all) => replacePersonalExamples(withLearned(all, ex))).catch(() => {});
+    }
+    e.lastSeg = null;
+    await sayIt({ phrase: p }, confirmed ? "tap" : "lips");
   };
 
   const onFrame = useCallback(
     (f: FaceFrame) => {
       if (e.step === "home" && f.found) {
-        // Eyebrows held up for a second: the same as pressing the big button.
+        // Eyebrows held up for a second: the same as pressing Lips.
         if ((f.blend.browInnerUp ?? 0) > BROW_UP) {
           if (!e.browSince) e.browSince = f.t;
           else if (f.t - e.browSince > BROW_HOLD_MS) {
             e.browSince = 0;
-            start();
+            startLips();
           }
         } else e.browSince = 0;
       }
       if (e.step !== "lips") return;
-      drawLips(overlay.current, document.querySelector(".talk-cam video"), f.found ? f.lips : [], true);
+      drawLips(overlay.current, document.querySelector(".orb-cam video"), f.found ? f.lips : [], true);
       if (!f.found) return setStatus("Face not visible. Face the screen, with light on your face.");
       if (performance.now() - e.lipsSince > LISTEN_LIPS_MS) {
-        setStatus("Didn't see the lips move. Try again, or say it out loud.");
-        setStep("choose");
+        setStatus("Didn't see the lips move. Try again, or tap the mic and say it.");
+        setStep("home");
         return;
       }
       const seg = f.feat.length ? e.segmenter.push(f.feat, f.t) : null;
       if (!seg) return;
       if (!e.examples.length) {
-        setStatus("The lip library is not recorded on this device yet: use the voice for now.");
-        setStep("choose");
+        setStatus("The lip library isn't loaded on this device yet: tap the mic for now.");
+        setStep("home");
         return;
       }
       const raw = readLips(seg, e.readEx);
-      // "Paani" and "Water" are read as separate patterns, then added up as one answer.
+      // Each recorded way of saying an answer is its own pattern; they add up to one answer.
       const scores: Record<string, number> = {};
       for (const [k, p] of Object.entries(raw.scores)) scores[k.split("~")[0]] = (scores[k.split("~")[0]] ?? 0) + p;
       const reading = { ...raw, scores };
@@ -202,8 +209,8 @@ export function Talk() {
       e.lastSeg = seg;
       const urgent = urgentFromLips(reading.scores, e.urgentIds);
       const top = ids[0];
-      // Read against other people's lips, it always asks: the patient taps the right one. It speaks by
-      // itself only for answers this patient has already confirmed or taught.
+      // Read against other people's lips, it always asks; it speaks by itself only for answers this
+      // patient has already confirmed or taught.
       const own = e.examples.some((x) => x.phraseId === top && (x.learned || (whose && x.by === whose)));
       const sure = own && reading.method === "fused" && reading.best >= UNSURE_BELOW && isConfident(reading.scores) && top !== "yes" && top !== "no";
       if (sure && (!urgent || urgent === top)) {
@@ -222,33 +229,18 @@ export function Talk() {
       setStep("pick");
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [e, start, byId, post, P, N],
+    [e, startLips, byId, post, P, N],
   );
-
-  /** A confirmed lip reading becomes one more example of that answer, for this person, then is said. */
-  const learnAndSay = async (id: string, confirmed: boolean) => {
-    const p = byId(id);
-    if (!p) return;
-    if (confirmed && e.lastSeg) {
-      const ex: Example = { phraseId: id, frames: e.lastSeg, by: whose || undefined, learned: true };
-      e.examples = withLearned(e.examples, ex);
-      e.readEx = byVariant(e.examples);
-      void prepareExamples([ex]);
-      void getPersonalExamples().then((all) => replacePersonalExamples(withLearned(all, ex))).catch(() => {});
-    }
-    e.lastSeg = null;
-    await sayIt({ phrase: p }, confirmed ? "tap" : "lips");
-  };
 
   // ---- voice / whisper -----------------------------------------------------
   const startVoice = async () => {
-    setStatus("");
+    begin();
     setStep("voice");
     try {
       await recorder.start();
     } catch {
       setStatus("Microphone blocked: allow it in the browser's address bar.");
-      setStep("choose");
+      setStep("home");
     }
   };
 
@@ -261,8 +253,8 @@ export function Talk() {
       const { transcript } = await transcribe(wav);
       const text = transcript.trim();
       if (text.length < 2) {
-        setStatus("Didn't catch that. Try again, a little louder.");
-        setStep("choose");
+        setStatus("Didn't catch that. Tap the mic and try again, a little louder.");
+        setStep("home");
         return;
       }
       const m = matchPhrase(text, e.phrases);
@@ -277,140 +269,138 @@ export function Talk() {
       }
       await sayIt({ free: { patient: text, nurse } }, "whisper");
     } catch {
-      setStatus("Speech recognition is not available. Try the lips, or try again.");
-      setStep("choose");
+      setStatus("Speech recognition isn't available right now. Try Lips, or try again.");
+      setStep("home");
     } finally {
       setBusy(false);
     }
   };
 
-  const { videoRef, state: camState } = useFace(onFrame);
-
-  // After an answer has been said, the home screen comes back by itself.
-  useEffect(() => {
-    if (step !== "said") return;
-    const id = setTimeout(() => setStep("home"), 15000);
-    return () => clearTimeout(id);
-  }, [step, setStep]);
-
-  const big = (k: keyof typeof T) => {
-    const t = say2(k);
-    return (
-      <>
-        <span className="talk-main" lang={P}>{t.main}</span>
-        {t.main !== t.en && <span className="talk-sub">{t.en}</span>}
-      </>
-    );
+  const cancel = () => {
+    void recorder.stop().catch(() => {});
+    setStep("home");
+    setStatus("");
   };
 
+  const { videoRef, state: camState } = useFace(onFrame);
+
+  const replay = (text: string, lang: Lang) => void speak(text, lang, settings.gender);
+
   return (
-    <div className={`talk step-${step}`}>
-      {nurseSays && step !== "said" && (
-        <div className="talk-nurse" aria-live="assertive"><b>Nurse:</b> <span lang={P}>{nurseSays}</span></div>
+    <div className={`mono talk2 step-${step}`}>
+      <header className="mono-top">
+        <a className="round-btn" href="#/settings" aria-label="Settings"><Menu aria-hidden="true" /></a>
+        <span className="mono-brand">Ankahi <span lang="hi">अनकही</span></span>
+        <button className="round-btn" onClick={() => setShowPair((v) => !v)} aria-label="Nurse's phone"><BellRing aria-hidden="true" /></button>
+      </header>
+
+      {nurseSays && (
+        <div className="mono-nurse" aria-live="assertive"><b>Nurse:</b> <span lang={P}>{nurseSays}</span></div>
       )}
 
-      {step === "home" && (
-        <button className="talk-big" onClick={start}>
-          {big("want")}
-        </button>
-      )}
-
-      {step === "choose" && (
-        <div className="talk-choose">
-          <h1>{big("how")}</h1>
-          <div className="talk-two">
-            <button className="talk-option" onClick={startLips}>
-              <ScanFace aria-hidden="true" />
-              {big("lips")}
-            </button>
-            <button className="talk-option" onClick={() => void startVoice()}>
-              <Mic aria-hidden="true" />
-              {big("voice")}
-            </button>
+      <main className="mono-stage">
+        {/* The camera is always on (lips are only read after Lips is pressed); it fills the sphere when reading. */}
+        <div className={`orb ${step === "voice" ? "listening" : ""} ${step === "lips" ? "camera" : ""}`}>
+          <div className="orb-dots" aria-hidden="true" />
+          <div className="orb-cam" aria-hidden={step !== "lips"}>
+            <video ref={videoRef} playsInline muted />
+            <canvas ref={overlay} />
           </div>
         </div>
-      )}
 
-      <div className={`talk-cam ${step === "lips" ? "on" : ""}`} aria-hidden={step !== "lips"}>
-        <video ref={videoRef} playsInline muted />
-        <canvas ref={overlay} />
-        {step === "lips" && (
-          <div className="talk-cue">
-            {big("mouthNow")}
-            <div className="talk-words">{LIP_WORDS.map((w) => <span key={w}>{w}</span>)}</div>
+        {step === "home" && (
+          <div className="mono-copy">
+            <h1 lang={P}>{tx("want")}</h1>
+            <p>{tx("howTo")}</p>
           </div>
         )}
-      </div>
+        {step === "lips" && (
+          <div className="mono-copy">
+            <h1 lang={P}>{tx("mouthNow")}</h1>
+            <div className="word-chips">{LIP_WORDS.map((w) => <span key={w}>{w}</span>)}</div>
+          </div>
+        )}
+        {step === "voice" && (
+          <div className="mono-copy">
+            <h1 lang={P}>{tx("speakNow")}</h1>
+            <p>Hindi, English or Hinglish: any sentence.</p>
+          </div>
+        )}
 
-      {step === "voice" && (
-        <div className="talk-voice">
-          <div className="talk-pulse" aria-hidden="true"><Mic /></div>
-          <p className="talk-cue-text">{big("speakNow")}</p>
-          <button className="talk-done" onClick={() => void stopVoice()} disabled={busy}>
-            <Square aria-hidden="true" />
-            {big("done")}
+        {step === "pick" && (
+          <div className="mono-sheet">
+            <h2 lang={P}>{tx("which")}</h2>
+            <div className="pick-list">
+              {choices.map((id, i) => {
+                const p = byId(id);
+                if (!p) return null;
+                return (
+                  <button key={id} className={`pick-row talk-card ${i === 0 ? "first" : ""} ${p.urgent ? "urgent" : ""}`} onClick={() => void learnAndSay(id, true)}>
+                    <span className="pick-main" lang={P}>{p[P]}</span>
+                    {p[P] !== p.en && <span className="pick-sub talk-sub">{p.en}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="pick-more">
+              {choices.length < CORE.length && (
+                <button className="pill-btn" onClick={() => setChoices(CORE.filter((id) => byId(id)))}>{tx("all")} · show all</button>
+              )}
+              <button className="pill-btn" onClick={startLips}><RotateCcw aria-hidden="true" /> {tx("none")}</button>
+            </div>
+          </div>
+        )}
+
+        {step === "said" && said && (
+          <div className={`mono-sheet said ${said.urgent ? "urgent" : ""}`} aria-live="assertive">
+            <div className="said-block">
+              <span className="said-label">Patient · {LANG_NAME[P] ?? P}</span>
+              <p className="said-text" lang={P}>{said.patient}</p>
+              <div className="said-actions">
+                <button className="round-btn sm" aria-label="Say it again" onClick={() => replay(said.patient, P)}><Volume2 aria-hidden="true" /></button>
+              </div>
+            </div>
+            <div className="said-block">
+              <span className="said-label">Said to the nurse · {LANG_NAME[N] ?? N}</span>
+              <p className="said-text big talk-said-nurse" lang={N}>{said.nurse}</p>
+              <div className="said-actions">
+                <button className="round-btn sm" aria-label="Say it again" onClick={() => replay(said.nurse, N)}><Volume2 aria-hidden="true" /></button>
+                <button className="round-btn sm" aria-label="Copy" onClick={() => navigator.clipboard?.writeText(said.nurse)}><Copy aria-hidden="true" /></button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {status && <p className="mono-status" role="status">{status}</p>}
+      </main>
+
+      <a className="lang-row" href="#/settings" aria-label="Languages">
+        <span className="lang-pill">{LANG_NAME[P] ?? P}</span>
+        <span className="lang-swap"><ArrowLeftRight aria-hidden="true" /></span>
+        <span className="lang-pill">{LANG_NAME[N] ?? N}</span>
+      </a>
+      <p className="mono-foot">
+        {camState === "denied" ? "Camera blocked: allow it in the address bar" : taught === null ? " " : taught ? `Lip reading ready: ${taught} answers` : "Lip library not loaded yet"}
+      </p>
+
+      <nav className="dock" aria-label="Say something">
+        {step === "lips" || step === "pick" ? (
+          <button className="dock-side" onClick={cancel} aria-label="Cancel"><span className="dock-icon"><X aria-hidden="true" /></span><span>Cancel</span></button>
+        ) : (
+          <button className="dock-side" onClick={startLips} aria-label="Mouth it, no sound" disabled={step === "voice"}>
+            <span className="dock-icon"><ScanFace aria-hidden="true" /></span><span>{tx("lips")} · Lips</span>
           </button>
-        </div>
-      )}
-
-      {step === "pick" && (
-        <div className="talk-pick">
-          <h2>{big("which")}</h2>
-          <div className="talk-cards">
-            {choices.map((id, i) => {
-              const p = byId(id);
-              if (!p) return null;
-              return (
-                <button key={id} className={`talk-card ${i === 0 ? "first" : ""} ${p.urgent ? "urgent" : ""}`} onClick={() => void learnAndSay(id, true)}>
-                  <span className="talk-main" lang={P}>{p[P]}</span>
-                  {p[P] !== p.en && <span className="talk-sub">{p.en}</span>}
-                </button>
-              );
-            })}
-          </div>
-          <div className="row talk-pick-more">
-            {choices.length < CORE.length && (
-              <button className="btn secondary lg" onClick={() => setChoices(CORE.filter((id) => byId(id)))}>
-                {both("all")}
-              </button>
-            )}
-            <button className="btn secondary lg" onClick={startLips}>
-              <RotateCcw aria-hidden="true" />
-              {both("none")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {step === "said" && said && (
-        <div className={`talk-said ${said.urgent ? "urgent" : ""}`} aria-live="assertive">
-          <p className="talk-said-nurse" lang={N}>“{said.nurse}”</p>
-          {said.patient !== said.nurse && <p className="talk-said-patient" lang={P}>{said.patient}</p>}
-          <p className="muted">Said out loud in {LANG_LABEL[N]}. The nurse's phone has it.</p>
-          {nurseSays && <div className="talk-nurse inline"><b>Nurse:</b> <span lang={P}>{nurseSays}</span></div>}
-          <button className="talk-again" onClick={start}>{big("again")}</button>
-        </div>
-      )}
-
-      {step !== "home" && step !== "said" && (
-        <button className="btn quiet talk-back" onClick={() => { void recorder.stop().catch(() => {}); setStep("home"); setStatus(""); }}>
-          <ArrowLeft aria-hidden="true" /> {both("back")}
+        )}
+        {step === "voice" ? (
+          <button className="dock-mic recording" onClick={() => void stopVoice()} disabled={busy} aria-label="Done"><Square aria-hidden="true" /></button>
+        ) : (
+          <button className="dock-mic" onClick={() => void startVoice()} aria-label="Say it or whisper" disabled={step === "lips"}><Mic aria-hidden="true" /></button>
+        )}
+        <button className="dock-side" onClick={() => setShowPair((v) => !v)} aria-label="Nurse's phone">
+          <span className="dock-icon"><Smartphone aria-hidden="true" /></span><span>{tx("phone")} · Phone</span>
         </button>
-      )}
+      </nav>
 
-      {status && <p className="talk-status" role="status">{status}</p>}
-
-      <footer className="talk-foot">
-        <span>{LANG_LABEL[P]} → {LANG_LABEL[N]}{settings.bedName ? ` · ${settings.bedName}` : ""}</span>
-        <span>
-          {camState === "denied" ? "Camera blocked" : taught === null ? "" : taught ? `Lip reading ready: ${taught} answers` : "Lip library not recorded yet"}
-        </span>
-        <span className="talk-links">
-          <button className="link" onClick={() => setShowPair((v) => !v)}><Smartphone aria-hidden="true" width={14} height={14} /> Nurse's phone</button>
-          <a href="#/setup">Settings</a>
-          <a href="#/patient">Advanced</a>
-        </span>
-      </footer>
       {showPair && <PairAlerts onClose={() => setShowPair(false)} />}
     </div>
   );
@@ -420,7 +410,7 @@ export function Talk() {
 const byVariant = (ex: Example[]) => ex.map((x) => (x.variant ? { ...x, phraseId: `${x.phraseId}~${x.variant}` } : x));
 
 /** The QR code that turns the nurse's phone into the simple alerts screen for this bed. */
-function PairAlerts({ onClose }: { onClose: () => void }) {
+export function PairAlerts({ onClose, inline = false }: { onClose?: () => void; inline?: boolean }) {
   const [room] = useState(() => getRoom() ?? newRoom());
   const link = roomLink(room, loadSettings().bedName?.trim() || undefined, "alerts");
   const svg = useMemo(() => {
@@ -430,12 +420,12 @@ function PairAlerts({ onClose }: { onClose: () => void }) {
     return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
   }, [link]);
   return (
-    <div className="talk-pair" role="dialog" aria-label="Connect the nurse's phone">
+    <div className={inline ? "pair-inline" : "talk-pair"} role="dialog" aria-label="Connect the nurse's phone">
       <h3>Connect the nurse's phone</h3>
       <div className="qr" dangerouslySetInnerHTML={{ __html: svg }} />
-      <p className="small">Scan with the phone's camera. The phone then buzzes whenever the patient says something. End-to-end encrypted.</p>
+      <p className="small">Scan with the phone's camera. It then buzzes whenever the patient says something. End-to-end encrypted.</p>
       <p className="small"><a href={link} target="_blank" rel="noreferrer">Open the alerts link</a></p>
-      <button className="btn" onClick={onClose}>Close</button>
+      {onClose && <button className="pill-btn dark" onClick={onClose}>Close</button>}
     </div>
   );
 }

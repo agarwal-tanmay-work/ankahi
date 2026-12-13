@@ -1,7 +1,7 @@
 // The nurse's phone, simple: it buzzes whenever the patient wants to say something or says it, shows
 // what was said in the nurse's language, and urgent answers repeat until "I'm on it". The nurse
 // simply talks to the patient: no buttons are needed to ask.
-import { BellRing, Check, Volume2 } from "lucide-react";
+import { BellRing, Check, Settings2, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getRelayState, joinFromLink, listen, onRelayState, onWard, send, type RelayState, type Room, type Wire } from "../lib/channel";
 import { alertSoundOn, chime, unlockAudio } from "../lib/speech";
@@ -64,7 +64,12 @@ export function Alerts() {
 
   const latest = items[0];
   return (
-    <div className="alerts">
+    <div className="alerts mono">
+      <header className="mono-top">
+        <span className="round-btn ghost" />
+        <span className="mono-brand">Ankahi · Nurse</span>
+        <a className="round-btn" href="#/settings" aria-label="Settings"><Settings2 aria-hidden="true" /></a>
+      </header>
       {!sound && (
         <button className="alerts-sound" onClick={() => { unlockAudio(); chime("soft"); setSound(true); }}>
           <Volume2 aria-hidden="true" /> Tap once to turn on alert sounds

@@ -10,7 +10,7 @@ const ok = (m) => console.log(`PASS  ${m}`);
 try {
   const bed = await (await browser.newContext({ permissions: ["camera", "microphone"] })).newPage();
   await bed.goto(`${base}/#/talk`);
-  await bed.getByRole("button", { name: /Nurse's phone/ }).click();
+  await bed.getByRole("button", { name: "Nurse's phone" }).first().click();
   const link = await bed.getByRole("link", { name: "Open the alerts link" }).getAttribute("href");
   if (!link?.includes("#/alerts?room=")) throw new Error(`bad link ${link}`);
   ok("the bedside shows a QR code that opens the alerts screen");
@@ -22,9 +22,9 @@ try {
   await bed.waitForTimeout(1500);
 
   await bed.getByRole("button", { name: "Close" }).click();
-  await bed.getByRole("button", { name: /I want to say something/ }).click();
+  await bed.getByRole("button", { name: "Mouth it, no sound" }).click();
   await phone.getByText("The patient wants to say something").waitFor({ timeout: 30000 });
-  ok("the big button buzzes the phone on another device");
+  ok("pressing Lips buzzes the phone on another device");
   console.log("\n3/3 passed");
 } catch (err) {
   console.log(`FAIL  ${err.message.split("\n")[0]}`);

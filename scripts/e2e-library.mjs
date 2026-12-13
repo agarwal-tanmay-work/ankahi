@@ -16,8 +16,7 @@ try {
   await page.getByText("Lip reading ready: 8 answers").waitFor({ timeout: 30000 });
   ok("a fresh device is ready for lip reading with no training: 8 answers from the shipped library");
   await page.waitForTimeout(2000);
-  await page.getByRole("button", { name: /I want to say something/ }).click();
-  await page.getByRole("button", { name: /Mouth it, no sound/ }).click();
+  await page.getByRole("button", { name: "Mouth it, no sound" }).click();
   await page.getByText("Can't breathe").first().waitFor({ timeout: 10000 });
   ok("the lips screen shows the 8 words it can read");
   await page.locator(".talk-card").first().waitFor({ timeout: 30000 });
