@@ -639,3 +639,9 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 @media (max-width: 720px) { .collect-stage { grid-template-columns: 1fr; } }
 .collect-meter { width: 70%; height: 10px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
 .collect-meter i { display: block; height: 100%; background: var(--leaf); transition: width 0.12s linear; }
+.talk-words { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.talk-words span { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; padding: 4px 12px; font-size: 1.05rem; font-weight: 600; }
+.talk-words { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.talk-words span { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; padding: 4px 12px; font-size: 1.05rem; font-weight: 600; }
+.talk-pick-more { justify-content: center; gap: 12px; flex-wrap: wrap; }
+.talk-cards:has(> :nth-child(4)) { grid-template-columns: repeat(2, 1fr); }

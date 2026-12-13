@@ -22,6 +22,7 @@ import { getAllExamples, getPersonalExamples, replacePersonalExamples } from "..
 import { LANG_LABEL, type Example, type Lang, type Phrase } from "../lib/types";
 import { useFace } from "../lib/useFace";
 import { useWakeLock } from "../lib/wakelock";
+import { CORE } from "./Collect";
 import { drawLips } from "./Patient";
 
 type Step = "home" | "choose" | "lips" | "voice" | "pick" | "said";
@@ -32,15 +33,18 @@ const T: Record<string, Partial<Record<Lang, string>> & { en: string }> = {
   how: { en: "How do you want to say it?", hi: "कैसे कहना चाहेंगे?", ta: "எப்படிச் சொல்ல விரும்புகிறீர்கள்?" },
   lips: { en: "Mouth it, no sound", hi: "होंठ हिलाकर, बिना आवाज़", ta: "சத்தம் இல்லாமல், உதட்டால்" },
   voice: { en: "Say it or whisper", hi: "बोलकर या फुसफुसाकर", ta: "பேசி அல்லது கிசுகிசுத்து" },
-  mouthNow: { en: "Mouth your answer now, slowly", hi: "अब धीरे-धीरे होंठ हिलाइए", ta: "இப்போது மெதுவாக உதட்டை அசையுங்கள்" },
+  mouthNow: { en: "Mouth one of these, big and slow", hi: "इनमें से एक शब्द होंठों से बोलिए, बड़ा और धीरे", ta: "இவற்றில் ஒன்றை உதட்டால் சொல்லுங்கள்" },
   speakNow: { en: "Speak or whisper now, then tap Done", hi: "अब बोलिए या फुसफुसाइए, फिर ‘हो गया’ दबाइए", ta: "இப்போது பேசுங்கள், பிறகு ‘முடிந்தது’ அழுத்துங்கள்" },
   done: { en: "Done", hi: "हो गया", ta: "முடிந்தது" },
   which: { en: "Is it this? Tap the right one", hi: "क्या यही कहना है? सही वाला छुइए", ta: "இதுவா? சரியானதைத் தொடுங்கள்" },
-  none: { en: "None of these, try again", hi: "इनमें से कोई नहीं, फिर से", ta: "இவை எதுவும் இல்லை, மீண்டும்" },
+  none: { en: "Try again", hi: "फिर से", ta: "மீண்டும்" },
+  all: { en: "None of these: show all", hi: "इनमें से कोई नहीं: सब दिखाइए", ta: "இவை இல்லை: அனைத்தையும் காட்டு" },
   back: { en: "Back", hi: "वापस", ta: "பின்செல்" },
   again: { en: "Say something else", hi: "कुछ और कहना है", ta: "வேறு ஏதாவது சொல்ல" },
 };
 
+/** What the lips can read without training: the words the lip library was recorded with. */
+const LIP_WORDS = ["Water", "Pain", "Yes", "No", "Can't breathe", "Nurse", "Bathroom", "Thank you"];
 const LISTEN_LIPS_MS = 12000; // no lip movement in this time: offer to try again or use the voice
 const BROW_UP = 0.55;
 const BROW_HOLD_MS = 1000; // eyebrows held up for a second on the home screen = the big button
@@ -50,6 +54,8 @@ export function Talk() {
   const P = settings.patientLang;
   const N = settings.nurseLang;
   const say2 = (k: keyof typeof T) => ({ main: T[k][P] ?? T[k].en, en: T[k].en });
+  /** A small button label: the patient's language, then English. */
+  const both = (k: keyof typeof T) => (say2(k).main === T[k].en ? T[k].en : `${say2(k).main} · ${T[k].en}`);
   useWakeLock();
 
   const [step, setStepState] = useState<Step>("home");
@@ -87,7 +93,17 @@ export function Talk() {
       e.urgentIds = new Set(ph.filter((p) => p.urgent).map((p) => p.id));
       // No training needed: everyone's takes (the ready-made lip library, recorded once by several
       // people), plus anything this patient confirmed, which makes it personal over time.
-      e.examples = ex.filter((x) => isV2(x) && x.by !== GUEST);
+      // No training needed: the ready-made lip library (the team's takes of 8 everyday English words,
+      // which read far better than the short Hindi ones), plus every answer this patient confirms.
+      const seen = new Set<string>();
+      e.examples = ex.filter((x) => {
+        const libraryTake = x.by?.startsWith("starter") && !(x.variant === "hi" && x.phraseId !== "bathroom");
+        if (!isV2(x) || x.by === GUEST || !(x.learned || libraryTake)) return false;
+        const k = `${x.phraseId}|${x.frames.length}|${x.frames[0][0].toFixed(3)}|${x.frames[x.frames.length >> 1][5].toFixed(3)}`;
+        if (seen.has(k)) return false; // the same take, shipped with the app and saved on this device
+        seen.add(k);
+        return true;
+      });
       e.readEx = byVariant(e.examples);
       setTaught(new Set(e.examples.map((x) => x.phraseId)).size);
       void prepareExamples(e.examples);
@@ -318,7 +334,12 @@ export function Talk() {
       <div className={`talk-cam ${step === "lips" ? "on" : ""}`} aria-hidden={step !== "lips"}>
         <video ref={videoRef} playsInline muted />
         <canvas ref={overlay} />
-        {step === "lips" && <div className="talk-cue">{big("mouthNow")}</div>}
+        {step === "lips" && (
+          <div className="talk-cue">
+            {big("mouthNow")}
+            <div className="talk-words">{LIP_WORDS.map((w) => <span key={w}>{w}</span>)}</div>
+          </div>
+        )}
       </div>
 
       {step === "voice" && (
@@ -347,10 +368,17 @@ export function Talk() {
               );
             })}
           </div>
-          <button className="btn secondary lg" onClick={startLips}>
-            <RotateCcw aria-hidden="true" />
-            {say2("none").main}
-          </button>
+          <div className="row talk-pick-more">
+            {choices.length < CORE.length && (
+              <button className="btn secondary lg" onClick={() => setChoices(CORE.filter((id) => byId(id)))}>
+                {both("all")}
+              </button>
+            )}
+            <button className="btn secondary lg" onClick={startLips}>
+              <RotateCcw aria-hidden="true" />
+              {both("none")}
+            </button>
+          </div>
         </div>
       )}
 
@@ -366,7 +394,7 @@ export function Talk() {
 
       {step !== "home" && step !== "said" && (
         <button className="btn quiet talk-back" onClick={() => { void recorder.stop().catch(() => {}); setStep("home"); setStatus(""); }}>
-          <ArrowLeft aria-hidden="true" /> {say2("back").main}
+          <ArrowLeft aria-hidden="true" /> {both("back")}
         </button>
       )}
 

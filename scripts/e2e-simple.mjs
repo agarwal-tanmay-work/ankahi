@@ -8,7 +8,8 @@ import { chromium } from "playwright-core";
 
 const [dir, query = "q_DFA.y4m", wav, base = "http://localhost:8080"] = process.argv.slice(2);
 const phrases = JSON.parse(readFileSync(join(dir, "phrases.json"), "utf8"));
-const examples = JSON.parse(readFileSync(join(dir, "examples.json"), "utf8"));
+// Seeded as a ready-made lip library (as #/collect records it).
+const examples = JSON.parse(readFileSync(join(dir, "examples.json"), "utf8")).map((x) => ({ ...x, by: "starter:test", variant: "en" }));
 const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${join(dir, query)}`];
 if (wav) args.push(`--use-file-for-fake-audio-capture=${wav}`);
 const browser = await chromium.launch({ channel: "msedge", headless: true, args });

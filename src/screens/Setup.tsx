@@ -15,6 +15,9 @@ import { useFace } from "../lib/useFace";
 
 type Check = { ok: boolean; text: string };
 
+/** Fully ready now: Hindi, English and Hinglish (lips, voice, the nurse's language). The others are coming soon. */
+const READY_LANGS: string[] = ["hi", "en"];
+
 export function Setup() {
   const [s, setS] = useState<Settings>(loadSettings);
   const [health, setHealth] = useState<Health | null | undefined>(undefined);
@@ -122,13 +125,13 @@ export function Setup() {
           <label className="field">
             <span>Patient speaks</span>
             <select value={s.patientLang} onChange={(e) => setS({ ...s, patientLang: e.target.value as Lang })}>
-              {LANGS.map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
+              {LANGS.map((l) => <option key={l} value={l} disabled={!READY_LANGS.includes(l)}>{LANG_LABEL[l]}{READY_LANGS.includes(l) ? "" : " (coming soon)"}</option>)}
             </select>
           </label>
           <label className="field">
             <span>Ankahi speaks to the nurse in</span>
             <select value={s.nurseLang} onChange={(e) => setS({ ...s, nurseLang: e.target.value as Lang })}>
-              {LANGS.map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
+              {LANGS.map((l) => <option key={l} value={l} disabled={!READY_LANGS.includes(l)}>{LANG_LABEL[l]}{READY_LANGS.includes(l) ? "" : " (coming soon)"}</option>)}
             </select>
           </label>
           <label className="field">
