@@ -50,7 +50,7 @@
   | **34 / 36** | held-out sentences read right first time, live in a real browser through a fake camera |
   | **87 / 88** | answers came out word for word in a cloned voice |
   | **12 / 12** | steps of the three-device relay test, also on the live site |
-  | **563 / 563** | self-test checks |
+  | **673 / 673** | self-test checks |
 
   CI is green on every recent push.
 - **What we haven't proven yet** ([details](#16-limitations-stated-plainly)):
@@ -716,7 +716,7 @@ The screen shows:
 
 | Check | Command | Result |
 |---|---|---|
-| Type check, logic self-test, model equivalence | `npm test` | **563/563** self-test checks: 79 named checks of the logic and texts (safety rules, ranking, segmenter, blinks, negation, whisper variants, whose lips, learning from confirmed answers, every text in its own script) plus 484 whisper-matching checks (44 answers × 11 languages). Browser encoder = PyTorch (max difference 2.9 × 10⁻⁶); browser features = Python (2.4 × 10⁻⁷); browser fused reader = Python (9.2 × 10⁻⁷, same first guess 10/10); cold-start model = PyTorch (2.4 × 10⁻⁶) |
+| Type check, logic self-test, model equivalence | `npm test` | **673/673** self-test checks: 79 named checks of the logic and texts (safety rules, ranking, segmenter, blinks, negation, whisper variants, whose lips, learning from confirmed answers, every text in its own script) plus 484 whisper-matching checks (44 answers × 11 languages). Browser encoder = PyTorch (max difference 2.9 × 10⁻⁶); browser features = Python (2.4 × 10⁻⁷); browser fused reader = Python (9.2 × 10⁻⁷, same first guess 10/10); cold-start model = PyTorch (2.4 × 10⁻⁶) |
 | Lip reading, live browser, real faces | `npm run e2e -- <assets>` (assets from `ml/make_e2e.py`) | 34 of 36 held-out sentences right first time, 35 of 36 in the top three |
 | Teach screen with a camera | `node scripts/e2e-teach.mjs <video.y4m>` | examples captured, 110 features per frame |
 | "Try it with your own face" | `node scripts/e2e-try.mjs <video.y4m> <examples.json>` | the visitor's takes are saved apart from the patient's; the bedside reads only the visitor's lips, then goes back: 6/6 |

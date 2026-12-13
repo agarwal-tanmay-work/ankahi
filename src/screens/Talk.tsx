@@ -23,7 +23,7 @@ import { getAllExamples, getPersonalExamples, replacePersonalExamples } from "..
 import type { Example, Lang, Phrase } from "../lib/types";
 import { useFace } from "../lib/useFace";
 import { useWakeLock } from "../lib/wakelock";
-import { CORE } from "./Collect";
+import { CORE, LIP_WORD } from "./Collect";
 import { drawLips } from "./Patient";
 
 type Step = "home" | "lips" | "voice" | "pick" | "said";
@@ -43,8 +43,8 @@ const T: Record<string, Partial<Record<Lang, string>> & { en: string }> = {
 };
 const LANG_NAME: Record<string, string> = { hi: "Hindi", en: "English" };
 
-/** What the lips can read without training: the words the lip library was recorded with. */
-const LIP_WORDS = ["Water", "Pain", "Yes", "No", "Can't breathe", "Nurse", "Bathroom", "Thank you"];
+/** The most needed words, shown while the lips are read (the rest are counted as "+ N more"). */
+const LIP_WORDS = CORE.slice(0, 12).map((id) => LIP_WORD[id]);
 const LISTEN_LIPS_MS = 12000;
 const FACE_LOST = "Face not visible. Face the screen, with light on your face.";
 const BROW_UP = 0.55;
@@ -328,7 +328,10 @@ export function Talk() {
         {step === "lips" && (
           <div className="mono-copy">
             <h1 lang={P}>{tx("mouthNow")}</h1>
-            <div className="word-chips">{LIP_WORDS.map((w) => <span key={w}>{w}</span>)}</div>
+            <div className="word-chips">
+              {LIP_WORDS.map((w) => <span key={w}>{w}</span>)}
+              {(taught ?? 0) > LIP_WORDS.length && <span className="more">+ {(taught ?? 0) - LIP_WORDS.length} more</span>}
+            </div>
           </div>
         )}
         {step === "voice" && (

@@ -47,6 +47,16 @@ export const HINGLISH: Record<string, string> = {
   urine: "Mujhe peshaab karna hai",
   voice_back: "Kya meri awaaz wapas aayegi?",
   neck: "Gardan mein",
+  blanket: "Mujhe blanket chahiye",
+  light: "Light on ya off kar do please",
+  itchy: "Mujhe khujli ho rahi hai",
+  dizzy: "Mujhe chakkar aa raha hai",
+  cant_sleep: "Mujhe neend nahi aa rahi",
+  go_home: "Main ghar kab ja sakta hoon?",
+  phone: "Mujhe mera phone chahiye",
+  glasses: "Mujhe mera chashma chahiye",
+  time: "Kitne baje hain?",
+  wet: "Mera bed geela hai",
 };
 
 /** The nurse's quick replies, in Hinglish. */

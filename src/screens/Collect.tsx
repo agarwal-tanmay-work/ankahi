@@ -1,5 +1,5 @@
 // #/collect: records Ankahi's ready-made lip library, so a patient never has to train anything.
-// Several people each mouth the 8 core answers 3 times. The takes are saved on this device (used at
+// Several people each mouth every answer (54) twice, as a short English word. The takes are saved on this device (used at
 // once by the simple bedside) and downloaded as a file that ships with the app for every device.
 import { Download, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -10,13 +10,22 @@ import { getPersonalExamples, replacePersonalExamples } from "../lib/store";
 import type { Example, Phrase } from "../lib/types";
 import { useFace } from "../lib/useFace";
 
-/** The answers the simple bedside reads without any training: different lip shapes, the most needed. */
-export const CORE = ["water", "pain", "yes", "no", "cant_breathe", "call_nurse", "bathroom", "thanks"];
-/** Each answer is recorded in Hindi and in English, so a patient can mouth either (Hinglish). */
-const EN_CUE: Record<string, string> = {
-  water: "Water", pain: "Pain", yes: "Yes", no: "No", cant_breathe: "Can't breathe", call_nurse: "Nurse", bathroom: "Bathroom", thanks: "Thank you",
+/** What the patient mouths for each answer: one short English word or two. English words read about
+ *  twice as well on the lips as the short Hindi ones (scripts/tune-library.ts), and Hindi speakers use
+ *  them every day (Hinglish). Every answer in the phrase bank, most needed first. */
+export const LIP_WORD: Record<string, string> = {
+  water: "Water", pain: "Pain", cant_breathe: "Can't breathe", call_nurse: "Nurse", call_doctor: "Doctor", bathroom: "Bathroom",
+  yes: "Yes", no: "No", thanks: "Thank you", medicine: "Medicine", suction: "Suction", urine: "Urine", hungry: "Hungry",
+  sleep: "Sleep", cold: "Cold", hot: "Hot", blanket: "Blanket", turn: "Turn me", bed_up: "Bed up", fan: "Fan", light: "Light",
+  clean: "Clean me", wet: "Wet", nausea: "Vomit", dizzy: "Dizzy", itchy: "Itching", dry_mouth: "Dry mouth", saliva: "Saliva",
+  severe_pain: "Very bad pain", chest_pain: "Chest pain", bleeding: "Bleeding", tube: "Tube", pain_mild: "Little pain",
+  pain_moderate: "Lot of pain", head: "Head", throat: "Throat", chest: "Chest", stomach: "Stomach", back: "Back", hand: "Hand",
+  leg: "Leg", neck: "Neck", call_family: "Family", scared: "Scared", okay: "I'm okay", cant_sleep: "Can't sleep", go_home: "Go home",
+  phone: "Phone", glasses: "Glasses", time: "What time", dont_know: "Don't know", repeat: "Again", stop: "Stop", voice_back: "My voice",
 };
-const TAKES = 3;
+/** The answers the simple bedside reads without any training (all of them, in this order). */
+export const CORE = Object.keys(LIP_WORD);
+const TAKES = 2;
 const COUNTDOWN_MS = 1500;
 const LISTEN_MS = 5000; // time to mouth the word once; the take ends when the lips stop, as at the bedside
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -28,6 +37,7 @@ export function Collect() {
   const [progress, setProgress] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string[]>([]);
+  const stopRef = useRef(false);
   // Each take is cut exactly as the bedside cuts what a patient mouths: the same segmenter.
   const seg = useRef<{ s: Segmenter; got: (frames: number[][]) => void } | null>(null);
   const faceSeen = useRef(false);
@@ -50,16 +60,20 @@ export function Collect() {
     if (!who || busy) return;
     setBusy(true);
     const takes: Example[] = [];
-    const list = (CORE.map((id) => phrases.find((p) => p.id === id)).filter(Boolean) as Phrase[]).flatMap((p) => {
-      const en = EN_CUE[p.id] ?? p.en;
-      const ways = [{ p, word: p.mouth, hint: p.hi, variant: "hi" }];
-      if (en.toLowerCase() !== p.mouth.toLowerCase()) ways.push({ p, word: en, hint: "English", variant: "en" });
-      return ways;
-    });
+    const list = (CORE.map((id) => phrases.find((p) => p.id === id)).filter(Boolean) as Phrase[]).map((p) => ({
+      p, word: LIP_WORD[p.id], hint: p.hi, variant: "en",
+    }));
+    stopRef.current = false;
     let n = 0;
+    // Every take is saved at once, so stopping keeps it. Starting again under the same name carries on
+    // where it stopped: words that already have their takes (in this 54-word set) are skipped.
+    let kept = await getPersonalExamples();
+    const have = (id: string) => kept.filter((x) => x.by === `starter:${who}` && x.phraseId === id && x.variant === "en").length;
     try {
       for (const { p, word, hint, variant } of list) {
-        let got = 0;
+        if (stopRef.current) break;
+        let got = have(p.id);
+        n += got;
         for (let attempt = 0; got < TAKES && attempt < TAKES + 2; attempt++) {
           setProgress(`${n + 1} of ${list.length * TAKES}`);
           setCue({ word, hi: hint, phase: "ready" });
@@ -71,7 +85,10 @@ export function Collect() {
           });
           seg.current = null;
           if (frames.length >= 8 && faceSeen.current) {
-            takes.push({ phraseId: p.id, frames, by: `starter:${who}`, variant });
+            const take = { phraseId: p.id, frames, by: `starter:${who}`, variant };
+            takes.push(take);
+            kept = [...kept, take];
+            await replacePersonalExamples(kept);
             got++;
             n++;
           } else {
@@ -80,15 +97,14 @@ export function Collect() {
           }
         }
       }
-      // On this device straight away (replacing this person's earlier takes), and as a file for the app.
-      const kept = (await getPersonalExamples()).filter((x) => x.by !== `starter:${who}`);
-      await replacePersonalExamples([...kept, ...takes]);
-      const blob = new Blob([JSON.stringify(takes)], { type: "application/json" });
+      // Saved on this device as it went; now also as a file to ship with the app.
+      const mine = kept.filter((x) => x.by === `starter:${who}`); // this session and any earlier one
+      const blob = new Blob([JSON.stringify(mine)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `ankahi-starter-${who.replace(/\W+/g, "-")}-${Date.now()}.json`;
       a.click();
-      setDone((d) => [...d, `${who}: ${takes.length} takes`]);
+      setDone((d) => [...d, `${who}: ${mine.length} takes`]);
       setName("");
     } finally {
       setCue(null);
@@ -101,8 +117,8 @@ export function Collect() {
     <div className="collect">
       <h1>Record the ready-made lip library</h1>
       <p className="muted">
-        For the team, once, before the demo, so the patient never has to train anything. Each person mouths 8 answers in Hindi and in
-        English, 3 times each, silently (about 4 minutes). Sit close to the camera with light on your face. For each word: keep still, mouth it once,
+        For the team, once, before the demo, so the patient never has to train anything. Each person mouths every answer (54) as a short English word,
+        twice each, silently (about 10 minutes). You can stop any time: start again with the same name and it carries on where you stopped. Sit close to the camera with light on your face. For each word: keep still, mouth it once,
         big and slow, like talking through a window, then stop.
       </p>
       <div className="collect-stage">
@@ -118,6 +134,7 @@ export function Collect() {
               <span className="collect-hi" lang="hi">{cue.hi}</span>
               {cue.phase === "now" && <span className="collect-meter"><i style={{ width: `${Math.round(level * 100)}%` }} /></span>}
               <span className="muted">{progress}</span>
+              <button className="btn secondary" onClick={() => (stopRef.current = true)}>Stop and save what's recorded</button>
             </>
           ) : (
             <form className="collect-form" onSubmit={(ev) => { ev.preventDefault(); void run(); }}>

@@ -93,7 +93,7 @@ const EVIDENCE: [string, string][] = [
   ["34 / 36", "held-out sentences recognised first try (3 unseen actors × 12), live in a real browser through a fake camera"],
   ["87 / 88", "answers came out word for word in a cloned voice (the miss was said in a stock voice)"],
   ["12 / 12", "steps of the three-device ward relay test, locally and on the live site"],
-  ["563", "self-test checks on every push, including every safety rule"],
+  ["673", "self-test checks on every push, including every safety rule"],
   ["≈ 10⁻⁶", "difference between the browser's lip encoder and PyTorch"],
 ];
 

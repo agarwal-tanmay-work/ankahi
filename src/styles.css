@@ -775,3 +775,4 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 .mono .said-text.big { font-size: clamp(1.6rem, 5vw, 2.1rem); }
 .mono { padding-bottom: 170px; }
 .mono .pick-row.first { background: var(--m-white); }
+.word-chips .more { background: transparent; box-shadow: none; color: var(--m-ink-2); }
