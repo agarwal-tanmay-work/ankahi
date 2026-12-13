@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource/mukta": "^5.3.0",
     "@fontsource/mukta-malar": "^5.3.0",
     "@mediapipe/tasks-vision": "^1.2.3",

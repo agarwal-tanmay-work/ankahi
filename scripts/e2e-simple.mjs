@@ -9,10 +9,13 @@ import { chromium } from "playwright-core";
 const [dir, query = "q_DFA.y4m", wav, base = "http://localhost:8080"] = process.argv.slice(2);
 // Seeded as a ready-made lip library (as #/collect records it). The test actor's 12 sentences stand in
 // for 12 of the lip answers, so the real phrase bank is used and the reading can still be checked.
-const LIP_SET = ["cant_breathe", "water", "pain", "call_nurse", "yes", "no", "thanks", "dry_mouth", "clean", "scared", "suction", "urine"];
-const sentenceIds = [...new Set(JSON.parse(readFileSync(join(dir, "examples.json"), "utf8")).map((x) => x.phraseId))].sort();
+const LIP_SET = ["dry_mouth", "bathroom", "pain", "cant_breathe", "call_nurse"];
+const querySentence = query.slice(2, -4);
+const sentenceIds = [querySentence, ...[...new Set(JSON.parse(readFileSync(join(dir, "examples.json"), "utf8")).map((x) => x.phraseId))].filter((id) => id !== querySentence).sort()].slice(0, 5);
 const asAnswer = Object.fromEntries(sentenceIds.map((id, i) => [id, LIP_SET[i]]));
-const examples = JSON.parse(readFileSync(join(dir, "examples.json"), "utf8")).map((x) => ({ ...x, phraseId: asAnswer[x.phraseId], by: "starter:test", variant: "en" }));
+const examples = JSON.parse(readFileSync(join(dir, "examples.json"), "utf8"))
+  .filter((x) => asAnswer[x.phraseId])
+  .map((x) => ({ ...x, phraseId: asAnswer[x.phraseId], by: "starter:test", variant: "demo" }));
 const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${join(dir, query)}`];
 if (wav) args.push(`--use-file-for-fake-audio-capture=${wav}`);
 const browser = await chromium.launch({ channel: "msedge", headless: true, args });

@@ -3,6 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { loadSettings, saveSettings } from "../lib/settings";
 import type { Lang, Settings } from "../lib/types";
+import { Motif } from "../components/Motif";
 import { PairAlerts } from "./Talk";
 
 /** Ready now: Hindi, Hinglish (Hindi in Roman letters with English words mixed in) and English. */
@@ -60,6 +61,12 @@ export function SimpleSettings() {
         <span className="mono-brand">Settings</span>
         <span className="round-btn ghost" />
       </header>
+      <div className="motif-row" aria-hidden="true">
+        <Motif shape="flower" color="blue" layers={3} />
+        <Motif shape="arch" color="green" layers={3} />
+        <Motif shape="diamond" color="pink" layers={3} />
+        <Motif shape="temple" color="orange" layers={3} />
+      </div>
 
       <section className="set-card">
         <span className="set-label">The patient speaks</span>

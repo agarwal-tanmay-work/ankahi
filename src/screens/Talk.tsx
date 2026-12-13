@@ -23,6 +23,7 @@ import { getAllExamples, getPersonalExamples, replacePersonalExamples } from "..
 import type { Example, Lang, Phrase } from "../lib/types";
 import { useFace } from "../lib/useFace";
 import { useWakeLock } from "../lib/wakelock";
+import { Motif, MotifClip, type MotifColor, type MotifShape } from "../components/Motif";
 import { CORE, LIP_SET, LIP_WORD } from "./Collect";
 import { drawLips } from "./Patient";
 
@@ -101,7 +102,7 @@ export function Talk() {
       // which read far better than the short Hindi ones), plus every answer this patient confirms.
       const seen = new Set<string>();
       e.examples = ex.filter((x) => {
-        const libraryTake = x.by?.startsWith("starter") && x.variant === "en" && LIP_SET.includes(x.phraseId);
+        const libraryTake = x.by?.startsWith("starter") && x.variant === "demo" && LIP_SET.includes(x.phraseId);
         if (!isV2(x) || x.by === GUEST || !(x.learned || libraryTake)) return false;
         const k = `${x.phraseId}|${x.frames.length}|${x.frames[0][0].toFixed(3)}|${x.frames[x.frames.length >> 1][5].toFixed(3)}`;
         if (seen.has(k)) return false; // the same take, shipped with the app and saved on this device
@@ -297,8 +298,21 @@ export function Talk() {
 
   const replay = (text: string, lang: Lang) => void speak(text, lang, settings.gender);
 
+  // Each moment has its colour: waiting blue, lips green, voice pink, said blue, urgent orange.
+  const look: { shape: MotifShape; color: MotifColor } =
+    said?.urgent && step === "said" ? { shape: "temple", color: "orange" }
+      : step === "lips" || step === "pick" ? { shape: "arch", color: "green" }
+        : step === "voice" ? { shape: "diamond", color: "pink" }
+          : { shape: "flower", color: "blue" };
+
   return (
     <div className={`mono talk2 step-${step}`}>
+      <MotifClip id="cam-arch" shape="arch" />
+      <div className="corner-motifs" aria-hidden="true">
+        <Motif shape="diamond" color="pink" layers={4} className="cm cm-right" />
+        <Motif shape="temple" color="orange" layers={5} className="cm cm-bottom" />
+        <Motif shape="arch" color="green" layers={3} className="cm cm-left" />
+      </div>
       <header className="mono-top">
         <a className="round-btn" href="#/settings" aria-label="Settings"><Menu aria-hidden="true" /></a>
         <span className="mono-brand">Ankahi <span lang="hi">अनकही</span></span>
@@ -312,7 +326,7 @@ export function Talk() {
       <main className="mono-stage">
         {/* The camera is always on (lips are only read after Lips is pressed); it fills the sphere when reading. */}
         <div className={`orb ${step === "voice" ? "listening" : ""} ${step === "lips" ? "camera" : ""}`}>
-          <div className="orb-dots" aria-hidden="true" />
+          <Motif shape={look.shape} color={look.color} layers={step === "voice" ? 7 : step === "home" ? 4 : 5} className="orb-motif" />
           <div className="orb-cam" aria-hidden={step !== "lips"}>
             <video ref={videoRef} playsInline muted />
             <canvas ref={overlay} />
@@ -349,6 +363,7 @@ export function Talk() {
                 if (!p) return null;
                 return (
                   <button key={id} className={`pick-row talk-card ${i === 0 ? "first" : ""} ${p.urgent ? "urgent" : ""}`} onClick={() => void learnAndSay(id, true)}>
+                    <Motif shape={p.urgent ? "temple" : (["flower", "arch", "diamond"] as MotifShape[])[i % 3]} color={p.urgent ? "orange" : (["blue", "green", "pink"] as MotifColor[])[i % 3]} layers={2} className="pick-motif" />
                     <span className="pick-main" lang={P}>{forPatient(p)}</span>
                     {forPatient(p) !== p.en && <span className="pick-sub talk-sub">{p.en}</span>}
                   </button>
@@ -401,7 +416,7 @@ export function Talk() {
           <button className="dock-side" onClick={cancel} aria-label="Cancel"><span className="dock-icon"><X aria-hidden="true" /></span><span>Cancel</span></button>
         ) : (
           <button className="dock-side" onClick={startLips} aria-label="Mouth it, no sound" disabled={step === "voice"}>
-            <span className="dock-icon"><ScanFace aria-hidden="true" /></span><span>{tx("lips")} · Lips</span>
+            <span className="dock-icon tint-green"><ScanFace aria-hidden="true" /></span><span>{tx("lips")} · Lips</span>
           </button>
         )}
         {step === "voice" ? (
@@ -410,7 +425,7 @@ export function Talk() {
           <button className="dock-mic" onClick={() => void startVoice()} aria-label="Say it or whisper" disabled={step === "lips"}><Mic aria-hidden="true" /></button>
         )}
         <button className="dock-side" onClick={() => setShowPair((v) => !v)} aria-label="Nurse's phone">
-          <span className="dock-icon"><Smartphone aria-hidden="true" /></span><span>{tx("phone")} · Phone</span>
+          <span className="dock-icon tint-orange"><Smartphone aria-hidden="true" /></span><span>{tx("phone")} · Phone</span>
         </button>
       </nav>
 

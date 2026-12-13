@@ -1,3 +1,4 @@
+import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource/mukta/400.css";
 import "@fontsource/mukta/500.css";
 import "@fontsource/mukta/600.css";

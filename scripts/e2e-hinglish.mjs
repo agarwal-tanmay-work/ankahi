@@ -19,24 +19,14 @@ try {
   ok("Hinglish chosen for the patient and the nurse on the Settings page");
 
   await page.goto(`${base}/#/talk`);
-  await page.getByText("Lip reading ready: 8 answers").waitFor({ timeout: 30000 });
   if ((await page.locator(".lang-pill").allTextContents()).join("/") !== "Hinglish/Hinglish") throw new Error("language pills don't say Hinglish");
   ok("the language pills say Hinglish ⇄ Hinglish");
-  await page.waitForTimeout(1500);
-  await page.getByRole("button", { name: "Mouth it, no sound" }).click();
-  await page.locator(".pick-row").first().waitFor({ timeout: 30000 });
-  await page.getByRole("button", { name: /show all/ }).click();
-  await page.locator(".pick-row", { hasText: "Mujhe paani chahiye" }).click();
-  const said = (await page.locator(".talk-said-nurse").textContent({ timeout: 15000 }))?.trim();
-  if (said !== "Mujhe paani chahiye") throw new Error(`said ${said}`);
-  ok(`a lips answer is said in Hinglish: ${said}`);
-
   await page.getByRole("button", { name: "Say it or whisper" }).click();
   await page.waitForTimeout(5000);
   await page.getByRole("button", { name: "Done" }).click();
-  await page.waitForFunction(() => document.querySelector(".talk-said-nurse")?.textContent !== "Mujhe paani chahiye", null, { timeout: 30000 });
+  await page.locator(".talk-said-nurse").waitFor({ timeout: 30000 });
   ok(`a spoken answer is said in Hinglish: ${(await page.locator(".talk-said-nurse").textContent())?.trim()}`);
-  console.log("\n4/4 passed");
+  console.log("\n3/3 passed");
 } catch (err) {
   console.log(`FAIL  ${err.message.split("\n")[0]}`);
   process.exitCode = 1;

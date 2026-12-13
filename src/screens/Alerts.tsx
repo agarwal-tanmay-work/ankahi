@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { getRelayState, joinFromLink, listen, onRelayState, onWard, send, type RelayState, type Room, type Wire } from "../lib/channel";
 import { alertSoundOn, chime, unlockAudio } from "../lib/speech";
 import { useWakeLock } from "../lib/wakelock";
+import { Motif } from "../components/Motif";
 
 type Item = Wire & { done?: boolean };
 const REPEAT_MS = 15000; // urgent answers sound again until someone taps "I'm on it"
@@ -83,7 +84,7 @@ export function Alerts() {
 
       {!latest && (
         <div className="alerts-empty">
-          <BellRing aria-hidden="true" />
+          <Motif shape="flower" color="blue" layers={4} className="alerts-motif" />
           <p>Waiting. This phone will buzz when the patient wants to say something.</p>
           <p className="muted small">Just talk to the patient as usual: they answer on their screen, out loud, in your language.</p>
         </div>

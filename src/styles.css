@@ -776,3 +776,48 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 .mono { padding-bottom: 170px; }
 .mono .pick-row.first { background: var(--m-white); }
 .word-chips .more { background: transparent; box-shadow: none; color: var(--m-ink-2); }
+
+/* ---------- Motifs, colour and type (Sarvam-like): layered Indian shapes in four soft palettes ---------- */
+.mono, .mono button, .mono input { font-family: "Plus Jakarta Sans Variable", "Mukta", "Mukta Malar", "Noto Sans Devanagari", system-ui, sans-serif; }
+.mono h1, .mono h2, .mono-brand { letter-spacing: -0.025em; }
+.mono-copy h1 { font-weight: 650; }
+.app.bare { background: radial-gradient(1200px 600px at 50% -10%, #f4f5ff 0%, #ededed 55%) fixed; }
+.motif { display: block; overflow: visible; }
+.orb { display: grid; place-items: center; }
+.orb-motif { position: absolute; inset: 0; width: 100%; height: 100%; animation: motif-breathe 6s ease-in-out infinite; transition: transform 0.5s var(--ease); }
+.orb.listening .orb-motif { animation: motif-load 1.4s ease-in-out infinite; }
+.orb.camera .orb-motif { transform: scale(1.12); opacity: 0.9; }
+@keyframes motif-breathe { 0%, 100% { transform: scale(0.96) rotate(0deg); } 50% { transform: scale(1.02) rotate(4deg); } }
+@keyframes motif-load { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.08) rotate(6deg); } }
+.orb-dots { display: none; }
+.orb-cam { inset: 9%; border-radius: 0; clip-path: url(#cam-arch); }
+.orb.camera .orb-cam { box-shadow: none; }
+
+.corner-motifs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.cm { position: absolute; }
+.cm-right { width: 260px; right: -130px; top: 18%; }
+.cm-bottom { width: 300px; left: 6%; bottom: -170px; }
+.cm-left { width: 220px; left: -120px; top: 8%; }
+.talk2 > *:not(.corner-motifs) { position: relative; z-index: 1; }
+.talk2 .dock { position: fixed; z-index: 6; }
+@media (max-width: 700px) { .cm-right { width: 160px; right: -90px; } .cm-left { width: 140px; left: -80px; } .cm-bottom { width: 200px; bottom: -120px; } }
+
+.tint-green { background: linear-gradient(180deg, #eef8e3, #c9e7a9) !important; border-color: transparent !important; color: #2f5d16; }
+.tint-orange { background: linear-gradient(180deg, #ffeacb, #ffc888) !important; border-color: transparent !important; color: #7a3d00; }
+.dock-mic { background: radial-gradient(circle at 50% 30%, #2b2f55, #0f1124); }
+.lang-pill { background: linear-gradient(180deg, #ffffff, #f1f2ff); }
+.word-chips span { background: linear-gradient(180deg, #ffffff, #eef8e3); }
+
+.pick-row { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; align-items: center; }
+.pick-row .pick-main, .pick-row .pick-sub { grid-column: 2; }
+.pick-motif { grid-row: 1 / span 2; width: 34px; height: 34px; }
+.mono-sheet.said { background: linear-gradient(180deg, #ffffff, #f4f5ff); }
+.mono-sheet.said.urgent { background: linear-gradient(180deg, #fff7ec, #ffe6c4); }
+.set-card { background: linear-gradient(180deg, #fafafa, #f3f3f7); }
+.seg button.on { background: linear-gradient(180deg, #2b2f55, #0f1124); }
+.motif-row { display: flex; justify-content: center; gap: 14px; }
+.motif-row .motif { width: 54px; height: 54px; }
+.alerts-motif { width: 120px; height: 120px; margin: 0 auto 8px; animation: motif-breathe 6s ease-in-out infinite; }
+.alerts.mono, .alerts.mono button { font-family: "Plus Jakarta Sans Variable", "Mukta", system-ui, sans-serif; }
+.alerts.mono .alert-item.status { background: linear-gradient(180deg, #ffffff, #f1f2ff); }
+.alerts-empty svg.alerts-motif { width: 130px; height: 130px; }

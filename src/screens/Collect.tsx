@@ -14,7 +14,7 @@ import { useFace } from "../lib/useFace";
  *  twice as well on the lips as the short Hindi ones (scripts/tune-library.ts), and Hindi speakers use
  *  them every day (Hinglish). Every answer in the phrase bank, most needed first. */
 export const LIP_WORD: Record<string, string> = {
-  water: "Water", pain: "Pain", cant_breathe: "Can't breathe", call_nurse: "Nurse", call_doctor: "Doctor", bathroom: "Bathroom",
+  water: "Water", pain: "Pain", cant_breathe: "Can't breathe", call_nurse: "Nurse", call_doctor: "Doctor", bathroom: "Washroom",
   yes: "Yes", no: "No", thanks: "Thank you", medicine: "Medicine", suction: "Suction", urine: "Urine", hungry: "Hungry",
   sleep: "Sleep", cold: "Cold", hot: "Hot", blanket: "Blanket", turn: "Turn me", bed_up: "Bed up", fan: "Fan", light: "Light",
   clean: "Clean me", wet: "Wet", nausea: "Vomit", dizzy: "Dizzy", itchy: "Itching", dry_mouth: "Dry mouth", saliva: "Saliva",
@@ -25,15 +25,15 @@ export const LIP_WORD: Record<string, string> = {
 };
 /** Every answer, in this order: recorded for the library, and listed under "show all". */
 export const CORE = Object.keys(LIP_WORD);
-/** The answers the lips read without training: the 16 the team's recordings tell apart best
- *  (scripts/pick-lip-set.ts: 64% first guess, 73% on the 3 cards, against 24% / 33% for all 54).
- *  Every other answer is one tap away ("show all") or said out loud. */
-export const LIP_SET = ["cant_breathe", "water", "pain", "call_nurse", "yes", "no", "thanks", "dry_mouth", "clean", "scared",
-  "suction", "urine", "sleep", "hot", "call_family", "okay"];
-const TAKES = 2;
-/** "#/collect?more=1": only the 16 lip answers, topped up to 5 takes each (the demo patient's lips). */
-const MORE = /[?&]more=1/.test(window.location.hash);
-const TARGET = MORE ? 5 : TAKES;
+/** The answers the lips read without training: five important ones that look different on the lips,
+ *  each recorded 10 times per person, so the reading is dependable. Across all 54 with 2 takes each the
+ *  lips were right first only 24% of the time (scripts/pick-lip-set.ts). Every other answer is one tap
+ *  away ("show all") or said out loud. */
+export const LIP_SET = ["dry_mouth", "bathroom", "pain", "cant_breathe", "call_nurse"];
+/** "#/collect" records the five lip answers 10 times each; "#/collect?all=1" every answer twice. */
+const ALL = /[?&]all=1/.test(window.location.hash);
+const TARGET = ALL ? 2 : 10;
+const VARIANT = ALL ? "en" : "demo";
 const COUNTDOWN_MS = 1500;
 const LISTEN_MS = 5000; // time to mouth the word once; the take ends when the lips stop, as at the bedside
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -68,15 +68,15 @@ export function Collect() {
     if (!who || busy) return;
     setBusy(true);
     const takes: Example[] = [];
-    const list = ((MORE ? LIP_SET : CORE).map((id) => phrases.find((p) => p.id === id)).filter(Boolean) as Phrase[]).map((p) => ({
-      p, word: LIP_WORD[p.id], hint: p.hi, variant: "en",
+    const list = ((ALL ? CORE : LIP_SET).map((id) => phrases.find((p) => p.id === id)).filter(Boolean) as Phrase[]).map((p) => ({
+      p, word: LIP_WORD[p.id], hint: p.hi, variant: VARIANT,
     }));
     stopRef.current = false;
     let n = 0;
     // Every take is saved at once, so stopping keeps it. Starting again under the same name carries on
     // where it stopped: words that already have their takes (in this 54-word set) are skipped.
     let kept = await getPersonalExamples();
-    const have = (id: string) => kept.filter((x) => x.by === `starter:${who}` && x.phraseId === id && x.variant === "en").length;
+    const have = (id: string) => kept.filter((x) => x.by === `starter:${who}` && x.phraseId === id && x.variant === VARIANT).length;
     try {
       for (const { p, word, hint, variant } of list) {
         if (stopRef.current) break;
@@ -123,10 +123,10 @@ export function Collect() {
 
   return (
     <div className="collect">
-      <h1>{MORE ? "Extra takes of the 16 lip words" : "Record the ready-made lip library"}</h1>
+      <h1>{ALL ? "Record every answer" : "Record the 5 lip words"}</h1>
       <p className="muted">
-        For the team, once, before the demo, so the patient never has to train anything. Each person mouths every answer (54) as a short English word,
-        twice each, silently (about 10 minutes). You can stop any time: start again with the same name and it carries on where you stopped. Sit close to the camera with light on your face. For each word: keep still, mouth it once,
+        For the team, once, before the demo, so the patient never has to train anything. Each person mouths the 5 lip words (Dry mouth, Washroom, Pain, Can't breathe, Nurse),
+        10 times each, silently (about 5 minutes). You can stop any time: start again with the same name and it carries on where you stopped. Sit close to the camera with light on your face. For each word: keep still, mouth it once,
         big and slow, like talking through a window, then stop.
       </p>
       <div className="collect-stage">
