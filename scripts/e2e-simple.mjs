@@ -7,9 +7,12 @@ import { join } from "node:path";
 import { chromium } from "playwright-core";
 
 const [dir, query = "q_DFA.y4m", wav, base = "http://localhost:8080"] = process.argv.slice(2);
-const phrases = JSON.parse(readFileSync(join(dir, "phrases.json"), "utf8"));
-// Seeded as a ready-made lip library (as #/collect records it).
-const examples = JSON.parse(readFileSync(join(dir, "examples.json"), "utf8")).map((x) => ({ ...x, by: "starter:test", variant: "en" }));
+// Seeded as a ready-made lip library (as #/collect records it). The test actor's 12 sentences stand in
+// for 12 of the lip answers, so the real phrase bank is used and the reading can still be checked.
+const LIP_SET = ["cant_breathe", "water", "pain", "call_nurse", "yes", "no", "thanks", "dry_mouth", "clean", "scared", "suction", "urine"];
+const sentenceIds = [...new Set(JSON.parse(readFileSync(join(dir, "examples.json"), "utf8")).map((x) => x.phraseId))].sort();
+const asAnswer = Object.fromEntries(sentenceIds.map((id, i) => [id, LIP_SET[i]]));
+const examples = JSON.parse(readFileSync(join(dir, "examples.json"), "utf8")).map((x) => ({ ...x, phraseId: asAnswer[x.phraseId], by: "starter:test", variant: "en" }));
 const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${join(dir, query)}`];
 if (wav) args.push(`--use-file-for-fake-audio-capture=${wav}`);
 const browser = await chromium.launch({ channel: "msedge", headless: true, args });
@@ -17,7 +20,6 @@ const ok = (m) => console.log(`PASS  ${m}`);
 let passed = 0;
 try {
   const ctx = await browser.newContext({ permissions: ["camera", "microphone"], viewport: { width: 1280, height: 900 } });
-  await ctx.route("**/phrases.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(phrases) }));
   const bed = await ctx.newPage();
   await bed.goto(`${base}/#/setup`);
   await bed.evaluate(
@@ -55,7 +57,7 @@ try {
     .then((h) => h.jsonValue());
   if (outcome === "pick") await bed.locator(".talk-card").first().click();
   const said = (await bed.locator(".talk-said-nurse").textContent({ timeout: 15000 })) ?? "";
-  ok(`lips: ${outcome === "pick" ? "picked from the cards" : "read and said directly"}: ${said.trim()}`);
+  ok(`lips: ${outcome === "pick" ? "picked the first card" : "read and said directly"}: ${said.trim()} (the query stands for “${asAnswer[query.slice(2, -4)]}”)`);
   passed++;
   await nurse.locator(".alert-item.answer .alert-text").first().waitFor({ timeout: 15000 });
   ok(`the nurse's phone shows it: ${(await nurse.locator(".alert-item.answer .alert-text").first().textContent())?.trim()}`);

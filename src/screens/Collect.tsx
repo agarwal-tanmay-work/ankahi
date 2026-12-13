@@ -23,8 +23,13 @@ export const LIP_WORD: Record<string, string> = {
   leg: "Leg", neck: "Neck", call_family: "Family", scared: "Scared", okay: "I'm okay", cant_sleep: "Can't sleep", go_home: "Go home",
   phone: "Phone", glasses: "Glasses", time: "What time", dont_know: "Don't know", repeat: "Again", stop: "Stop", voice_back: "My voice",
 };
-/** The answers the simple bedside reads without any training (all of them, in this order). */
+/** Every answer, in this order: recorded for the library, and listed under "show all". */
 export const CORE = Object.keys(LIP_WORD);
+/** The answers the lips read without training: the 16 the team's recordings tell apart best
+ *  (scripts/pick-lip-set.ts: 64% first guess, 73% on the 3 cards, against 24% / 33% for all 54).
+ *  Every other answer is one tap away ("show all") or said out loud. */
+export const LIP_SET = ["cant_breathe", "water", "pain", "call_nurse", "yes", "no", "thanks", "dry_mouth", "clean", "scared",
+  "suction", "urine", "sleep", "hot", "call_family", "okay"];
 const TAKES = 2;
 const COUNTDOWN_MS = 1500;
 const LISTEN_MS = 5000; // time to mouth the word once; the take ends when the lips stop, as at the bedside

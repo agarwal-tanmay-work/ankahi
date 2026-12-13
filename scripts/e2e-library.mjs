@@ -13,12 +13,12 @@ const ok = (m) => console.log(`PASS  ${m}`);
 try {
   const page = await (await browser.newContext({ permissions: ["camera", "microphone"], viewport: { width: 1280, height: 900 } })).newPage();
   await page.goto(`${base}/`);
-  await page.getByText("Lip reading ready: 8 answers").waitFor({ timeout: 30000 });
-  ok("a fresh device is ready for lip reading with no training: 8 answers from the shipped library");
+  await page.getByText("Lip reading ready: 16 answers").waitFor({ timeout: 30000 });
+  ok("a fresh device is ready for lip reading with no training: 16 answers from the shipped library");
   await page.waitForTimeout(2000);
   await page.getByRole("button", { name: "Mouth it, no sound" }).click();
   await page.getByText("Can't breathe").first().waitFor({ timeout: 10000 });
-  ok("the lips screen shows the 8 words it can read");
+  ok("the lips screen shows the 16 words it can read");
   await page.locator(".talk-card").first().waitFor({ timeout: 30000 });
   ok(`lips read, cards offered: ${(await page.locator(".talk-card .talk-sub").allTextContents()).join(" / ")}`);
   await page.getByRole("button", { name: /show all/ }).click();

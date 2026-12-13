@@ -23,7 +23,7 @@ import { getAllExamples, getPersonalExamples, replacePersonalExamples } from "..
 import type { Example, Lang, Phrase } from "../lib/types";
 import { useFace } from "../lib/useFace";
 import { useWakeLock } from "../lib/wakelock";
-import { CORE, LIP_WORD } from "./Collect";
+import { CORE, LIP_SET, LIP_WORD } from "./Collect";
 import { drawLips } from "./Patient";
 
 type Step = "home" | "lips" | "voice" | "pick" | "said";
@@ -43,8 +43,8 @@ const T: Record<string, Partial<Record<Lang, string>> & { en: string }> = {
 };
 const LANG_NAME: Record<string, string> = { hi: "Hindi", en: "English" };
 
-/** The most needed words, shown while the lips are read (the rest are counted as "+ N more"). */
-const LIP_WORDS = CORE.slice(0, 12).map((id) => LIP_WORD[id]);
+/** The words the lips can read, shown while they are read. */
+const LIP_WORDS = LIP_SET.map((id) => LIP_WORD[id]);
 const LISTEN_LIPS_MS = 12000;
 const FACE_LOST = "Face not visible. Face the screen, with light on your face.";
 const BROW_UP = 0.55;
@@ -101,7 +101,7 @@ export function Talk() {
       // which read far better than the short Hindi ones), plus every answer this patient confirms.
       const seen = new Set<string>();
       e.examples = ex.filter((x) => {
-        const libraryTake = x.by?.startsWith("starter") && !(x.variant === "hi" && x.phraseId !== "bathroom");
+        const libraryTake = x.by?.startsWith("starter") && x.variant === "en" && LIP_SET.includes(x.phraseId);
         if (!isV2(x) || x.by === GUEST || !(x.learned || libraryTake)) return false;
         const k = `${x.phraseId}|${x.frames.length}|${x.frames[0][0].toFixed(3)}|${x.frames[x.frames.length >> 1][5].toFixed(3)}`;
         if (seen.has(k)) return false; // the same take, shipped with the app and saved on this device
@@ -330,7 +330,6 @@ export function Talk() {
             <h1 lang={P}>{tx("mouthNow")}</h1>
             <div className="word-chips">
               {LIP_WORDS.map((w) => <span key={w}>{w}</span>)}
-              {(taught ?? 0) > LIP_WORDS.length && <span className="more">+ {(taught ?? 0) - LIP_WORDS.length} more</span>}
             </div>
           </div>
         )}
