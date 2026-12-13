@@ -20,6 +20,8 @@ export interface Example {
   by?: string;
   /** Not taught on the Teach screen: a lip reading the patient confirmed at the bedside. */
   learned?: boolean;
+  /** How it was mouthed when one answer has several ways ("hi": "Paani", "en": "Water"). */
+  variant?: string;
 }
 
 export type Scores = Record<string, number>;

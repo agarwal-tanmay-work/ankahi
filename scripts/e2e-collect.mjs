@@ -16,14 +16,14 @@ try {
   await page.goto(`${base}/#/collect`);
   await page.getByLabel("Your name").fill("Tester");
   await page.waitForTimeout(3000); // face tracker up
-  const download = page.waitForEvent("download", { timeout: 200000 });
+  const download = page.waitForEvent("download", { timeout: 420000 });
   await page.getByRole("button", { name: /Start/ }).click();
   await page.getByText("Mouth it now, no sound").waitFor({ timeout: 15000 });
   const file = await download;
-  ok(`the library recorder ran through the 8 answers and downloaded ${file.suggestedFilename()}`);
+  ok(`the library recorder ran through the 8 answers in Hindi and English and downloaded ${file.suggestedFilename()}`);
   await page.getByText(/Saved on this device and downloaded: Tester: \d+ takes/).waitFor({ timeout: 10000 });
   const n = Number((await page.getByText(/Tester: \d+ takes/).textContent()).match(/(\d+) takes/)[1]);
-  if (n < 16) throw new Error(`only ${n} takes saved`);
+  if (n < 30) throw new Error(`only ${n} takes saved`);
   ok(`${n} takes saved on this device`);
 
   await page.goto(`${base}/#/talk`);

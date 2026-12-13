@@ -70,6 +70,7 @@ export function Talk() {
     segmenter: new Segmenter(),
     lipsSince: 0,
     lastSeg: null as number[][] | null,
+    readEx: [] as Example[], // the examples as read: each way of saying an answer is its own pattern
     browSince: 0,
   }).current;
   const setStep = useCallback((s: Step) => {
@@ -87,6 +88,7 @@ export function Talk() {
       // No training needed: everyone's takes (the ready-made lip library, recorded once by several
       // people), plus anything this patient confirmed, which makes it personal over time.
       e.examples = ex.filter((x) => isV2(x) && x.by !== GUEST);
+      e.readEx = byVariant(e.examples);
       setTaught(new Set(e.examples.map((x) => x.phraseId)).size);
       void prepareExamples(e.examples);
     })();
@@ -171,7 +173,11 @@ export function Talk() {
         setStep("choose");
         return;
       }
-      const reading = readLips(seg, e.examples);
+      const raw = readLips(seg, e.readEx);
+      // "Paani" and "Water" are read as separate patterns, then added up as one answer.
+      const scores: Record<string, number> = {};
+      for (const [k, p] of Object.entries(raw.scores)) scores[k.split("~")[0]] = (scores[k.split("~")[0]] ?? 0) + p;
+      const reading = { ...raw, scores };
       const ids = topN(reading.scores, 3);
       if (!ids.length) {
         e.lipsSince = performance.now();
@@ -210,6 +216,7 @@ export function Talk() {
     if (confirmed && e.lastSeg) {
       const ex: Example = { phraseId: id, frames: e.lastSeg, by: whose || undefined, learned: true };
       e.examples = withLearned(e.examples, ex);
+      e.readEx = byVariant(e.examples);
       void prepareExamples([ex]);
       void getPersonalExamples().then((all) => replacePersonalExamples(withLearned(all, ex))).catch(() => {});
     }
@@ -380,6 +387,9 @@ export function Talk() {
     </div>
   );
 }
+
+/** Each recorded way of saying an answer ("Paani", "Water") becomes its own pattern, "water~hi" / "water~en". */
+const byVariant = (ex: Example[]) => ex.map((x) => (x.variant ? { ...x, phraseId: `${x.phraseId}~${x.variant}` } : x));
 
 /** The QR code that turns the nurse's phone into the simple alerts screen for this bed. */
 function PairAlerts({ onClose }: { onClose: () => void }) {

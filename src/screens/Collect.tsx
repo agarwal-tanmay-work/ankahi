@@ -12,6 +12,10 @@ import { useFace } from "../lib/useFace";
 
 /** The answers the simple bedside reads without any training: different lip shapes, the most needed. */
 export const CORE = ["water", "pain", "yes", "no", "cant_breathe", "call_nurse", "bathroom", "thanks"];
+/** Each answer is recorded in Hindi and in English, so a patient can mouth either (Hinglish). */
+const EN_CUE: Record<string, string> = {
+  water: "Water", pain: "Pain", yes: "Yes", no: "No", cant_breathe: "Can't breathe", call_nurse: "Nurse", bathroom: "Bathroom", thanks: "Thank you",
+};
 const TAKES = 3;
 const COUNTDOWN_MS = 1500;
 const CAPTURE_MS = 2500;
@@ -48,22 +52,27 @@ export function Collect() {
     if (!who || busy) return;
     setBusy(true);
     const takes: Example[] = [];
-    const list = CORE.map((id) => phrases.find((p) => p.id === id)).filter(Boolean) as Phrase[];
+    const list = (CORE.map((id) => phrases.find((p) => p.id === id)).filter(Boolean) as Phrase[]).flatMap((p) => {
+      const en = EN_CUE[p.id] ?? p.en;
+      const ways = [{ p, word: p.mouth, hint: p.hi, variant: "hi" }];
+      if (en.toLowerCase() !== p.mouth.toLowerCase()) ways.push({ p, word: en, hint: "English", variant: "en" });
+      return ways;
+    });
     let n = 0;
     try {
-      for (const p of list) {
+      for (const { p, word, hint, variant } of list) {
         let got = 0;
         for (let attempt = 0; got < TAKES && attempt < TAKES + 2; attempt++) {
           setProgress(`${n + 1} of ${list.length * TAKES}`);
-          setCue({ word: p.mouth, hi: p.hi, phase: "ready" });
+          setCue({ word, hi: hint, phase: "ready" });
           await wait(COUNTDOWN_MS);
-          setCue({ word: p.mouth, hi: p.hi, phase: "now" });
+          setCue({ word, hi: hint, phase: "now" });
           capture.current = [];
           await wait(CAPTURE_MS);
           const frames = trim(capture.current ?? []);
           capture.current = null;
           if (frames.length >= 8 && faceSeen.current) {
-            takes.push({ phraseId: p.id, frames, by: `starter:${who}` });
+            takes.push({ phraseId: p.id, frames, by: `starter:${who}`, variant });
             got++;
             n++;
           } else {
@@ -92,8 +101,8 @@ export function Collect() {
     <div className="collect">
       <h1>Record the ready-made lip library</h1>
       <p className="muted">
-        For the team, once, before the demo, so the patient never has to train anything. Each person mouths 8 answers, 3 times each,
-        silently (about 2 minutes). Face the camera with light on your face.
+        For the team, once, before the demo, so the patient never has to train anything. Each person mouths 8 answers in Hindi and in
+        English, 3 times each, silently (about 4 minutes). Face the camera with light on your face.
       </p>
       <div className="collect-stage">
         <div className="collect-cam">

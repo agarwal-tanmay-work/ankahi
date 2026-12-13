@@ -15,7 +15,7 @@ for (const f of files) {
   for (const x of items) {
     // Only v2 recordings (110 numbers per frame) work with the current lip engine.
     if (!x?.phraseId || !Array.isArray(x.frames) || x.frames.length < 6 || x.frames[0]?.length !== 110) continue;
-    all.push({ phraseId: x.phraseId, frames: x.frames, by: x.by || fallbackBy });
+    all.push({ phraseId: x.phraseId, frames: x.frames, by: x.by || fallbackBy, ...(x.variant ? { variant: x.variant } : {}) });
   }
 }
 const dims = new Set(all.map((x) => x.frames[0].length));
