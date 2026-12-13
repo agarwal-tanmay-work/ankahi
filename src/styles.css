@@ -536,3 +536,86 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 .evidence b { font-size: 1.6rem; }
 .evidence span { font-size: 0.9rem; color: var(--ink-2, #475569); }
 @media (max-width: 860px) { .pipeline, .evidence { grid-template-columns: 1fr; } }
+
+/* ---------- Simple mode: the patient's one big button (#/talk) and the nurse's alerts (#/alerts) ---------- */
+.simple-nav a span { display: inline; }
+.talk { max-width: 1100px; margin: 0 auto; padding: 20px 20px 90px; min-height: calc(100vh - 72px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; position: relative; }
+.talk-main { display: block; font-size: clamp(1.7rem, 4.2vw, 3.2rem); font-weight: 700; line-height: 1.15; }
+.talk-sub { display: block; font-size: clamp(1rem, 1.8vw, 1.35rem); font-weight: 500; opacity: 0.75; margin-top: 6px; }
+.talk-big {
+  width: min(92vw, 760px); min-height: 52vh; border-radius: 40px; border: none; cursor: pointer;
+  background: var(--indigo); color: var(--on-indigo); box-shadow: var(--shadow-lift); padding: 32px;
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease); touch-action: manipulation;
+}
+.talk-big:hover { background: var(--indigo-2); }
+.talk-big:active { transform: scale(0.985); }
+.talk-big .talk-main { font-size: clamp(2.2rem, 6vw, 4.4rem); }
+.talk-choose { width: 100%; text-align: center; }
+.talk-choose h1 { margin-bottom: 26px; }
+.talk-choose h1 .talk-main { font-size: clamp(1.6rem, 3.6vw, 2.6rem); }
+.talk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.talk-option {
+  min-height: 42vh; border-radius: 32px; border: 2px solid var(--line-strong); background: var(--raised); color: var(--ink);
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px;
+  box-shadow: var(--shadow); transition: transform 0.15s var(--ease), border-color 0.2s var(--ease); touch-action: manipulation;
+}
+.talk-option:hover { border-color: var(--indigo-2); }
+.talk-option:active { transform: scale(0.985); }
+.talk-option svg { width: 72px; height: 72px; color: var(--indigo-2); }
+.talk-cam { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.talk-cam.on { position: relative; width: min(92vw, 760px); height: auto; aspect-ratio: 4 / 3; opacity: 1; border-radius: 28px; box-shadow: var(--shadow-lift); background: #111; }
+.talk-cam video, .talk-cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.talk-cam canvas { pointer-events: none; }
+.talk-cue { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px; background: linear-gradient(transparent, rgba(10, 14, 30, 0.85)); color: #fff; text-align: center; }
+.talk-cue .talk-main { font-size: clamp(1.4rem, 3vw, 2.2rem); }
+.talk-voice { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.talk-pulse { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; background: var(--madder-soft); color: var(--madder); animation: talk-pulse 1.4s var(--ease) infinite; }
+.talk-pulse svg { width: 64px; height: 64px; }
+@keyframes talk-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(177, 58, 45, 0.35); } 50% { box-shadow: 0 0 0 26px rgba(177, 58, 45, 0); } }
+.talk-cue-text { margin: 0; }
+.talk-done { min-width: min(80vw, 420px); min-height: 110px; border-radius: 28px; border: none; background: var(--indigo); color: var(--on-indigo); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 16px 28px; }
+.talk-done svg { width: 30px; height: 30px; }
+.talk-done:disabled { opacity: 0.5; }
+.talk-pick { width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.talk-pick h2 .talk-main { font-size: clamp(1.4rem, 3vw, 2.2rem); }
+.talk-cards { width: 100%; display: grid; gap: 16px; }
+.talk-card { border-radius: 24px; border: 2px solid var(--line-strong); background: var(--raised); color: var(--ink); padding: 22px; cursor: pointer; box-shadow: var(--shadow); touch-action: manipulation; }
+.talk-card.first { border-color: var(--indigo-2); background: var(--indigo-soft); }
+.talk-card.urgent { border-color: var(--madder); background: var(--madder-soft); }
+.talk-card:active { transform: scale(0.99); }
+.talk-said { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.talk-said-nurse { margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); font-weight: 700; line-height: 1.2; color: var(--indigo-2); }
+.talk-said.urgent .talk-said-nurse { color: var(--madder); }
+.talk-said-patient { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.8rem); color: var(--ink-2); }
+.talk-again { margin-top: 18px; min-width: min(80vw, 460px); min-height: 96px; border-radius: 26px; border: none; background: var(--indigo); color: var(--on-indigo); cursor: pointer; padding: 14px 24px; }
+.talk-again .talk-main { font-size: clamp(1.4rem, 3vw, 2rem); }
+.talk-nurse { width: min(92vw, 760px); background: var(--leaf-soft); border: 2px solid var(--leaf); border-radius: 18px; padding: 14px 18px; font-size: 1.4rem; }
+.talk-nurse.inline { width: auto; }
+.talk-back { position: absolute; top: 14px; left: 14px; }
+.talk-status { margin: 0; font-size: 1.2rem; font-weight: 600; color: var(--turmeric-ink); background: var(--turmeric-soft); border-radius: 12px; padding: 10px 16px; text-align: center; max-width: 760px; }
+.talk-foot { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; align-items: center; padding: 10px 18px; background: var(--raised); border-top: 1px solid var(--line); font-size: 0.92rem; color: var(--ink-3); z-index: 5; }
+.talk-links { display: inline-flex; gap: 16px; align-items: center; }
+.talk-links a, .talk-links .link { color: var(--indigo-2); font-weight: 600; font-size: 0.92rem; display: inline-flex; gap: 4px; align-items: center; }
+.talk-pair { position: fixed; right: 18px; bottom: 64px; z-index: 6; width: min(92vw, 320px); background: var(--raised); border: 1px solid var(--line-strong); border-radius: 20px; padding: 18px; box-shadow: var(--shadow-lift); display: flex; flex-direction: column; gap: 10px; }
+.talk-pair .qr { background: #fff; border-radius: 12px; padding: 8px; }
+.talk-pair .qr svg { width: 100%; height: auto; display: block; }
+@media (max-width: 640px) { .talk-two { grid-template-columns: 1fr; } .talk-option { min-height: 26vh; } }
+
+.alerts { max-width: 640px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+.alerts-sound { border: none; border-radius: 16px; background: var(--turmeric); color: #1e1b16; font: inherit; font-weight: 700; font-size: 1.15rem; padding: 16px; display: flex; gap: 10px; align-items: center; justify-content: center; cursor: pointer; }
+.alerts-state { margin: 0; font-size: 0.95rem; color: var(--ink-3); }
+.alerts-state.ok { color: var(--leaf); font-weight: 600; }
+.alerts-empty { text-align: center; padding: 40px 12px; color: var(--ink-2); }
+.alerts-empty svg { width: 56px; height: 56px; color: var(--indigo-2); }
+.alerts-empty p { font-size: 1.2rem; }
+.alerts-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.alert-item { background: var(--raised); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.alert-item.latest { border-color: var(--indigo-2); box-shadow: var(--shadow); }
+.alert-item.status { background: var(--indigo-soft); }
+.alert-item.urgent { border-color: var(--madder); background: var(--madder-soft); }
+.alert-item.done { opacity: 0.7; }
+.alert-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 0.88rem; color: var(--ink-3); }
+.alert-text { margin: 6px 0 0; font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
+.alert-item:not(.latest) .alert-text { font-size: 1.2rem; }
+.alert-orig { margin: 4px 0 0; color: var(--ink-2); font-size: 1.05rem; }
+.alert-ack { margin-top: 10px; width: 100%; height: 56px; font-size: 1.15rem; background: var(--madder); border-color: var(--madder); }

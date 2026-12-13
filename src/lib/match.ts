@@ -44,7 +44,7 @@ export function matchPhrase(text: string, phrases: Phrase[]): { phrase: Phrase; 
   const neg = negated(text);
   for (const p of phrases) {
     for (const candidate of [...LANGS.map((l) => p[l]), p.mouth]) {
-      if (negated(candidate) !== neg) continue;
+      if (!candidate || negated(candidate) !== neg) continue;
       const score = similarity(text, candidate);
       if (!best || score > best.score) best = { phrase: p, score };
     }

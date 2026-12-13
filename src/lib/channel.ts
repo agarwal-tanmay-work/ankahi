@@ -96,8 +96,8 @@ export function leaveRoom() {
   localStorage.removeItem(ROOM_KEY);
   connect();
 }
-export const roomLink = (r: Room, bed?: string) =>
-  `${location.origin}/#/nurse?room=${r.id}.${r.key}${bed ? `&bed=${encodeURIComponent(bed)}` : ""}`;
+export const roomLink = (r: Room, bed?: string, route = "nurse") =>
+  `${location.origin}/#/${route}?room=${r.id}.${r.key}${bed ? `&bed=${encodeURIComponent(bed)}` : ""}`;
 
 /** The beds this nurse device has paired with. */
 export const getWard = (): Room[] => read<Room[]>(WARD_KEY, []).filter((r) => r?.id && r?.key);

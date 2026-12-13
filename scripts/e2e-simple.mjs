@@ -1,0 +1,86 @@
+// End-to-end test of the simple screens in Microsoft Edge: the patient's one big button (#/talk) and
+// the nurse's alerts (#/alerts), in the same browser. A fake camera plays a real held-out face; a
+// fake microphone plays real speech.
+//   node scripts/e2e-simple.mjs <assets dir from ml/make_e2e.py> <query .y4m name> <speech .wav> [http://localhost:8080]
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "playwright-core";
+
+const [dir, query = "q_DFA.y4m", wav, base = "http://localhost:8080"] = process.argv.slice(2);
+const phrases = JSON.parse(readFileSync(join(dir, "phrases.json"), "utf8"));
+const examples = JSON.parse(readFileSync(join(dir, "examples.json"), "utf8"));
+const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${join(dir, query)}`];
+if (wav) args.push(`--use-file-for-fake-audio-capture=${wav}`);
+const browser = await chromium.launch({ channel: "msedge", headless: true, args });
+const ok = (m) => console.log(`PASS  ${m}`);
+let passed = 0;
+try {
+  const ctx = await browser.newContext({ permissions: ["camera", "microphone"], viewport: { width: 1280, height: 900 } });
+  await ctx.route("**/phrases.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(phrases) }));
+  const bed = await ctx.newPage();
+  await bed.goto(`${base}/#/setup`);
+  await bed.evaluate(
+    (ex) =>
+      new Promise((resolve) => {
+        localStorage.removeItem("ankahi-by");
+        const req = indexedDB.open("ankahi");
+        req.onupgradeneeded = () => req.result.createObjectStore("kv");
+        req.onsuccess = () => {
+          const tx = req.result.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(ex, "examples");
+          tx.oncomplete = () => resolve(null);
+        };
+      }),
+    examples,
+  );
+  const nurse = await ctx.newPage();
+  await nurse.goto(`${base}/#/alerts`);
+  await nurse.getByText(/Waiting\. This phone will buzz/).waitFor({ timeout: 15000 });
+
+  await bed.goto(`${base}/`);
+  await bed.getByRole("button", { name: /I want to say something/ }).waitFor({ timeout: 15000 });
+  ok("the default screen is one big button");
+  passed++;
+  await bed.waitForFunction(() => /Lips taught: \d+/.test(document.body.innerText), null, { timeout: 30000 });
+  await bed.waitForTimeout(2000); // let the face tracker settle
+
+  // 1. The patient presses the button: the nurse's phone is told at once.
+  await bed.getByRole("button", { name: /I want to say something/ }).click();
+  await nurse.getByText("The patient wants to say something").waitFor({ timeout: 15000 });
+  ok("pressing it tells the nurse's phone: the patient wants to say something");
+  passed++;
+
+  // 2. Lips: say it by mouthing.
+  await bed.getByRole("button", { name: /Mouth it, no sound/ }).click();
+  const outcome = await bed
+    .waitForFunction(() => (document.querySelector(".talk-said") ? "said" : document.querySelector(".talk-card") ? "pick" : null), null, { timeout: 30000 })
+    .then((h) => h.jsonValue());
+  if (outcome === "pick") await bed.locator(".talk-card").first().click();
+  const said = (await bed.locator(".talk-said-nurse").textContent({ timeout: 15000 })) ?? "";
+  ok(`lips: ${outcome === "pick" ? "picked from the cards" : "read and said directly"}: ${said.trim()}`);
+  passed++;
+  await nurse.locator(".alert-item.answer .alert-text").first().waitFor({ timeout: 15000 });
+  ok(`the nurse's phone shows it: ${(await nurse.locator(".alert-item.answer .alert-text").first().textContent())?.trim()}`);
+  passed++;
+
+  // 3. Voice: say it out loud (the fake microphone plays real speech).
+  if (wav) {
+    await bed.getByRole("button", { name: /Say something else/ }).click();
+    await bed.getByRole("button", { name: /Say it or whisper/ }).click();
+    await bed.waitForTimeout(5000);
+    await bed.getByRole("button", { name: /Done/ }).click();
+    const s2 = await bed.locator(".talk-said-nurse").textContent({ timeout: 30000 });
+    ok(`voice: heard and said: ${s2?.trim()}`);
+    passed++;
+    await nurse.waitForFunction(() => document.querySelectorAll(".alert-item.answer").length >= 2, null, { timeout: 15000 });
+    ok("the nurse's phone shows the spoken answer too");
+    passed++;
+  }
+  console.log(`\n${passed}/${wav ? 6 : 4} passed`);
+} catch (err) {
+  console.log(`FAIL  ${err.message.split("\n")[0]}`);
+  for (const p of browser.contexts().flatMap((c) => c.pages())) console.log("  page:", (await p.evaluate(() => document.body.innerText.slice(0, 400)).catch(() => "")).replace(/\s+/g, " "));
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}

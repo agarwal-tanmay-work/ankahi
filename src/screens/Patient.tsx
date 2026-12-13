@@ -1080,7 +1080,7 @@ function Bar({ label, value, soft, strong }: { label: string; value: number; sof
 }
 
 /** Draws the 43 tracked lip/chin points over the (mirrored, object-fit: cover) camera preview. */
-function drawLips(canvas: HTMLCanvasElement | null, video: HTMLVideoElement | null, pts: { x: number; y: number }[], active: boolean) {
+export function drawLips(canvas: HTMLCanvasElement | null, video: HTMLVideoElement | null, pts: { x: number; y: number }[], active: boolean) {
   if (!canvas || !video || !video.videoWidth) return;
   const cw = canvas.clientWidth;
   const ch = canvas.clientHeight;
