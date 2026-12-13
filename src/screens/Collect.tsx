@@ -31,6 +31,9 @@ export const CORE = Object.keys(LIP_WORD);
 export const LIP_SET = ["cant_breathe", "water", "pain", "call_nurse", "yes", "no", "thanks", "dry_mouth", "clean", "scared",
   "suction", "urine", "sleep", "hot", "call_family", "okay"];
 const TAKES = 2;
+/** "#/collect?more=1": only the 16 lip answers, topped up to 5 takes each (the demo patient's lips). */
+const MORE = /[?&]more=1/.test(window.location.hash);
+const TARGET = MORE ? 5 : TAKES;
 const COUNTDOWN_MS = 1500;
 const LISTEN_MS = 5000; // time to mouth the word once; the take ends when the lips stop, as at the bedside
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -65,7 +68,7 @@ export function Collect() {
     if (!who || busy) return;
     setBusy(true);
     const takes: Example[] = [];
-    const list = (CORE.map((id) => phrases.find((p) => p.id === id)).filter(Boolean) as Phrase[]).map((p) => ({
+    const list = ((MORE ? LIP_SET : CORE).map((id) => phrases.find((p) => p.id === id)).filter(Boolean) as Phrase[]).map((p) => ({
       p, word: LIP_WORD[p.id], hint: p.hi, variant: "en",
     }));
     stopRef.current = false;
@@ -79,8 +82,8 @@ export function Collect() {
         if (stopRef.current) break;
         let got = have(p.id);
         n += got;
-        for (let attempt = 0; got < TAKES && attempt < TAKES + 2; attempt++) {
-          setProgress(`${n + 1} of ${list.length * TAKES}`);
+        for (let attempt = 0; got < TARGET && attempt < TARGET + 2; attempt++) {
+          setProgress(`${n + 1} of ${list.length * TARGET}`);
           setCue({ word, hi: hint, phase: "ready" });
           await wait(COUNTDOWN_MS);
           setCue({ word, hi: hint, phase: "now" });
@@ -120,7 +123,7 @@ export function Collect() {
 
   return (
     <div className="collect">
-      <h1>Record the ready-made lip library</h1>
+      <h1>{MORE ? "Extra takes of the 16 lip words" : "Record the ready-made lip library"}</h1>
       <p className="muted">
         For the team, once, before the demo, so the patient never has to train anything. Each person mouths every answer (54) as a short English word,
         twice each, silently (about 10 minutes). You can stop any time: start again with the same name and it carries on where you stopped. Sit close to the camera with light on your face. For each word: keep still, mouth it once,
