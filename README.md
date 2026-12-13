@@ -59,6 +59,25 @@
 
 ---
 
+## The finale build (13 Dec 2026): one simple screen
+
+Everything below still exists, but the patient now sees just **one screen** with three buttons. It opens at [ankahi-voice.vercel.app](https://ankahi-voice.vercel.app) (`#/talk`).
+
+| Button | What happens |
+|---|---|
+| **Lips** | The nurse's phone is told at once that the patient wants to say something. The patient mouths one of the lip words silently; Ankahi shows its best 3 guesses as cards; a tap says the answer out loud and sends it to the nurse's phone. |
+| **Mic** (centre) | The patient says or whispers **anything** in Hindi, English or Hinglish. Sarvam turns it into text, translates it, and speaks it in the nurse's language. |
+| **Nurse's phone** | Shows a QR code. The nurse scans it once; that phone (`#/alerts`) then chimes and vibrates for every answer. Urgent answers repeat every 15 seconds until the nurse taps **I'm on it**. |
+
+**What changed, and what is true about it:**
+
+- **No training by the patient.** The lips read from a ready-made library shipped with the app (`public/starter-examples.json`): **5 important answers that look different on the lips** — *dry mouth, washroom, pain, can't breathe, nurse* — recorded **10 times each** by our teammate Madhu (48 usable takes) on the recorder at `#/collect`. Read against her own other takes (each take left out in turn, `scripts/check-library.ts`), the right answer came **first 77%** of the time and was **on the 3 cards 98%** of the time. That is one person reading her own lips; a stranger's lips will score lower, and we have not measured that yet. When a patient confirms an answer, Ankahi keeps that take (at most 4 per answer) and reads that patient better from then on.
+- **Why only 5 lip words.** With all 54 answers and 2 takes each, the lips were right first only 24% of the time. Fewer, more distinct words recorded many times is what makes the demo dependable. Every other answer is one tap away (**"None of these: show all"**) or simply said or whispered into the mic.
+- **54 answers** (10 added: blanket, light, itchy, dizzy, can't sleep, go home, phone, glasses, time, wet), written by us in Hindi, Tamil and English and translated with Sarvam into the other languages, then back-translated and fixed by hand where needed. Older sections below that say 44 describe the earlier build and the tests run on it.
+- **Hindi, English and Hinglish.** The finale build offers these three for both the patient and the nurse (`#/settings`). Hinglish uses Sarvam Mayura's code-mixed translation followed by Sarvam transliteration into Roman letters (for example *"Kya aapko water chahiye?"*), spoken by the Hindi voice. The other eight languages are marked *coming soon* in the settings.
+- **Look.** Layered Indian motifs (a scalloped flower, an arch, a jharokha diamond, a temple) drawn as SVG in blue, green, pink and orange (`src/components/Motif.tsx`); each moment has its colour, and the camera sits inside an arch. Type: Plus Jakarta Sans, with Mukta for Indian scripts.
+- **Tested.** `npm test` 673/673; browser tests with a fake camera and microphone: `e2e-library` 5/5 (also on the live site), `e2e-simple` 6/6, `e2e-simple-phone` 3/3 (pairing through the encrypted relay), `e2e-hinglish` 3/3.
+
 ## For judges: where each criterion is answered
 
 **Round 1 (mentors; decides the top 15)**
@@ -66,7 +85,7 @@
 | Criterion | Weight | What to look at | Check it yourself in a minute |
 |---|---|---|---|
 | **Build depth**: "the logic, data and fallbacks you built beyond the APIs" | 50% | [§6 Lip-reading engine](#6-the-lip-reading-engine), [§7 Understanding the question](#7-understanding-the-nurses-question), [§8 Safety](#8-safety-by-design), [§9 Own voice](#9-the-patients-own-voice), [§10 Ward relay](#10-the-nurses-phone-and-the-ward), [§12 Fallbacks](#12-offline-first-and-a-fallback-for-everything), [§13 Data](#13-data-what-we-trained-on-what-we-tested-on-what-we-fixed) | Open **Inside** (`#/inside`) and press **Run the live checks**. Then read the "What we built, and what we call" table. |
-| **Live reliability**: "mentors use it themselves, off-script" | 20% | [§4 Try it yourself](#4-try-it-yourself-in-three-minutes), [§12 Fallbacks](#12-offline-first-and-a-fallback-for-everything), [§17 Testing](#17-testing-and-verification) | Start screen → **Try it with your own face (20 s)**. Mouth three answers twice each, then mouth one: it's said out loud. |
+| **Live reliability**: "mentors use it themselves, off-script" | 20% | [§4 Try it yourself](#4-try-it-yourself-in-three-minutes), [§12 Fallbacks](#12-offline-first-and-a-fallback-for-everything), [§17 Testing](#17-testing-and-verification) | Open the site: tap the **mic** and say anything in Hindi, English or Hinglish; it is said in the nurse's language. Tap **Lips** and mouth *dry mouth*, *washroom*, *pain*, *can't breathe* or *nurse*; tap the right card. See [the finale build](#the-finale-build-13-dec-2026-one-simple-screen). |
 | **Voice-first flow**: "how much of the core task runs on voice" | 15% | [§3 What Ankahi does](#3-what-ankahi-does) | The nurse asks and replies **out loud** from her phone. The patient answers with **silent speech or a whisper**. Every answer is **spoken**. |
 | **User fit for voice**: "a clear user, a real pain point, why voice wins" | 15% | [§1 The problem](#1-the-problem), [§2 Users, and why voice wins](#2-the-users-and-why-voice-wins) | The start screen's "Why voice" panel. |
 
@@ -83,6 +102,7 @@
 
 ## Contents
 
+0. [The finale build: one simple screen](#the-finale-build-13-dec-2026-one-simple-screen)
 1. [The problem](#1-the-problem)
 2. [The users, and why voice wins](#2-the-users-and-why-voice-wins)
 3. [What Ankahi does](#3-what-ankahi-does)
