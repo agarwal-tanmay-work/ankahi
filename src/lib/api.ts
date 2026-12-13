@@ -36,8 +36,8 @@ export const rank = (question: string, history: string[], phrases: Phrase[]) =>
     3500,
   );
 
-export const translate = (text: string, to: Lang) =>
-  call<{ text: string }>("/api/translate", json({ text, to }), 5000);
+export const translate = (text: string, to: Lang, style?: "hinglish") =>
+  call<{ text: string }>("/api/translate", json({ text, to, ...(style ? { style } : {}) }), 6000);
 
 export async function ttsAudio(text: string, lang: Lang, gender: string, voiceId?: string, verify = false): Promise<Blob> {
   return (await ttsAudioChecked(text, lang, gender, voiceId, verify)).blob;

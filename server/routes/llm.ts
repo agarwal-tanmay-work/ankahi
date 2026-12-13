@@ -98,7 +98,7 @@ llm.post("/rank", limit("rank", 60, 10 * 60_000), async (req, res) => {
 });
 
 /** Sarvam translation (mayura:v1, auto-detects the source language). */
-async function sarvamTranslate(text: string, to: string): Promise<string | null> {
+async function sarvamTranslate(text: string, to: string, mode?: string): Promise<string | null> {
   if (!config.sarvamKey) return null;
   const r = await fetch("https://api.sarvam.ai/translate", {
     method: "POST",
@@ -108,6 +108,7 @@ async function sarvamTranslate(text: string, to: string): Promise<string | null>
       source_language_code: "auto",
       target_language_code: LANG_CODES[to],
       model: process.env.SARVAM_TRANSLATE_MODEL || "mayura:v1",
+      ...(mode ? { mode } : {}),
     }),
     signal: AbortSignal.timeout(8000),
   });
@@ -116,14 +117,42 @@ async function sarvamTranslate(text: string, to: string): Promise<string | null>
   return data.translated_text?.trim() || null;
 }
 
+/** Words Sarvam's transliteration spells oddly ("मुझे" as "Mane"): given in Roman first, which it keeps. */
+const ROMAN_FIX: [RegExp, string][] = [
+  [/मुझे/g, "mujhe"], [/मुझको/g, "mujhko"], [/आपको/g, "aapko"], [/आपने/g, "aapne"], [/तुम्हें/g, "tumhe"],
+  [/हमें/g, "hume"], [/उन्हें/g, "unhe"], [/मैं/g, "main"], [/में/g, "mein"], [/नहीं/g, "nahi"], [/है/g, "hai"],
+];
+
+/** Hinglish in Roman letters: code-mixed Hindi through Sarvam's transliteration (Devanagari to Latin). */
+async function toRoman(devanagari: string): Promise<string | null> {
+  if (!config.sarvamKey) return null;
+  const input = ROMAN_FIX.reduce((t, [re, w]) => t.replace(re, w), devanagari);
+  const r = await fetch("https://api.sarvam.ai/transliterate", {
+    method: "POST",
+    headers: { "api-subscription-key": config.sarvamKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ input: input.slice(0, 1000), source_language_code: "hi-IN", target_language_code: "en-IN", spoken_form: false }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!r.ok) return null;
+  const out = ((await r.json()) as { transliterated_text?: string }).transliterated_text?.trim();
+  return out ? out[0].toUpperCase() + out.slice(1) : null;
+}
+
 // POST /api/translate  { text, to: one of the 11 language codes }
 // Used for whispered free text (not in the phrase bank), the nurse's typed replies, and questions
 // the offline ranker cannot read (translated to English first).
 // Claude first (if its key is set), then Sarvam translation, so one Sarvam key is enough.
 llm.post("/translate", limit("translate", 80, 10 * 60_000), async (req, res) => {
-  const { text, to } = req.body ?? {};
+  const { text, to, style } = req.body ?? {};
   if (typeof text !== "string" || !text.trim() || text.length > 500 || !LANG_NAMES[to]) return res.status(400).json({ error: "bad_request" });
   if (!client && !config.sarvamKey) return res.status(503).json(keyNotSet("Translation"));
+  // Hinglish: Hindi with the everyday English words kept (Sarvam's code-mixed translation).
+  if (style === "hinglish") {
+    const t = await sarvamTranslate(text, "hi", "code-mixed").catch(() => null);
+    if (!t) return res.status(502).json({ error: "translate_failed" });
+    const roman = await toRoman(t).catch(() => null);
+    return res.json({ text: roman || t }); // Roman letters if Sarvam can, else the code-mixed Devanagari
+  }
   if (client) {
     try {
       const out = await askJson(

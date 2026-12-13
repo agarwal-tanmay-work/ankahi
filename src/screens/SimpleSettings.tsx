@@ -5,9 +5,11 @@ import { loadSettings, saveSettings } from "../lib/settings";
 import type { Lang, Settings } from "../lib/types";
 import { PairAlerts } from "./Talk";
 
-const READY: { id: Lang; label: string }[] = [
-  { id: "hi", label: "हिन्दी Hindi" },
-  { id: "en", label: "English" },
+/** Ready now: Hindi, Hinglish (Hindi in Roman letters with English words mixed in) and English. */
+const CHOICES = [
+  { id: "hi", label: "हिन्दी Hindi", lang: "hi" as Lang, hinglish: false },
+  { id: "hg", label: "Hinglish", lang: "hi" as Lang, hinglish: true },
+  { id: "en", label: "English", lang: "en" as Lang, hinglish: false },
 ];
 const SOON = ["Tamil", "Telugu", "Kannada", "Malayalam", "Bengali", "Marathi", "Gujarati", "Punjabi", "Odia"];
 
@@ -29,6 +31,28 @@ export function SimpleSettings() {
     </div>
   );
 
+  /** Hindi / Hinglish / English for one side (the patient, or the nurse). */
+  const langSeg = (side: "patient" | "nurse") => {
+    const lang = side === "patient" ? s.patientLang : s.nurseLang;
+    const hg = side === "patient" ? s.patientHinglish : s.nurseHinglish;
+    const current = lang === "hi" ? (hg ? "hg" : "hi") : lang;
+    return (
+      <div className="seg" role="radiogroup">
+        {CHOICES.map((c) => (
+          <button
+            key={c.id}
+            role="radio"
+            aria-checked={current === c.id}
+            className={current === c.id ? "on" : ""}
+            onClick={() => update(side === "patient" ? { patientLang: c.lang, patientHinglish: c.hinglish } : { nurseLang: c.lang, nurseHinglish: c.hinglish })}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <div className="mono settings2">
       <header className="mono-top">
@@ -39,13 +63,13 @@ export function SimpleSettings() {
 
       <section className="set-card">
         <span className="set-label">The patient speaks</span>
-        {seg("patientLang", READY)}
-        <span className="set-hint">Voice understands Hindi, English and Hinglish (mixed) in any case.</span>
+        {langSeg("patient")}
+        <span className="set-hint">Speaking or whispering works in Hindi, English or Hinglish, whichever is chosen. Hinglish: “Mujhe paani chahiye”.</span>
       </section>
 
       <section className="set-card">
         <span className="set-label">Ankahi speaks to the nurse in</span>
-        {seg("nurseLang", READY)}
+        {langSeg("nurse")}
       </section>
 
       <section className="set-card">

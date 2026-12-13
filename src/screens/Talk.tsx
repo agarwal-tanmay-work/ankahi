@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { transcribe, translate } from "../lib/api";
 import { getRoom, listen, newRoom, roomLink, send, type ChannelMessage } from "../lib/channel";
 import type { FaceFrame } from "../lib/face";
+import { HINGLISH, HINGLISH_REPLIES } from "../lib/hinglish";
 import { REPLIES } from "../lib/i18n";
 import { isV2 } from "../lib/lipencoder";
 import { loadLipReader, prepareExamples, readLips, UNSURE_BELOW } from "../lib/lipreader";
@@ -45,6 +46,7 @@ const LANG_NAME: Record<string, string> = { hi: "Hindi", en: "English" };
 /** What the lips can read without training: the words the lip library was recorded with. */
 const LIP_WORDS = ["Water", "Pain", "Yes", "No", "Can't breathe", "Nurse", "Bathroom", "Thank you"];
 const LISTEN_LIPS_MS = 12000;
+const FACE_LOST = "Face not visible. Face the screen, with light on your face.";
 const BROW_UP = 0.55;
 const BROW_HOLD_MS = 1000; // eyebrows held up for a second on the home screen = Lips
 
@@ -53,6 +55,13 @@ export function Talk() {
   const P = settings.patientLang;
   const N = settings.nurseLang;
   const tx = (k: keyof typeof T) => T[k][P] ?? T[k].en;
+  // Hinglish is Hindi written in Roman letters with English words mixed in, spoken by the Hindi voice.
+  const PH = !!settings.patientHinglish && P === "hi";
+  const NH = !!settings.nurseHinglish && N === "hi";
+  const forPatient = (p: Phrase) => (PH ? HINGLISH[p.id] ?? p[P] : p[P]);
+  const forNurse = (p: Phrase) => (NH ? HINGLISH[p.id] ?? p[N] : p[N]);
+  const pName = PH ? "Hinglish" : LANG_NAME[P] ?? P;
+  const nName = NH ? "Hinglish" : LANG_NAME[N] ?? N;
   useWakeLock();
 
   const [step, setStepState] = useState<Step>("home");
@@ -113,28 +122,29 @@ export function Talk() {
       listen((msg) => {
         if (msg.type !== "reply") return;
         const preset = REPLIES.find((r) => r.id === msg.id);
-        const text = preset ? preset.text[P] : msg.text;
+        const text = preset ? (PH ? HINGLISH_REPLIES[preset.id] : preset.text[P]) : msg.text;
         setNurseSays(text);
         void speak(text, P, settings.gender === "male" ? "female" : "male", preset ? `reply:${preset.id}` : undefined, { ownVoice: false });
       }),
-    [P, settings],
+    [P, PH, settings],
   );
 
   /** Says a phrase-bank answer (or free text) out loud in the nurse's language and tells the phone. */
   const sayIt = useCallback(
     async (answer: { phrase?: Phrase; free?: { patient: string; nurse: string } }, via: "lips" | "whisper" | "tap") => {
       const p = answer.phrase;
-      const nurseText = p ? p[N] : answer.free!.nurse;
-      const patientText = p ? p[P] : answer.free!.patient;
+      const nurseText = p ? forNurse(p) : answer.free!.nurse;
+      const patientText = p ? forPatient(p) : answer.free!.patient;
       const urgent = p ? !!p.urgent : soundsUrgent(`${answer.free!.patient} ${answer.free!.nurse}`);
       setSaid({ nurse: nurseText, patient: patientText, urgent });
       setStep("said");
       setStatus("");
       if (urgent) chime("urgent");
       post({ type: "answer", text: patientText, nurseText, en: p?.en, phraseId: p?.id, urgent, call: p?.call, confirmed: true, via });
-      await speak(nurseText, N, settings.gender, p ? `phrase2:${p.id}` : undefined);
+      await speak(nurseText, N, settings.gender, p ? (NH ? `phrase2:hg:${p.id}` : `phrase2:${p.id}`) : undefined);
     },
-    [N, P, settings, post, setStep],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [N, P, NH, PH, settings, post, setStep],
   );
 
   /** Lips or the mic was pressed: the nurse's phone is told at once. */
@@ -183,7 +193,8 @@ export function Talk() {
       }
       if (e.step !== "lips") return;
       drawLips(overlay.current, document.querySelector(".orb-cam video"), f.found ? f.lips : [], true);
-      if (!f.found) return setStatus("Face not visible. Face the screen, with light on your face.");
+      if (!f.found) return setStatus(FACE_LOST);
+      setStatus((s) => (s === FACE_LOST ? "" : s)); // the face is back: clear the warning
       if (performance.now() - e.lipsSince > LISTEN_LIPS_MS) {
         setStatus("Didn't see the lips move. Try again, or tap the mic and say it.");
         setStep("home");
@@ -222,7 +233,7 @@ export function Talk() {
       const list = urgent ? [urgent, ...ids.filter((id) => id !== urgent)].slice(0, 3) : ids;
       if (urgent) {
         const p = byId(urgent)!;
-        post({ type: "answer", text: p[P], nurseText: p[N], en: p.en, phraseId: p.id, urgent: true, confirmed: false, via: "lips" });
+        post({ type: "answer", text: forPatient(p), nurseText: forNurse(p), en: p.en, phraseId: p.id, urgent: true, confirmed: false, via: "lips" });
         chime("urgent");
       }
       setChoices(list);
@@ -260,9 +271,9 @@ export function Talk() {
       const m = matchPhrase(text, e.phrases);
       if (m && m.score >= MATCH_THRESHOLD) return void (await sayIt({ phrase: m.phrase }, "whisper"));
       let nurse = text;
-      if (N !== P) {
+      if (NH || N !== P) {
         try {
-          nurse = (await translate(text, N)).text;
+          nurse = (await translate(text, N, NH ? "hinglish" : undefined)).text;
         } catch {
           /* offline: say what was said */
         }
@@ -336,8 +347,8 @@ export function Talk() {
                 if (!p) return null;
                 return (
                   <button key={id} className={`pick-row talk-card ${i === 0 ? "first" : ""} ${p.urgent ? "urgent" : ""}`} onClick={() => void learnAndSay(id, true)}>
-                    <span className="pick-main" lang={P}>{p[P]}</span>
-                    {p[P] !== p.en && <span className="pick-sub talk-sub">{p.en}</span>}
+                    <span className="pick-main" lang={P}>{forPatient(p)}</span>
+                    {forPatient(p) !== p.en && <span className="pick-sub talk-sub">{p.en}</span>}
                   </button>
                 );
               })}
@@ -354,14 +365,14 @@ export function Talk() {
         {step === "said" && said && (
           <div className={`mono-sheet said ${said.urgent ? "urgent" : ""}`} aria-live="assertive">
             <div className="said-block">
-              <span className="said-label">Patient · {LANG_NAME[P] ?? P}</span>
+              <span className="said-label">Patient · {pName}</span>
               <p className="said-text" lang={P}>{said.patient}</p>
               <div className="said-actions">
                 <button className="round-btn sm" aria-label="Say it again" onClick={() => replay(said.patient, P)}><Volume2 aria-hidden="true" /></button>
               </div>
             </div>
             <div className="said-block">
-              <span className="said-label">Said to the nurse · {LANG_NAME[N] ?? N}</span>
+              <span className="said-label">Said to the nurse · {nName}</span>
               <p className="said-text big talk-said-nurse" lang={N}>{said.nurse}</p>
               <div className="said-actions">
                 <button className="round-btn sm" aria-label="Say it again" onClick={() => replay(said.nurse, N)}><Volume2 aria-hidden="true" /></button>
@@ -375,9 +386,9 @@ export function Talk() {
       </main>
 
       <a className="lang-row" href="#/settings" aria-label="Languages">
-        <span className="lang-pill">{LANG_NAME[P] ?? P}</span>
+        <span className="lang-pill">{pName}</span>
         <span className="lang-swap"><ArrowLeftRight aria-hidden="true" /></span>
-        <span className="lang-pill">{LANG_NAME[N] ?? N}</span>
+        <span className="lang-pill">{nName}</span>
       </a>
       <p className="mono-foot">
         {camState === "denied" ? "Camera blocked: allow it in the address bar" : taught === null ? " " : taught ? `Lip reading ready: ${taught} answers` : "Lip library not loaded yet"}

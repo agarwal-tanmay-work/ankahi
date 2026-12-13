@@ -35,6 +35,9 @@ export interface Settings {
   /** The patient's own cloned voice (Sarvam Instant Voice Cloning), if the family created one. */
   voiceId?: string;
   voiceName?: string;
+  /** Hindi written and spoken as Hinglish (Roman letters, everyday English words mixed in). */
+  patientHinglish?: boolean;
+  nurseHinglish?: boolean;
 }
 
 export const LANG_LABEL: Record<Lang, string> = {
