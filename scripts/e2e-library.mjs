@@ -23,8 +23,8 @@ try {
   ok(`lips read, cards offered: ${(await page.locator(".talk-card .talk-sub").allTextContents()).join(" / ")}`);
   await page.getByRole("button", { name: /show all/ }).click();
   const n = await page.locator(".talk-card").count();
-  if (n !== 8) throw new Error(`show all gave ${n} cards`);
-  ok("“None of these: show all” lists all 8 answers");
+  if (n !== 54) throw new Error(`show all gave ${n} cards`);
+  ok("“None of these: show all” lists all 54 answers");
   await page.locator(".talk-card", { hasText: "I need water" }).click();
   ok(`a tap says it: ${(await page.locator(".talk-said-nurse").textContent({ timeout: 15000 }))?.trim()}`);
   console.log("\n5/5 passed");
