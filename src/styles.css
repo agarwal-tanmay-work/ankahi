@@ -821,3 +821,38 @@ textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
 .alerts.mono, .alerts.mono button { font-family: "Plus Jakarta Sans Variable", "Mukta", system-ui, sans-serif; }
 .alerts.mono .alert-item.status { background: linear-gradient(180deg, #ffffff, #f1f2ff); }
 .alerts-empty svg.alerts-motif { width: 130px; height: 130px; }
+
+/* layout: fits short laptop screens; nothing sits under the dock */
+.talk2 { gap: 10px; padding-bottom: 150px; min-height: 100vh; }
+.talk2 .lang-row { margin-top: 4px; }
+.mono-foot.top { margin: 0; }
+.talk2 .mono-stage { justify-content: center; gap: 14px; }
+.orb { width: min(64vw, 300px, 32vh); }
+.mono-copy h1 { font-size: clamp(1.4rem, 4vh, 2rem); }
+.mono-copy p { font-size: 0.98rem; }
+.word-chips { max-width: 520px; margin-left: auto; margin-right: auto; }
+.dock { bottom: 12px; padding: 10px 18px; }
+.dock-icon { width: 50px; height: 50px; }
+.dock-mic { width: 84px; height: 84px; }
+.modal-back { position: fixed; inset: 0; z-index: 30; background: rgba(15, 17, 36, 0.35); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 20px; }
+.modal-back .talk-pair { position: static; transform: none; width: min(92vw, 340px); max-height: calc(100vh - 40px); overflow: auto; background: #fff; }
+.modal-back .talk-pair .qr { max-width: 240px; margin: 0 auto; }
+@media (max-height: 760px) {
+  .mono-top .round-btn { width: 44px; height: 44px; }
+  .talk2 .mono-stage { gap: 10px; }
+  .mono-copy p { display: none; }
+}
+/* the QR pop-up covers the whole screen (the rule above that lifts the page's children must not pin it) */
+.talk2 > .modal-back { position: fixed; inset: 0; z-index: 40; }
+@media (max-height: 760px) {
+  .pick-row { padding: 8px 12px; }
+  .pick-main { font-size: 1rem; }
+  .pick-sub { font-size: 0.85rem; }
+  .talk2.step-pick .orb, .talk2.step-said .orb { width: 64px; }
+  .talk2.step-pick .mono-foot.top, .talk2.step-said .mono-foot.top { display: none; }
+}
+@media (max-height: 760px) {
+  .talk2.step-pick .lang-row, .talk2.step-pick .orb { display: none; }
+  .talk2.step-pick .mono-stage { justify-content: flex-start; }
+  .talk2 .mono-sheet .pick-row { padding: 6px 12px; min-height: 0; }
+}

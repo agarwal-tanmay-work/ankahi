@@ -318,6 +318,14 @@ export function Talk() {
         <span className="mono-brand">Ankahi <span lang="hi">अनकही</span></span>
         <button className="round-btn" onClick={() => setShowPair((v) => !v)} aria-label="Nurse's phone"><BellRing aria-hidden="true" /></button>
       </header>
+      <a className="lang-row" href="#/settings" aria-label="Languages">
+        <span className="lang-pill">{pName}</span>
+        <span className="lang-swap"><ArrowLeftRight aria-hidden="true" /></span>
+        <span className="lang-pill">{nName}</span>
+      </a>
+      <p className="mono-foot top">
+        {camState === "denied" ? "Camera blocked: allow it in the address bar" : taught === null ? " " : taught ? `Lip reading ready: ${taught} answers` : "Lip library not loaded yet"}
+      </p>
 
       {nurseSays && (
         <div className="mono-nurse" aria-live="assertive"><b>Nurse:</b> <span lang={P}>{nurseSays}</span></div>
@@ -402,21 +410,13 @@ export function Talk() {
         {status && <p className="mono-status" role="status">{status}</p>}
       </main>
 
-      <a className="lang-row" href="#/settings" aria-label="Languages">
-        <span className="lang-pill">{pName}</span>
-        <span className="lang-swap"><ArrowLeftRight aria-hidden="true" /></span>
-        <span className="lang-pill">{nName}</span>
-      </a>
-      <p className="mono-foot">
-        {camState === "denied" ? "Camera blocked: allow it in the address bar" : taught === null ? " " : taught ? `Lip reading ready: ${taught} answers` : "Lip library not loaded yet"}
-      </p>
 
       <nav className="dock" aria-label="Say something">
         {step === "lips" || step === "pick" ? (
           <button className="dock-side" onClick={cancel} aria-label="Cancel"><span className="dock-icon"><X aria-hidden="true" /></span><span>Cancel</span></button>
         ) : (
           <button className="dock-side" onClick={startLips} aria-label="Mouth it, no sound" disabled={step === "voice"}>
-            <span className="dock-icon tint-green"><ScanFace aria-hidden="true" /></span><span>{tx("lips")} · Lips</span>
+            <span className="dock-icon tint-green"><ScanFace aria-hidden="true" /></span><span>{P === "en" ? "Lips" : `${tx("lips")} · Lips`}</span>
           </button>
         )}
         {step === "voice" ? (
@@ -425,11 +425,15 @@ export function Talk() {
           <button className="dock-mic" onClick={() => void startVoice()} aria-label="Say it or whisper" disabled={step === "lips"}><Mic aria-hidden="true" /></button>
         )}
         <button className="dock-side" onClick={() => setShowPair((v) => !v)} aria-label="Nurse's phone">
-          <span className="dock-icon tint-orange"><Smartphone aria-hidden="true" /></span><span>{tx("phone")} · Phone</span>
+          <span className="dock-icon tint-orange"><Smartphone aria-hidden="true" /></span><span>{P === "en" ? "Nurse's phone" : `${tx("phone")} · Phone`}</span>
         </button>
       </nav>
 
-      {showPair && <PairAlerts onClose={() => setShowPair(false)} />}
+      {showPair && (
+        <div className="modal-back" onClick={() => setShowPair(false)}>
+          <div onClick={(ev) => ev.stopPropagation()}><PairAlerts onClose={() => setShowPair(false)} /></div>
+        </div>
+      )}
     </div>
   );
 }
