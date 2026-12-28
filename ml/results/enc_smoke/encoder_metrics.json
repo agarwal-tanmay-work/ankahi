@@ -1,0 +1,65 @@
+{
+ "info": {
+  "trained_on": {
+   "grid_speakers": [
+    "s1"
+   ],
+   "crema_actors": 13
+  },
+  "classes": 22,
+  "segments": 991,
+  "steps": 200
+ },
+ "results": {
+  "crema_d_unseen_speakers_12_sentences": {
+   "personal_1shot_encoder": {
+    "top1": 0.683,
+    "top3": 0.9,
+    "queries": 120,
+    "classes": 12
+   },
+   "personal_1shot_dtw": {
+    "top1": 0.367,
+    "top3": 0.567,
+    "queries": 120,
+    "classes": 12
+   },
+   "personal_3shot_encoder": {
+    "top1": 0.792,
+    "top3": 0.931,
+    "queries": 72,
+    "classes": 12
+   },
+   "personal_3shot_dtw": {
+    "top1": 0.333,
+    "top3": 0.625,
+    "queries": 72,
+    "classes": 12
+   },
+   "cross_speaker_1shot_encoder": {
+    "top1": 0.507,
+    "top3": 0.764,
+    "queries": 144,
+    "classes": 12
+   },
+   "cross_speaker_1shot_dtw": {
+    "top1": 0.194,
+    "top3": 0.424,
+    "queries": 144,
+    "classes": 12
+   },
+   "cross_speaker_3shot_encoder": {
+    "top1": 0.618,
+    "top3": 0.889,
+    "queries": 144,
+    "classes": 12
+   },
+   "cross_speaker_3shot_dtw": {
+    "top1": 0.229,
+    "top3": 0.451,
+    "queries": 144,
+    "classes": 12
+   }
+  }
+ }
+}

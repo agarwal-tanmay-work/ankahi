@@ -1,0 +1,72 @@
+{
+ "dataset": "SLRD (Sindhi Lip Reading Dataset), CC BY 4.0",
+ "words": [
+  "paani",
+  "maani",
+  "saah",
+  "nand",
+  "kam",
+  "soor",
+  "dawa",
+  "madad",
+  "thadho",
+  "doctor",
+  "bas",
+  "ghar",
+  "saaf",
+  "pakko",
+  "garam"
+ ],
+ "to_phrase": {
+  "paani": "water",
+  "saah": "cant_breathe",
+  "nand": "sleep",
+  "dawa": "medicine",
+  "madad": "call_nurse",
+  "thadho": "cold",
+  "doctor": "call_doctor",
+  "bas": "stop",
+  "ghar": "call_family",
+  "saaf": "clean",
+  "pakko": "fan",
+  "garam": "hot"
+ },
+ "frames": 20,
+ "height": 32,
+ "width": 64,
+ "train_speakers": 22,
+ "val_speakers": [
+  23,
+  24,
+  25,
+  26
+ ],
+ "test_speakers": [
+  27,
+  28,
+  29,
+  30
+ ],
+ "val": {
+  "top1": 0.041666666666666664,
+  "top3": 0.20833333333333334,
+  "top1_12_phrases": 0.08333333333333333,
+  "clips": 120
+ },
+ "test": {
+  "top1": 0.075,
+  "top3": 0.2,
+  "top1_12_phrases": 0.08333333333333333,
+  "clips": 120
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 3.031852882558649,
+   "top1": 0.041666666666666664,
+   "top3": 0.20833333333333334,
+   "top1_12_phrases": 0.08333333333333333,
+   "clips": 120
+  }
+ ]
+}

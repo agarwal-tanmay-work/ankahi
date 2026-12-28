@@ -1,0 +1,45 @@
+== e2e
+DFA: top-3 DFA, IWW, MTI  ✓
+IEO: top-3 IEO, IWW, TAI  ✓
+IOM: top-3 IOM, IWW, TAI  ✓
+ITH: top-3 ITH, ITS, TAI  ✓
+ITS: top-3 ITS, IWW, TAI  ✓
+IWL: top-3 IWL, TIE, MTI  ✓
+IWW: top-3 IWW, IOM, TAI  ✓
+MTI: top-3 MTI, IWW, TAI  ✓
+TAI: top-3 TAI, IWL, ITS  ✓
+TIE: top-3 TIE, IWW, ITS  ✓
+TSI: top-3 TSI, IWW, DFA  ✓
+WSI: top-3 WSI, IWW, MTI  ✓
+
+12 queries · readings 12 · first guess 12/12 · top three 12/12
+== e2e_1078
+DFA: top-3 DFA, TSI, IEO  ✓
+IEO: top-3 IEO, WSI, ITH  ✓
+IOM: top-3 IOM, DFA, IEO  ✓
+ITH: top-3 ITH, ITS, IWL  ✓
+ITS: top-3 ITS, IWL, ITH  ✓
+IWL: top-3 IWL, ITH, MTI  ✓
+IWW: top-3 IWW, IOM, DFA  ✓
+MTI: top-3 MTI, IWL, ITH  ✓
+TAI: top-3 MTI, TAI, WSI
+TIE: top-3 TIE, IWL, ITH  ✓
+TSI: top-3 TSI, DFA, IEO  ✓
+WSI: top-3 WSI, TAI, MTI  ✓
+
+12 queries · readings 12 · first guess 11/12 · top three 12/12
+== e2e_1084
+DFA: top-3 DFA, IWW, MTI  ✓
+IEO: top-3 IEO, MTI, ITH  ✓
+IOM: top-3 IOM, MTI, IWW  ✓
+ITH: top-3 MTI, TIE, IWW
+ITS: top-3 ITS, ITH, MTI  ✓
+IWL: top-3 IWL, MTI, ITH  ✓
+IWW: top-3 IWW, MTI, IOM  ✓
+MTI: top-3 MTI, IWW, ITH  ✓
+TAI: top-3 TAI, MTI, IWW  ✓
+TIE: top-3 TIE, ITS, ITH  ✓
+TSI: top-3 TSI, MTI, IEO  ✓
+WSI: top-3 WSI, MTI, IWW  ✓
+
+12 queries · readings 12 · first guess 11/12 · top three 11/12

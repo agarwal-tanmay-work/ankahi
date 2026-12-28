@@ -1,0 +1,436 @@
+{
+ "info": {
+  "trained_on": {
+   "grid_speakers": [
+    "s1",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19",
+    "s2",
+    "s20",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "s9"
+   ],
+   "crema_actors": 70
+  },
+  "classes": 216,
+  "segments": 41551,
+  "steps": 4000
+ },
+ "results": {
+  "crema_d_unseen_speakers_12_sentences": {
+   "personal_1shot_encoder": {
+    "top1": 0.785,
+    "top3": 0.92,
+    "queries": 400,
+    "classes": 12
+   },
+   "personal_1shot_dtw": {
+    "top1": 0.33,
+    "top3": 0.5,
+    "queries": 400,
+    "classes": 12
+   },
+   "personal_1shot_fused": {
+    "top1": 0.772,
+    "top3": 0.887,
+    "queries": 400,
+    "classes": 12
+   },
+   "personal_3shot_encoder": {
+    "top1": 0.863,
+    "top3": 0.953,
+    "queries": 400,
+    "classes": 12
+   },
+   "personal_3shot_dtw": {
+    "top1": 0.28,
+    "top3": 0.522,
+    "queries": 400,
+    "classes": 12
+   },
+   "personal_3shot_fused": {
+    "top1": 0.863,
+    "top3": 0.95,
+    "queries": 400,
+    "classes": 12
+   },
+   "personal_5shot_encoder": {
+    "top1": 0.92,
+    "top3": 0.988,
+    "queries": 250,
+    "classes": 12
+   },
+   "personal_5shot_dtw": {
+    "top1": 0.384,
+    "top3": 0.648,
+    "queries": 250,
+    "classes": 12
+   },
+   "personal_5shot_fused": {
+    "top1": 0.924,
+    "top3": 0.984,
+    "queries": 250,
+    "classes": 12
+   },
+   "cross_speaker_1shot_encoder": {
+    "top1": 0.733,
+    "top3": 0.9,
+    "queries": 400,
+    "classes": 12
+   },
+   "cross_speaker_1shot_dtw": {
+    "top1": 0.142,
+    "top3": 0.357,
+    "queries": 400,
+    "classes": 12
+   },
+   "cross_speaker_1shot_fused": {
+    "top1": 0.735,
+    "top3": 0.848,
+    "queries": 400,
+    "classes": 12
+   },
+   "cross_speaker_3shot_encoder": {
+    "top1": 0.818,
+    "top3": 0.948,
+    "queries": 400,
+    "classes": 12
+   },
+   "cross_speaker_3shot_dtw": {
+    "top1": 0.212,
+    "top3": 0.422,
+    "queries": 400,
+    "classes": 12
+   },
+   "cross_speaker_3shot_fused": {
+    "top1": 0.81,
+    "top3": 0.922,
+    "queries": 400,
+    "classes": 12
+   }
+  },
+  "grid_unseen_speakers_words": {
+   "personal_1shot_encoder": {
+    "top1": 0.492,
+    "top3": 0.685,
+    "queries": 400,
+    "classes": 51
+   },
+   "personal_1shot_dtw": {
+    "top1": 0.365,
+    "top3": 0.56,
+    "queries": 400,
+    "classes": 51
+   },
+   "personal_1shot_fused": {
+    "top1": 0.5,
+    "top3": 0.698,
+    "queries": 400,
+    "classes": 51
+   },
+   "personal_3shot_encoder": {
+    "top1": 0.67,
+    "top3": 0.845,
+    "queries": 400,
+    "classes": 51
+   },
+   "personal_3shot_dtw": {
+    "top1": 0.472,
+    "top3": 0.66,
+    "queries": 400,
+    "classes": 51
+   },
+   "personal_3shot_fused": {
+    "top1": 0.675,
+    "top3": 0.84,
+    "queries": 400,
+    "classes": 51
+   },
+   "personal_5shot_encoder": {
+    "top1": 0.665,
+    "top3": 0.863,
+    "queries": 400,
+    "classes": 51
+   },
+   "personal_5shot_dtw": {
+    "top1": 0.532,
+    "top3": 0.74,
+    "queries": 400,
+    "classes": 51
+   },
+   "personal_5shot_fused": {
+    "top1": 0.67,
+    "top3": 0.873,
+    "queries": 400,
+    "classes": 51
+   },
+   "cross_speaker_1shot_encoder": {
+    "top1": 0.242,
+    "top3": 0.458,
+    "queries": 400,
+    "classes": 51
+   },
+   "cross_speaker_1shot_dtw": {
+    "top1": 0.102,
+    "top3": 0.265,
+    "queries": 400,
+    "classes": 51
+   },
+   "cross_speaker_1shot_fused": {
+    "top1": 0.258,
+    "top3": 0.455,
+    "queries": 400,
+    "classes": 51
+   },
+   "cross_speaker_3shot_encoder": {
+    "top1": 0.355,
+    "top3": 0.6,
+    "queries": 400,
+    "classes": 51
+   },
+   "cross_speaker_3shot_dtw": {
+    "top1": 0.172,
+    "top3": 0.35,
+    "queries": 400,
+    "classes": 51
+   },
+   "cross_speaker_3shot_fused": {
+    "top1": 0.362,
+    "top3": 0.573,
+    "queries": 400,
+    "classes": 51
+   }
+  },
+  "miracl_unseen_speakers_unseen_words": {
+   "personal_1shot_encoder": {
+    "top1": 0.738,
+    "top3": 0.938,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_1shot_dtw": {
+    "top1": 0.71,
+    "top3": 0.92,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_1shot_fused": {
+    "top1": 0.802,
+    "top3": 0.968,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_3shot_encoder": {
+    "top1": 0.895,
+    "top3": 0.978,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_3shot_dtw": {
+    "top1": 0.818,
+    "top3": 0.95,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_3shot_fused": {
+    "top1": 0.912,
+    "top3": 0.99,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_5shot_encoder": {
+    "top1": 0.892,
+    "top3": 0.978,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_5shot_dtw": {
+    "top1": 0.875,
+    "top3": 0.97,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_5shot_fused": {
+    "top1": 0.92,
+    "top3": 0.988,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_1shot_encoder": {
+    "top1": 0.282,
+    "top3": 0.61,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_1shot_dtw": {
+    "top1": 0.273,
+    "top3": 0.575,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_1shot_fused": {
+    "top1": 0.307,
+    "top3": 0.652,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_3shot_encoder": {
+    "top1": 0.46,
+    "top3": 0.787,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_3shot_dtw": {
+    "top1": 0.343,
+    "top3": 0.623,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_3shot_fused": {
+    "top1": 0.477,
+    "top3": 0.782,
+    "queries": 400,
+    "classes": 10
+   }
+  },
+  "miracl_unseen_speakers_unseen_phrases": {
+   "personal_1shot_encoder": {
+    "top1": 0.735,
+    "top3": 0.885,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_1shot_dtw": {
+    "top1": 0.733,
+    "top3": 0.91,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_1shot_fused": {
+    "top1": 0.812,
+    "top3": 0.938,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_3shot_encoder": {
+    "top1": 0.875,
+    "top3": 0.985,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_3shot_dtw": {
+    "top1": 0.843,
+    "top3": 0.958,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_3shot_fused": {
+    "top1": 0.912,
+    "top3": 0.99,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_5shot_encoder": {
+    "top1": 0.887,
+    "top3": 0.978,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_5shot_dtw": {
+    "top1": 0.9,
+    "top3": 0.988,
+    "queries": 400,
+    "classes": 10
+   },
+   "personal_5shot_fused": {
+    "top1": 0.922,
+    "top3": 0.993,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_1shot_encoder": {
+    "top1": 0.333,
+    "top3": 0.598,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_1shot_dtw": {
+    "top1": 0.25,
+    "top3": 0.522,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_1shot_fused": {
+    "top1": 0.362,
+    "top3": 0.65,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_3shot_encoder": {
+    "top1": 0.487,
+    "top3": 0.77,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_3shot_dtw": {
+    "top1": 0.362,
+    "top3": 0.71,
+    "queries": 400,
+    "classes": 10
+   },
+   "cross_speaker_3shot_fused": {
+    "top1": 0.51,
+    "top3": 0.833,
+    "queries": 400,
+    "classes": 10
+   }
+  },
+  "open_set_calibration_miracl": {
+   "taught_median": 0.766,
+   "untaught_median": 0.498,
+   "thresholds": {
+    "0.4": {
+     "taught_accepted": 0.996,
+     "untaught_rejected": 0.213
+    },
+    "0.45": {
+     "taught_accepted": 0.989,
+     "untaught_rejected": 0.333
+    },
+    "0.5": {
+     "taught_accepted": 0.978,
+     "untaught_rejected": 0.507
+    },
+    "0.55": {
+     "taught_accepted": 0.951,
+     "untaught_rejected": 0.684
+    },
+    "0.6": {
+     "taught_accepted": 0.891,
+     "untaught_rejected": 0.811
+    },
+    "0.65": {
+     "taught_accepted": 0.816,
+     "untaught_rejected": 0.927
+    },
+    "0.7": {
+     "taught_accepted": 0.698,
+     "untaught_rejected": 0.969
+    }
+   }
+  }
+ }
+}

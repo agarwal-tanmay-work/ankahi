@@ -1,0 +1,312 @@
+  s1: 25/100
+  retry 1 IncompleteRead
+  s1: 50/100
+  s1: 75/100
+  retry 1 TimeoutError
+  s1: 100/100
+s1: 100 mixed videos, 43 MB in 96s
+  s2: 25/100
+  s2: 50/100
+  s2: 75/100
+  retry 1 TimeoutError
+  s2: 100/100
+s2: 100 mixed videos, 40 MB in 95s
+  s3: 25/100
+  s3: 50/100
+  s3: 75/100
+  s3: 100/100
+s3: 100 mixed videos, 40 MB in 38s
+  retry 1 IncompleteRead
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  s4: 25/100
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 2 IncompleteRead
+  retry 1 IncompleteRead
+  retry 2 IncompleteRead
+  retry 1 IncompleteRead
+  s4: 50/100
+  s4: 75/100
+  retry 1 IncompleteRead
+  retry 1 TimeoutError
+  retry 1 TimeoutError
+  s4: 100/100
+s4: 100 mixed videos, 50 MB in 125s
+  s5: 25/100
+  s5: 50/100
+  s5: 75/100
+  s5: 100/100
+s5: 100 mixed videos, 41 MB in 38s
+  retry 1 IncompleteRead
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s6: 25/100
+  retry 1 HTTPError
+  retry 1 IncompleteRead
+  retry 1 HTTPError
+  retry 3 HTTPError
+  s6: 50/100
+  s6: 75/100
+  s6: 100/100
+s6: 100 mixed videos, 44 MB in 53s
+  s7: 25/100
+  s7: 50/100
+  s7: 75/100
+  retry 1 TimeoutError
+  retry 1 TimeoutError
+  retry 2 TimeoutError
+  s7: 100/100
+s7: 100 mixed videos, 39 MB in 156s
+  s8: 25/100
+  retry 1 IncompleteRead
+  retry 1 IncompleteRead
+  retry 1 IncompleteRead
+  s8: 50/100
+  retry 1 IncompleteRead
+  retry 1 TimeoutError
+  s8: 75/100
+  retry 1 IncompleteRead
+  retry 1 TimeoutError
+  s8: 100/100
+s8: 100 mixed videos, 41 MB in 98s
+  s9: 25/100
+  s9: 50/100
+  s9: 75/100
+  retry 1 TimeoutError
+  retry 1 TimeoutError
+  retry 1 TimeoutError
+  s9: 100/100
+s9: 100 mixed videos, 40 MB in 112s
+  s10: 25/100
+  s10: 50/100
+  s10: 75/100
+  retry 1 IncompleteRead
+  retry 1 TimeoutError
+  s10: 100/100
+s10: 100 mixed videos, 44 MB in 103s
+  s11: 25/100
+  s11: 50/100
+  s11: 75/100
+  retry 1 IncompleteRead
+  retry 1 TimeoutError
+  s11: 100/100
+s11: 100 mixed videos, 42 MB in 95s
+  s12: 25/100
+  s12: 50/100
+  s12: 75/100
+  retry 1 TimeoutError
+  s12: 100/100
+s12: 100 mixed videos, 38 MB in 96s
+  s13: 25/100
+  retry 1 IncompleteRead
+  s13: 50/100
+  s13: 75/100
+  retry 1 TimeoutError
+  retry 1 TimeoutError
+  retry 1 TimeoutError
+  retry 1 TimeoutError
+  retry 1 TimeoutError
+  retry 1 TimeoutError
+  s13: 100/100
+s13: 100 mixed videos, 41 MB in 133s
+  s14: 25/100
+  s14: 50/100
+  retry 1 IncompleteRead
+  s14: 75/100
+  retry 1 IncompleteRead
+  retry 1 IncompleteRead
+  s14: 100/100
+s14: 100 mixed videos, 37 MB in 36s
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 3 HTTPError
+  retry 3 HTTPError
+  s15: 25/100
+  retry 3 IncompleteRead
+  s15: 50/100
+  s15: 75/100
+  s15: 100/100
+s15: 100 mixed videos, 50 MB in 55s
+  s16: 25/100
+  retry 1 HTTPError
+  s16: 50/100
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s16: 75/100
+  s16: 100/100
+s16: 100 mixed videos, 41 MB in 46s
+  s17: 25/100
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s17: 50/100
+  s17: 75/100
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s17: 100/100
+s17: 100 mixed videos, 39 MB in 49s
+  s18: 25/100
+  s18: 50/100
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s18: 75/100
+  s18: 100/100
+s18: 100 mixed videos, 39 MB in 35s
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s19: 25/100
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  s19: 50/100
+  s19: 75/100
+  s19: 100/100
+s19: 100 mixed videos, 43 MB in 50s
+  s20: 25/100
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s20: 50/100
+  retry 3 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  s20: 75/100
+  s20: 100/100
+s20: 100 mixed videos, 42 MB in 48s
+  s22: 25/100
+  retry 1 HTTPError
+  s22: 50/100
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s22: 75/100
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s22: 100/100
+s22: 100 mixed videos, 40 MB in 51s
+  s23: 25/100
+  s23: 50/100
+  s23: 75/100
+  s23: 100/100
+s23: 100 mixed videos, 42 MB in 36s
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  retry 2 HTTPError
+  s24: 25/100
+  retry 1 HTTPError
+  retry 2 HTTPError
+  retry 2 HTTPError
+  retry 3 HTTPError
+  retry 1 HTTPError
+  retry 1 HTTPError
+  s24: 50/100
+  s24: 75/100
+  retry 4 TimeoutError
+  s24: 100/100
+s24: 100 mixed videos, 46 MB in 102s
+  s25: 25/100
+  s25: 50/100
+  s25: 75/100
+  s25: 100/100
+s25: 100 mixed videos, 45 MB in 35s
+exit 0

@@ -1,0 +1,25 @@
+  size retry 1 URLError
+s22: 100 videos, 39 MB in 35s
+s23: 100 videos, 41 MB in 46s
+s24: 100 videos, 45 MB in 49s
+s25: 100 videos, 44 MB in 52s
+s2: 100 videos, 39 MB in 36s
+s3: 100 videos, 39 MB in 44s
+s4: 100 videos, 49 MB in 48s
+s5: 100 videos, 41 MB in 58s
+s6: 100 videos, 42 MB in 35s
+s7: 100 videos, 38 MB in 78s
+s8: 100 videos, 43 MB in 43s
+s9: 100 videos, 39 MB in 41s
+s10: 100 videos, 43 MB in 38s
+s11: 100 videos, 40 MB in 42s
+s12: 100 videos, 37 MB in 35s
+s13: 100 videos, 41 MB in 49s
+s14: 100 videos, 36 MB in 53s
+s15: 100 videos, 48 MB in 82s
+s16: 100 videos, 40 MB in 43s
+s17: 100 videos, 39 MB in 47s
+s18: 100 videos, 38 MB in 41s
+s19: 100 videos, 42 MB in 50s
+s20: 100 videos, 41 MB in 44s
+exit 0

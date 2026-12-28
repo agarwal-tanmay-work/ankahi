@@ -1,0 +1,24 @@
+GRID train 20 test 4 | CREMA-D train 70 test 21
+crema_d_unseen_speakers_12_sentences personal 1 {'personal_1shot_encoder': (0.855, 0.95), 'personal_1shot_dtw': (0.318, 0.527), 'personal_1shot_fused': (0.845, 0.935)}
+crema_d_unseen_speakers_12_sentences personal 3 {'personal_3shot_encoder': (0.917, 0.98), 'personal_3shot_dtw': (0.297, 0.588), 'personal_3shot_fused': (0.925, 0.975)}
+crema_d_unseen_speakers_12_sentences personal 5 {'personal_5shot_encoder': (0.936, 0.976), 'personal_5shot_dtw': (0.416, 0.664), 'personal_5shot_fused': (0.94, 0.968)}
+crema_d_unseen_speakers_12_sentences cross_speaker 1 {'cross_speaker_1shot_encoder': (0.845, 0.965), 'cross_speaker_1shot_dtw': (0.152, 0.388), 'cross_speaker_1shot_fused': (0.828, 0.92)}
+crema_d_unseen_speakers_12_sentences cross_speaker 3 {'cross_speaker_3shot_encoder': (0.912, 0.973), 'cross_speaker_3shot_dtw': (0.22, 0.45), 'cross_speaker_3shot_fused': (0.912, 0.96)}
+grid_unseen_speakers_words personal 1 {'personal_1shot_encoder': (0.613, 0.772), 'personal_1shot_dtw': (0.522, 0.71), 'personal_1shot_fused': (0.64, 0.782)}
+grid_unseen_speakers_words personal 3 {'personal_3shot_encoder': (0.75, 0.9), 'personal_3shot_dtw': (0.5, 0.748), 'personal_3shot_fused': (0.738, 0.892)}
+grid_unseen_speakers_words personal 5 {'personal_5shot_encoder': (0.8, 0.935), 'personal_5shot_dtw': (0.735, 0.887), 'personal_5shot_fused': (0.828, 0.96)}
+grid_unseen_speakers_words cross_speaker 1 {'cross_speaker_1shot_encoder': (0.255, 0.448), 'cross_speaker_1shot_dtw': (0.117, 0.278), 'cross_speaker_1shot_fused': (0.258, 0.46)}
+grid_unseen_speakers_words cross_speaker 3 {'cross_speaker_3shot_encoder': (0.345, 0.573), 'cross_speaker_3shot_dtw': (0.195, 0.37), 'cross_speaker_3shot_fused': (0.362, 0.575)}
+miracl_unseen_speakers_unseen_words personal 1 {'personal_1shot_encoder': (0.623, 0.863), 'personal_1shot_dtw': (0.708, 0.912), 'personal_1shot_fused': (0.75, 0.945)}
+miracl_unseen_speakers_unseen_words personal 3 {'personal_3shot_encoder': (0.812, 0.95), 'personal_3shot_dtw': (0.83, 0.945), 'personal_3shot_fused': (0.86, 0.975)}
+miracl_unseen_speakers_unseen_words personal 5 {'personal_5shot_encoder': (0.86, 0.963), 'personal_5shot_dtw': (0.877, 0.968), 'personal_5shot_fused': (0.907, 0.98)}
+miracl_unseen_speakers_unseen_words cross_speaker 1 {'cross_speaker_1shot_encoder': (0.287, 0.565), 'cross_speaker_1shot_dtw': (0.287, 0.585), 'cross_speaker_1shot_fused': (0.31, 0.64)}
+miracl_unseen_speakers_unseen_words cross_speaker 3 {'cross_speaker_3shot_encoder': (0.375, 0.71), 'cross_speaker_3shot_dtw': (0.35, 0.688), 'cross_speaker_3shot_fused': (0.4, 0.755)}
+miracl_unseen_speakers_unseen_phrases personal 1 {'personal_1shot_encoder': (0.667, 0.907), 'personal_1shot_dtw': (0.745, 0.907), 'personal_1shot_fused': (0.772, 0.93)}
+miracl_unseen_speakers_unseen_phrases personal 3 {'personal_3shot_encoder': (0.825, 0.97), 'personal_3shot_dtw': (0.83, 0.963), 'personal_3shot_fused': (0.912, 0.99)}
+miracl_unseen_speakers_unseen_phrases personal 5 {'personal_5shot_encoder': (0.843, 0.983), 'personal_5shot_dtw': (0.92, 0.99), 'personal_5shot_fused': (0.907, 0.99)}
+miracl_unseen_speakers_unseen_phrases cross_speaker 1 {'cross_speaker_1shot_encoder': (0.265, 0.623), 'cross_speaker_1shot_dtw': (0.268, 0.55), 'cross_speaker_1shot_fused': (0.292, 0.635)}
+miracl_unseen_speakers_unseen_phrases cross_speaker 3 {'cross_speaker_3shot_encoder': (0.435, 0.748), 'cross_speaker_3shot_dtw': (0.388, 0.72), 'cross_speaker_3shot_fused': (0.465, 0.815)}
+open-set calibration {"taught_median": 0.749, "untaught_median": 0.543, "thresholds": {"0.4": {"taught_accepted": 0.991, "untaught_rejected": 0.149}, "0.45": {"taught_accepted": 0.967, "untaught_rejected": 0.24}, "0.5": {"taught_accepted": 0.938, "untaught_rejected": 0.369}, "0.55": {"taught_accepted": 0.909, "untaught_rejected": 0.513}, "0.6": {"taught_accepted": 0.842, "untaught_rejected": 0.662}, "0.65": {"taught_accepted": 0.731, "untaught_rejected": 0.798}, "0.7": {"taught_accepted": 0.638, "untaught_rejected": 0.9}}}
+saved enc_final
+exit 0

@@ -1,0 +1,9 @@
+s23 saved 100 videos, frames without face: 0, 301s
+s25 saved 100 videos, frames without face: 0, 273s
+s3 saved 100 videos, frames without face: 9, 207s
+s5 saved 100 videos, frames without face: 0, 182s
+s7 saved 100 videos, frames without face: 36, 198s
+s9 saved 100 videos, frames without face: 1, 212s
+s11 saved 100 videos, frames without face: 0, 205s
+s13 saved 100 videos, frames without face: 0, 174s
+s15 saved 100 videos, frames without face: 150, 176s

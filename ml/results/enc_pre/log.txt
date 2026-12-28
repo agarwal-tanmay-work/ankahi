@@ -1,0 +1,4 @@
+GRID train 20 test 4 | CREMA-D train 53 test 11
+training segments 2422, classes 22
+step 0 loss 10.962 (1s)
+step 250 loss 0.479 (180s)

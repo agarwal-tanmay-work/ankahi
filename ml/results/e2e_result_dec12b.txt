@@ -1,0 +1,14 @@
+DFA: top-3 DFA, IWW, MTI  ✓
+IEO: top-3 IEO, IWW, TAI  ✓
+IOM: top-3 IOM, IWW, TAI  ✓
+ITH: top-3 ITH, ITS, TAI  ✓
+ITS: top-3 ITS, TAI, MTI  ✓
+IWL: top-3 IWL, TIE, MTI  ✓
+IWW: top-3 IWW, IOM, TAI  ✓
+MTI: top-3 MTI, IWW, TAI  ✓
+TAI: top-3 TAI, ITS, IWL  ✓
+TIE: top-3 TIE, IWW, ITS  ✓
+TSI: top-3 TSI, IWW, IWL  ✓
+WSI: top-3 WSI, MTI, IWW  ✓
+
+12 queries · readings 12 · first guess 12/12 · top three 12/12

@@ -1,0 +1,55 @@
+WARNING: Logging before InitGoogle() is written to STDERR
+E0000 00:00:1796903819.462455   21964 engine_factory.h:258] Failed to register engine: ALREADY_EXISTS: Engine type already exists: 3
+=== Source Location Trace: ===
+./third_party/odml/litert_lm/runtime/engine/engine_factory.h:170
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=000001D02F6AD420, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=000001D02F6AC280, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=000001D02FA5BF50, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+1002: 35 clips, frames without face 0, 139s
+1003: 36 clips, frames without face 1, 202s
+1004: 36 clips, frames without face 0, 186s
+1005: 36 clips, frames without face 1, 228s
+1006: 36 clips, frames without face 1, 180s
+1007: 36 clips, frames without face 0, 193s
+1008: 33 clips, frames without face 0, 180s
+1009: 33 clips, frames without face 1, 144s
+1010: 36 clips, frames without face 0, 142s
+1011: 36 clips, frames without face 0, 128s
+1012: 36 clips, frames without face 1, 137s
+1013: 36 clips, frames without face 0, 119s
+1014: 36 clips, frames without face 0, 165s
+1015: 36 clips, frames without face 0, 127s
+1016: 36 clips, frames without face 1, 193s
+1017: 36 clips, frames without face 0, 130s
+1018: 36 clips, frames without face 0, 111s
+1019: 33 clips, frames without face 0, 111s
+1020: 36 clips, frames without face 0, 155s
+1021: 36 clips, frames without face 0, 269s
+1022: 36 clips, frames without face 0, 244s
+1023: 36 clips, frames without face 0, 198s
+1024: 36 clips, frames without face 1, 150s
+1025: 36 clips, frames without face 0, 167s
+1026: 36 clips, frames without face 0, 101s
+1027: 36 clips, frames without face 0, 101s
+1028: 36 clips, frames without face 1, 107s
+1029: 36 clips, frames without face 0, 113s
+1030: 36 clips, frames without face 0, 118s
+1031: 36 clips, frames without face 0, 93s
+1032: 36 clips, frames without face 0, 121s
+1033: 36 clips, frames without face 1, 84s
+1034: 36 clips, frames without face 0, 83s
+1035: 36 clips, frames without face 0, 81s
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=000001D02F6AD420, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=000001D02F6AC280, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=000001D02FA5BF50, name=CpuAccelerator
+exit 0

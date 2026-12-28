@@ -1,0 +1,65 @@
+WARNING: Logging before InitGoogle() is written to STDERR
+E0000 00:00:1796905784.788469   23224 engine_factory.h:258] Failed to register engine: ALREADY_EXISTS: Engine type already exists: 3
+=== Source Location Trace: ===
+./third_party/odml/litert_lm/runtime/engine/engine_factory.h:170
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=00000236324AE860, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=00000236324AE620, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=00000236328F1AB0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+s2 0/120 1s
+s2 50/120 22s
+s2 100/120 55s
+s2 saved 120 videos, frames without face: 0, 73s
+s3 0/120 1s
+s3 50/120 33s
+s3 100/120 62s
+s3 saved 120 videos, frames without face: 0, 70s
+s4 0/120 0s
+s4 50/120 26s
+s4 100/120 50s
+s4 saved 120 videos, frames without face: 0, 62s
+s5 0/120 1s
+s5 50/120 30s
+s5 100/120 61s
+s5 saved 120 videos, frames without face: 0, 67s
+s6 0/120 0s
+s6 50/120 26s
+s6 100/120 60s
+s6 saved 120 videos, frames without face: 0, 78s
+s7 0/120 0s
+s7 50/120 32s
+s7 100/120 64s
+s7 saved 120 videos, frames without face: 0, 77s
+s8 0/120 1s
+s8 50/120 36s
+s8 100/120 76s
+s8 saved 120 videos, frames without face: 0, 86s
+s9 0/120 1s
+s9 50/120 27s
+s9 100/120 57s
+s9 saved 120 videos, frames without face: 0, 67s
+s10 0/120 0s
+s10 50/120 29s
+s10 100/120 60s
+s10 saved 120 videos, frames without face: 0, 67s
+s11 0/120 0s
+s11 50/120 18s
+s11 100/120 32s
+s11 saved 120 videos, frames without face: 0, 37s
+s12 0/120 0s
+s12 50/120 22s
+s12 100/120 50s
+s12 saved 120 videos, frames without face: 0, 56s
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=00000236324AE860, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=00000236324AE620, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=00000236328F1AB0, name=CpuAccelerator
+exit 0

@@ -1,0 +1,6 @@
+15 fps, armed + dip  : segment found 504/504 (100.0%), first segment read right 414/504 (82.1%)
+15 fps, dip-tolerant : segment found 421/504 (83.5%), first segment read right 344/504 (68.3%)
+15 fps, old start    : segment found 344/504 (68.3%), first segment read right 284/504 (56.3%)
+30 fps, armed + dip  : segment found 492/504 (97.6%), first segment read right 421/504 (83.5%)
+30 fps, dip-tolerant : segment found 427/504 (84.7%), first segment read right 361/504 (71.6%)
+30 fps, old start    : segment found 353/504 (70.0%), first segment read right 301/504 (59.7%)

@@ -1,0 +1,38 @@
+GRID train 20 test 4 | CREMA-D train 70 test 21
+training segments 10064, classes 80
+step 0 loss 11.740 (0s)
+step 250 loss 5.640 (53s)
+step 500 loss 3.392 (104s)
+step 750 loss 2.725 (154s)
+step 1000 loss 2.172 (256s)
+step 1250 loss 2.122 (314s)
+step 1500 loss 1.686 (367s)
+step 1750 loss 1.542 (419s)
+step 2000 loss 1.316 (506s)
+step 2250 loss 1.175 (621s)
+step 2500 loss 0.887 (734s)
+step 2750 loss 0.737 (807s)
+step 2999 loss 1.063 (860s)
+crema_d_unseen_speakers_12_sentences personal 1 encoder {'top1': 0.855, 'top3': 0.95, 'queries': 400, 'classes': 12} dtw {'top1': 0.316, 'top3': 0.56, 'queries': 250, 'classes': 12}
+crema_d_unseen_speakers_12_sentences personal 3 encoder {'top1': 0.917, 'top3': 0.98, 'queries': 400, 'classes': 12} dtw {'top1': 0.324, 'top3': 0.6, 'queries': 250, 'classes': 12}
+crema_d_unseen_speakers_12_sentences personal 5 encoder {'top1': 0.936, 'top3': 0.976, 'queries': 250, 'classes': 12} dtw {'top1': 0.416, 'top3': 0.664, 'queries': 250, 'classes': 12}
+crema_d_unseen_speakers_12_sentences cross_speaker 1 encoder {'top1': 0.845, 'top3': 0.965, 'queries': 400, 'classes': 12} dtw {'top1': 0.16, 'top3': 0.364, 'queries': 250, 'classes': 12}
+crema_d_unseen_speakers_12_sentences cross_speaker 3 encoder {'top1': 0.912, 'top3': 0.973, 'queries': 400, 'classes': 12} dtw {'top1': 0.2, 'top3': 0.452, 'queries': 250, 'classes': 12}
+grid_unseen_speakers_words personal 1 encoder {'top1': 0.613, 'top3': 0.772, 'queries': 400, 'classes': 37} dtw {'top1': 0.52, 'top3': 0.712, 'queries': 250, 'classes': 37}
+grid_unseen_speakers_words personal 3 encoder {'top1': 0.75, 'top3': 0.9, 'queries': 400, 'classes': 37} dtw {'top1': 0.468, 'top3': 0.764, 'queries': 250, 'classes': 37}
+grid_unseen_speakers_words personal 5 encoder {'top1': 0.8, 'top3': 0.935, 'queries': 400, 'classes': 37} dtw {'top1': 0.74, 'top3': 0.896, 'queries': 250, 'classes': 37}
+grid_unseen_speakers_words cross_speaker 1 encoder {'top1': 0.255, 'top3': 0.448, 'queries': 400, 'classes': 37} dtw {'top1': 0.132, 'top3': 0.304, 'queries': 250, 'classes': 37}
+grid_unseen_speakers_words cross_speaker 3 encoder {'top1': 0.345, 'top3': 0.573, 'queries': 400, 'classes': 37} dtw {'top1': 0.204, 'top3': 0.384, 'queries': 250, 'classes': 37}
+miracl_unseen_speakers_unseen_words personal 1 encoder {'top1': 0.623, 'top3': 0.863, 'queries': 400, 'classes': 10} dtw {'top1': 0.724, 'top3': 0.916, 'queries': 250, 'classes': 10}
+miracl_unseen_speakers_unseen_words personal 3 encoder {'top1': 0.812, 'top3': 0.95, 'queries': 400, 'classes': 10} dtw {'top1': 0.868, 'top3': 0.96, 'queries': 250, 'classes': 10}
+miracl_unseen_speakers_unseen_words personal 5 encoder {'top1': 0.86, 'top3': 0.963, 'queries': 400, 'classes': 10} dtw {'top1': 0.876, 'top3': 0.956, 'queries': 250, 'classes': 10}
+miracl_unseen_speakers_unseen_words cross_speaker 1 encoder {'top1': 0.287, 'top3': 0.565, 'queries': 400, 'classes': 10} dtw {'top1': 0.268, 'top3': 0.572, 'queries': 250, 'classes': 10}
+miracl_unseen_speakers_unseen_words cross_speaker 3 encoder {'top1': 0.375, 'top3': 0.71, 'queries': 400, 'classes': 10} dtw {'top1': 0.348, 'top3': 0.68, 'queries': 250, 'classes': 10}
+miracl_unseen_speakers_unseen_phrases personal 1 encoder {'top1': 0.667, 'top3': 0.907, 'queries': 400, 'classes': 10} dtw {'top1': 0.756, 'top3': 0.904, 'queries': 250, 'classes': 10}
+miracl_unseen_speakers_unseen_phrases personal 3 encoder {'top1': 0.825, 'top3': 0.97, 'queries': 400, 'classes': 10} dtw {'top1': 0.856, 'top3': 0.972, 'queries': 250, 'classes': 10}
+miracl_unseen_speakers_unseen_phrases personal 5 encoder {'top1': 0.843, 'top3': 0.983, 'queries': 400, 'classes': 10} dtw {'top1': 0.932, 'top3': 0.992, 'queries': 250, 'classes': 10}
+miracl_unseen_speakers_unseen_phrases cross_speaker 1 encoder {'top1': 0.265, 'top3': 0.623, 'queries': 400, 'classes': 10} dtw {'top1': 0.22, 'top3': 0.532, 'queries': 250, 'classes': 10}
+miracl_unseen_speakers_unseen_phrases cross_speaker 3 encoder {'top1': 0.435, 'top3': 0.748, 'queries': 400, 'classes': 10} dtw {'top1': 0.384, 'top3': 0.74, 'queries': 250, 'classes': 10}
+open-set calibration {"taught_median": 0.749, "untaught_median": 0.543, "thresholds": {"0.4": {"taught_accepted": 0.991, "untaught_rejected": 0.149}, "0.45": {"taught_accepted": 0.967, "untaught_rejected": 0.24}, "0.5": {"taught_accepted": 0.938, "untaught_rejected": 0.369}, "0.55": {"taught_accepted": 0.909, "untaught_rejected": 0.513}, "0.6": {"taught_accepted": 0.842, "untaught_rejected": 0.662}, "0.65": {"taught_accepted": 0.731, "untaught_rejected": 0.798}, "0.7": {"taught_accepted": 0.638, "untaught_rejected": 0.9}}}
+saved enc_final
+exit 0

@@ -1,0 +1,42 @@
+WARNING: Logging before InitGoogle() is written to STDERR
+E0000 00:00:1796903993.408776    8308 engine_factory.h:258] Failed to register engine: ALREADY_EXISTS: Engine type already exists: 3
+=== Source Location Trace: ===
+./third_party/odml/litert_lm/runtime/engine/engine_factory.h:170
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=000001FBDE27C4C0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=000001FBDE27CE80, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=000001FBDE4A2C40, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+1071: 72 clips, frames without face 0, 312s
+1072: 72 clips, frames without face 0, 395s
+1073: 72 clips, frames without face 0, 316s
+1074: 72 clips, frames without face 1, 323s
+1075: 72 clips, frames without face 0, 266s
+1076: 71 clips, frames without face 77, 277s
+1077: 72 clips, frames without face 0, 309s
+1078: 72 clips, frames without face 0, 300s
+1079: 72 clips, frames without face 0, 289s
+1080: 72 clips, frames without face 0, 551s
+1081: 72 clips, frames without face 0, 427s
+1082: 72 clips, frames without face 0, 193s
+1083: 72 clips, frames without face 0, 250s
+1084: 72 clips, frames without face 0, 231s
+1085: 72 clips, frames without face 0, 218s
+1086: 72 clips, frames without face 0, 163s
+1087: 72 clips, frames without face 0, 145s
+1088: 72 clips, frames without face 0, 137s
+1089: 72 clips, frames without face 0, 168s
+1090: 72 clips, frames without face 0, 175s
+1091: 72 clips, frames without face 0, 163s
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=000001FBDE27C4C0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=000001FBDE27CE80, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=000001FBDE4A2C40, name=CpuAccelerator
+exit 0

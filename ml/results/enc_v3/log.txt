@@ -1,0 +1,42 @@
+GRID train 20 test 4 | CREMA-D train 70 test 21
+training segments 41551, classes 216
+step 0 loss 12.927 (1s)
+step 250 loss 8.468 (56s)
+step 500 loss 6.979 (126s)
+step 750 loss 6.034 (183s)
+step 1000 loss 5.921 (237s)
+step 1250 loss 5.614 (291s)
+step 1500 loss 5.159 (342s)
+step 1750 loss 4.855 (393s)
+step 2000 loss 5.072 (443s)
+step 2250 loss 4.880 (498s)
+step 2500 loss 4.450 (549s)
+step 2750 loss 4.501 (599s)
+step 3000 loss 4.115 (670s)
+step 3250 loss 4.150 (746s)
+step 3500 loss 3.731 (800s)
+step 3750 loss 4.449 (854s)
+step 3999 loss 4.272 (916s)
+crema_d_unseen_speakers_12_sentences personal 1 {'personal_1shot_encoder': (0.785, 0.92), 'personal_1shot_dtw': (0.33, 0.5), 'personal_1shot_fused': (0.772, 0.887)}
+crema_d_unseen_speakers_12_sentences personal 3 {'personal_3shot_encoder': (0.863, 0.953), 'personal_3shot_dtw': (0.28, 0.522), 'personal_3shot_fused': (0.863, 0.95)}
+crema_d_unseen_speakers_12_sentences personal 5 {'personal_5shot_encoder': (0.92, 0.988), 'personal_5shot_dtw': (0.384, 0.648), 'personal_5shot_fused': (0.924, 0.984)}
+crema_d_unseen_speakers_12_sentences cross_speaker 1 {'cross_speaker_1shot_encoder': (0.733, 0.9), 'cross_speaker_1shot_dtw': (0.142, 0.357), 'cross_speaker_1shot_fused': (0.735, 0.848)}
+crema_d_unseen_speakers_12_sentences cross_speaker 3 {'cross_speaker_3shot_encoder': (0.818, 0.948), 'cross_speaker_3shot_dtw': (0.212, 0.422), 'cross_speaker_3shot_fused': (0.81, 0.922)}
+grid_unseen_speakers_words personal 1 {'personal_1shot_encoder': (0.492, 0.685), 'personal_1shot_dtw': (0.365, 0.56), 'personal_1shot_fused': (0.5, 0.698)}
+grid_unseen_speakers_words personal 3 {'personal_3shot_encoder': (0.67, 0.845), 'personal_3shot_dtw': (0.472, 0.66), 'personal_3shot_fused': (0.675, 0.84)}
+grid_unseen_speakers_words personal 5 {'personal_5shot_encoder': (0.665, 0.863), 'personal_5shot_dtw': (0.532, 0.74), 'personal_5shot_fused': (0.67, 0.873)}
+grid_unseen_speakers_words cross_speaker 1 {'cross_speaker_1shot_encoder': (0.242, 0.458), 'cross_speaker_1shot_dtw': (0.102, 0.265), 'cross_speaker_1shot_fused': (0.258, 0.455)}
+grid_unseen_speakers_words cross_speaker 3 {'cross_speaker_3shot_encoder': (0.355, 0.6), 'cross_speaker_3shot_dtw': (0.172, 0.35), 'cross_speaker_3shot_fused': (0.362, 0.573)}
+miracl_unseen_speakers_unseen_words personal 1 {'personal_1shot_encoder': (0.738, 0.938), 'personal_1shot_dtw': (0.71, 0.92), 'personal_1shot_fused': (0.802, 0.968)}
+miracl_unseen_speakers_unseen_words personal 3 {'personal_3shot_encoder': (0.895, 0.978), 'personal_3shot_dtw': (0.818, 0.95), 'personal_3shot_fused': (0.912, 0.99)}
+miracl_unseen_speakers_unseen_words personal 5 {'personal_5shot_encoder': (0.892, 0.978), 'personal_5shot_dtw': (0.875, 0.97), 'personal_5shot_fused': (0.92, 0.988)}
+miracl_unseen_speakers_unseen_words cross_speaker 1 {'cross_speaker_1shot_encoder': (0.282, 0.61), 'cross_speaker_1shot_dtw': (0.273, 0.575), 'cross_speaker_1shot_fused': (0.307, 0.652)}
+miracl_unseen_speakers_unseen_words cross_speaker 3 {'cross_speaker_3shot_encoder': (0.46, 0.787), 'cross_speaker_3shot_dtw': (0.343, 0.623), 'cross_speaker_3shot_fused': (0.477, 0.782)}
+miracl_unseen_speakers_unseen_phrases personal 1 {'personal_1shot_encoder': (0.735, 0.885), 'personal_1shot_dtw': (0.733, 0.91), 'personal_1shot_fused': (0.812, 0.938)}
+miracl_unseen_speakers_unseen_phrases personal 3 {'personal_3shot_encoder': (0.875, 0.985), 'personal_3shot_dtw': (0.843, 0.958), 'personal_3shot_fused': (0.912, 0.99)}
+miracl_unseen_speakers_unseen_phrases personal 5 {'personal_5shot_encoder': (0.887, 0.978), 'personal_5shot_dtw': (0.9, 0.988), 'personal_5shot_fused': (0.922, 0.993)}
+miracl_unseen_speakers_unseen_phrases cross_speaker 1 {'cross_speaker_1shot_encoder': (0.333, 0.598), 'cross_speaker_1shot_dtw': (0.25, 0.522), 'cross_speaker_1shot_fused': (0.362, 0.65)}
+miracl_unseen_speakers_unseen_phrases cross_speaker 3 {'cross_speaker_3shot_encoder': (0.487, 0.77), 'cross_speaker_3shot_dtw': (0.362, 0.71), 'cross_speaker_3shot_fused': (0.51, 0.833)}
+open-set calibration {"taught_median": 0.766, "untaught_median": 0.498, "thresholds": {"0.4": {"taught_accepted": 0.996, "untaught_rejected": 0.213}, "0.45": {"taught_accepted": 0.989, "untaught_rejected": 0.333}, "0.5": {"taught_accepted": 0.978, "untaught_rejected": 0.507}, "0.55": {"taught_accepted": 0.951, "untaught_rejected": 0.684}, "0.6": {"taught_accepted": 0.891, "untaught_rejected": 0.811}, "0.65": {"taught_accepted": 0.816, "untaught_rejected": 0.927}, "0.7": {"taught_accepted": 0.698, "untaught_rejected": 0.969}}}
+saved enc_v3
+exit 0

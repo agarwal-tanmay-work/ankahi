@@ -1,0 +1,3 @@
+PASS  voice created from the clip (with consent)
+PASS  prepared answers: 44 requests, 43 in the patient's own voice (verified), 1 fell back to the stock voice. All answers are ready in the patient's own voice, on this device.
+PASS  voice deleted

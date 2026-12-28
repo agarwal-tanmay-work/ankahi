@@ -1,0 +1,45 @@
+== e2e
+DFA: top-3 DFA, IWW, MTI  ✓
+IEO: top-3 IEO, TAI, TIE  ✓
+IOM: top-3 IOM, IWW, TAI  ✓
+ITH: top-3 ITH, ITS, TIE  ✓
+ITS: top-3 ITS, TAI, IWW  ✓
+IWL: top-3 TIE, IWL, MTI
+IWW: top-3 IWW, IOM, TAI  ✓
+MTI: no reading (no segment detected)
+TAI: top-3 TAI, ITS, IWL  ✓
+TIE: top-3 TIE, IWW, ITS  ✓
+TSI: top-3 TSI, IWW, DFA  ✓
+WSI: top-3 WSI, IWW, IOM  ✓
+
+12 queries · readings 11 · first guess 10/12 · top three 11/12
+== e2e_1078
+DFA: top-3 DFA, TSI, IEO  ✓
+IEO: top-3 IEO, ITH, IWL  ✓
+IOM: top-3 IOM, IEO, DFA  ✓
+ITH: top-3 ITH, ITS, IWL  ✓
+ITS: top-3 ITS, IWL, ITH  ✓
+IWL: top-3 IWL, ITH, MTI  ✓
+IWW: top-3 IWW, IOM, WSI  ✓
+MTI: top-3 MTI, IWL, ITH  ✓
+TAI: top-3 MTI, TAI, WSI
+TIE: top-3 TIE, IWL, ITH  ✓
+TSI: no reading (no segment detected)
+WSI: top-3 WSI, TAI, MTI  ✓
+
+12 queries · readings 11 · first guess 10/12 · top three 11/12
+== e2e_1084
+DFA: no reading (no segment detected)
+IEO: top-3 IEO, MTI, ITH  ✓
+IOM: top-3 IOM, MTI, IWW  ✓
+ITH: top-3 TSI, MTI, IEO
+ITS: top-3 TAI, MTI, IWW
+IWL: top-3 IWL, MTI, ITH  ✓
+IWW: no reading (no segment detected)
+MTI: top-3 MTI, IWW, ITH  ✓
+TAI: no reading (no segment detected)
+TIE: top-3 TIE, ITS, ITH  ✓
+TSI: top-3 MTI, IEO, ITH
+WSI: top-3 WSI, MTI, IWW  ✓
+
+12 queries · readings 9 · first guess 6/12 · top three 6/12
